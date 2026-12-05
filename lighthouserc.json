@@ -2,6 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
+      "autodiscoverUrlBlocklist": ["/admin/index.html"],
       "numberOfRuns": 3
     },
     "assert": {

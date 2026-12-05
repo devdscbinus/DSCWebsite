@@ -1,6 +1,6 @@
 # Roadmap
 
-Prototype on a free `*.pages.dev` URL first; buy the domain and ask BINUS for the redirect after the board has seen it. One slice = one branch = one PR, reviewed on its Cloudflare preview. Slices are also tracked as GitHub issues.
+Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for the redirect after the board has seen it. One slice = one branch = one PR, reviewed on its Cloudflare preview. Slices are also tracked as GitHub issues.
 
 ## Setup
 
@@ -44,7 +44,7 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Member consent for WhatsApp/LINE; which roles show contacts by default.
 - [ ] First CMS editors and their GitHub accounts (incl. Head of Research + deputy).
 - [ ] Alumni testimonial consent for reuse.
-- [ ] Confirm the org repo deploys on Cloudflare; read terms (non-commercial limits), build limit, seats.
+- [ ] Confirm the org repo deploys on Cloudflare and how many people can manage the account (terms and build limits read: D27).
 - [ ] Club Google Group + Drive folders; confirm a regular member can open them.
 - [ ] Shared password manager; 2FA and club-owned recovery on the club account.
 - [ ] Confirm department list (DPI?), logos, department grouping, generation/period of the board.

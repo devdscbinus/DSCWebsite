@@ -1,0 +1,14 @@
+// Cloudflare Workers with static assets (DECISIONS.md D27). Setup: docs/DEPLOY-SETUP.md.
+// Static only: no `main`, so no Worker code runs and every request is a free asset request.
+// The contact route (spike 6c) adds `main` and the @astrojs/cloudflare adapter.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard, or Workers Builds fails.
+  "name": "dsc-binus-website",
+  "compatibility_date": "2026-11-20",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+}

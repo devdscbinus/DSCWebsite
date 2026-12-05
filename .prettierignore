@@ -6,6 +6,7 @@ _design_refrence/
 .agents/
 .claude/
 .lighthouseci/
+.wrangler/
 playwright-report/
 test-results/
 
