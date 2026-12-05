@@ -1,0 +1,13 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+_design_refrence/
+.agents/
+.claude/
+.lighthouseci/
+playwright-report/
+test-results/
+
+# Prose docs: hand-wrapped, and table padding would make every edit a large diff.
+*.md
