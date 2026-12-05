@@ -1,0 +1,100 @@
+# Handover
+
+For the next web developer. Public: nothing sensitive here. Account details (owner emails, 2FA methods, renewal dates, personal contacts) live in the **restricted handover note** in the club Drive folder `10_Website`, shared only with the board and the web team group. Secrets live only in the club password manager; docs name the entry, never the value.
+
+Use roles, not personal names. Sections marked *TODO* are filled in as the site is built.
+
+## 1. Purpose and status
+
+- What: the Data Science Club BINUS website. See [PLAN.md](PLAN.md).
+- Live URL: *TODO* (prototype on `*.pages.dev` first; planned `dscbinus.com`).
+- Maintainers: Web Team lead (current generation), see `/about-site`.
+- Pinned versions: Node *TODO*, Astro *TODO*, Sveltia CMS *TODO*.
+- Status: planning; nothing deployed yet.
+
+## 2. Quick start
+
+*TODO once scaffolded.* Target: clone → install → copy `.env.example` → run dev → build, in under 30 minutes.
+
+## 3. Accounts and ownership map
+
+Restricted. Services: GitHub org, Cloudflare, domain registrar, DNS, Resend, Turnstile, club Google account and Google Group, Search Console, password manager. Details in the restricted note.
+
+## 4. Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## 5. Environment variables
+
+See [ARCHITECTURE.md](ARCHITECTURE.md#environment-variables). Rotation steps: *TODO*.
+
+## 6. Content guide
+
+*TODO:* how to add an event (duplicate a `_template-*` preset), a profile, an article, an asset, a publication. Reference: [CONTENT-MODEL.md](CONTENT-MODEL.md) (modules, OG image spec). Compress photos to ~300–500 KB before upload; never upload raw video.
+
+## 7. Deploy and rollback
+
+*TODO:* what triggers a deploy, preview URLs, rollback in Cloudflare, the daily rebuild Action and how to check it ran.
+
+## 8. Domain, DNS and email
+
+*TODO:* every DNS record and its purpose (site, Resend SPF/DKIM). If the domain lapses the site and contact email stop. Registrar and renewal details: restricted note.
+
+## 9. SEO and analytics
+
+*TODO:* Search Console property, sitemap, old-URL redirect map, Cloudflare Web Analytics limits, how to check indexing.
+
+## 10. Design system
+
+[DESIGN.md](DESIGN.md); tokens in `src/styles/tokens.css`; fonts Space Grotesk + JetBrains Mono (SIL OFL). Flagship themes swap token values.
+
+## 11. Flagship events
+
+Showpiece components in `src/components/showpieces/`; full override via `src/pages/events/<slug>.astro`. *TODO: worked example.*
+
+## 12. Limits and known issues
+
+- Cloudflare free plan: 500 builds/month.
+- Resend free: 100 emails/day, 3,000/month.
+- Sveltia is pre-1.0 and pinned; no editorial workflow, no per-collection or per-field permissions.
+- Google Forms uploads (research submissions) count against the club account's 15 GB. Estimate 2–3 years before full (estimate, not measured). Check storage every handover; a full Drive can stop forms accepting responses.
+- Removing a research PDF needs a git history purge for complete removal.
+- Drive permission breaks can't be detected automatically; re-verify asset links by hand yearly.
+
+## 13. Troubleshooting
+
+*TODO:* CMS login fails, build fails on validation, contact form doesn't deliver, preview image doesn't update (platform cache: new filename + sharing debugger), site doesn't rebuild.
+
+## 14. Decision log
+
+[DECISIONS.md](DECISIONS.md).
+
+## 15. Contacts
+
+By role: BINUS student-activity website handler, BINUS student affairs. Personal details and past maintainers who agreed to be contacted: restricted note.
+
+## 16. Yearly handover checklist
+
+- [ ] Add the new devs to the GitHub org; keep at least two owners.
+- [ ] Update password manager members; remove people who left.
+- [ ] New dev completes the quick start and ships one change through a preview deploy.
+- [ ] Rotate the Resend key, Turnstile secret and CMS login secret if anyone who left had them.
+- [ ] Check Google Group members; re-verify every asset link as a regular member; update `lastChecked`.
+- [ ] Check the club Drive storage figure.
+- [ ] Check domain renewal date and registrar contact email.
+- [ ] Update `webTeam` credits on `/about-site`.
+- [ ] Walk new editors through adding an event and a profile.
+- [ ] Shadow period of 2–4 weeks with the previous dev.
+- [ ] Update the restricted note in `10_Website` and confirm the new dev can open it; confirm the folder is shared only with the board and web team group.
+
+## Rules for the Head of Research
+
+- Confirm co-author consent and the right to post before publishing. Follow publisher self-archiving policy; when unsure, link the DOI instead of uploading.
+- Check for an abstract, references and originality (similarity checker if available). Turn verification on only after review.
+- Compress PDFs, ≤ 10 MB.
+- Takedown: set `draft` on and delete the PDF; ask the web team to purge it from git history for full removal.
+- Only the Head of Research edits verification fields.
+
+## WhatsApp
+
+For the personal part only (access handover, Q&A during the shadow period). Send pointers to this file and the restricted note, not content.

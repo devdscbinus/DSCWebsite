@@ -1,0 +1,90 @@
+# Architecture
+
+## Overview
+
+Static Astro site, content in Markdown/MDX + YAML in this repo, edited through Sveltia CMS, built and served by Cloudflare. No database, no server except one on-demand API route for the contact form.
+
+```
+Editor ──Sveltia CMS (/admin)──► GitHub commit on main ──► Cloudflare build ──► static site
+           │ login via sveltia-cms-auth Worker (GitHub OAuth)
+Visitor ──/contact form──► src/pages/api/contact.ts (prerender=false) ──► Resend ──► club email
+Visitor ──Register button──► Google Form / official BINUS registration (outbound link)
+GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (date-based states)
+```
+
+## Stack
+
+| Layer | Choice | Notes |
+| --- | --- | --- |
+| Framework | Astro, plain HTML/CSS/JS | Static output. A React/Svelte island only for one complex stateful widget, with approval. |
+| Content | Markdown/MDX + YAML, Astro content collections with zod schemas | See [CONTENT-MODEL.md](CONTENT-MODEL.md). |
+| CMS | Sveltia CMS, version pinned | Pre-1.0: read release notes before upgrading. Reads Decap-style config. Login via the `sveltia-cms-auth` Worker on Cloudflare. No editorial workflow, no per-collection permissions: every editor needs GitHub write access. |
+| Styling | Plain CSS + custom properties in `src/styles/tokens.css` | See [DESIGN.md](DESIGN.md). |
+| Images | In the repo, through Astro `<Image>` / `<Picture>` | Compress before commit (~300–500 KB per photo). No raw video. OG images are the exception (served as uploaded). |
+| Hosting | Cloudflare Pages (free) or Workers with static assets | Use whichever the dashboard recommends at setup; record in DECISIONS. Free plan: 500 builds/month, unlimited seats. |
+| Repo | One public repo in the club's GitHub org | Never commit secrets or personal contact data. |
+| Forms | Google Forms (registration, recruitment, research submission) linked out; URLs stored in the CMS, never in code | |
+| Contact | Astro API route via `@astrojs/cloudflare` + Resend | Free: 100 emails/day, 3,000/month. |
+| Spam | Honeypot, Cloudflare Turnstile, zod validation with length limits, per-IP rate limit | |
+| Analytics | Cloudflare Web Analytics only | No other third-party scripts. |
+| Search | Pagefind | Later, once there are many articles. |
+
+## Contact route
+
+- `/contact` form posts to `src/pages/api/contact.ts` with `export const prerender = false`.
+- Fields: name, email, organization, enquiry type (General / Partnership / Sponsorship / Media / Speaker, list from `site.contactEnquiryTypes`), message, hidden honeypot.
+- Email subject `[DSC Website] <type> from <organization>`, `Reply-To` = sender.
+- Success/error messages come from `site` settings.
+- Before the domain exists, test with Resend's sandbox sender (delivers only to the account owner). For production, verify the domain in Resend (SPF/DKIM DNS records).
+- Fallback if Resend fails: Nodemailer with a Gmail app password on the club account (needs 2FA; stores a Gmail credential in Cloudflare).
+
+## Environment variables
+
+Names only. Values live in Cloudflare env vars/secrets and the club password manager. `.env.example` holds placeholders.
+
+| Name | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Send contact-form email |
+| `CONTACT_TO` | Destination address (club official email) |
+| `CONTACT_FROM` | Verified sender address |
+| `TURNSTILE_SECRET` | Server-side Turnstile verification |
+| (public) Turnstile site key | Client widget |
+| Sveltia auth Worker: GitHub OAuth client ID/secret | CMS login |
+| Cloudflare deploy hook URL (GitHub Actions secret) | Daily rebuild |
+
+## Time-aware content
+
+Event status (upcoming/past), Registration CTA closed state, `/join` open recruitment, and "may be out of date" asset labels are computed from dates **at build time**. A GitHub Actions cron calls the Cloudflare deploy hook daily. Countdowns run in the browser. The Google Form's own close date is the real enforcement.
+
+`site.joinRedirect` (off by default) makes `/join` redirect to `site.joinUrl` at build time.
+
+## Flagship events
+
+- `layout: flagship` enables the `theme` group (token-value presets, no free CSS).
+- Showpieces: components registered in `src/components/showpieces/`, picked by the Interactive showpiece module.
+- Full override: `src/pages/events/<slug>.astro` beats the dynamic `[slug]` route and still reads the same CMS entry.
+
+## SEO
+
+- `@astrojs/sitemap` (excluding `/assets` and `noindex` member pages), canonical URLs, unique `<title>` + meta description per page.
+- Open Graph + Twitter tags with absolute `og:image` URLs and width/height/alt. Per-entry `ogImage` → cover → site default.
+- JSON-LD: Organization (site), Event (events), ScholarlyArticle + Google Scholar `citation_*` meta (publications).
+- Google Search Console on day one; submit the sitemap.
+- Domain migration: ask BINUS student-activity admins for a 301 from `/datascienceclub/` (or at least a prominent link); map old URLs one to one; put the new domain in all social bios.
+
+## Folder map (target)
+
+```
+src/pages/            routes; src/pages/api/contact.ts
+src/content/          collections (events, articles, departments, members, testimonials, projects, publications, assets) + site settings
+src/content.config.ts zod schemas
+src/components/       shared shell; event-modules/<Type>.astro; showpieces/
+src/styles/tokens.css design tokens
+public/               admin/ (Sveltia), og/, brand-kit/, fonts
+docs/                 this folder
+.github/              CI, CODEOWNERS, daily rebuild cron
+```
+
+## Guardrails
+
+Branch protection on `main` (PR + passing checks, no force push; content-editors team may bypass the PR rule only, since Sveltia commits to `main`), CI (`astro check`, build, lint, format, link check), Cloudflare preview per PR, Lighthouse CI, Playwright smoke tests (home, an event, a member page, contact validation, `noindex` on `/assets`), GitHub secret scanning + push protection + gitleaks pre-commit, `CODEOWNERS` (web lead on `docs/DECISIONS.md`, `docs/HANDOVER.md`, content schemas, `.github/`), Dependabot security updates.

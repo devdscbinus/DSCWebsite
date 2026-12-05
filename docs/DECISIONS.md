@@ -1,0 +1,73 @@
+# Decisions
+
+One entry per decision. Reversing one needs the web lead's approval and a new dated entry; don't edit past entries except to change their status.
+
+Format: **Decision** — date · status. Reason. Rejected alternatives.
+
+---
+
+### D1. Own domain instead of the BINUS subpage
+2026-11 · accepted. Better search visibility and control. Planned `dscbinus.com` (not bought; BINUS must allow "binus" in the name, otherwise fall back to a name without it).
+
+### D2. Astro, plain HTML/CSS/JS
+2026-11 · accepted. Static, fast, SEO-friendly; content collections give typed schemas. A React/Svelte island only for one complex stateful widget, with approval. Rejected: a full SPA framework.
+
+### D3. Sveltia CMS
+2026-11 · accepted. Git-based, reads Decap config, lighter, built-in image optimizer. Pre-1.0: pin the version. Login through the `sveltia-cms-auth` Worker. Rejected: Decap CMS (more issues), community Sveltia agent skills (pin outdated versions).
+
+### D4. Images in the repo, optimized by Astro
+2026-11 · accepted. Nothing external to manage; responsive WebP/AVIF at build. Rejected: images in Google Drive (runtime dependency, permissions break).
+
+### D5. Google Forms for registration and recruitment
+2026-11 · accepted. Responses go straight to a linked Sheet, handle spikes, no code to maintain, website collects no personal data. URLs stored in the CMS. Rejected: custom form writing to Sheets via API (service account, spam, load, UU PDP liability). Revisit only for embedded/QR/payment needs.
+
+### D6. Contact form: Astro API route + Resend
+2026-11 · accepted. Free tier (100/day), simple HTTP API, no Gmail password stored. Spam: honeypot + Turnstile + zod + rate limit. Fallback: Nodemailer with a Gmail app password.
+
+### D7. Cloudflare Pages hosting
+2026-11 · accepted (spike pending). Free, unlimited seats, deploys org repos, also hosts the Sveltia auth Worker and contact route. Use Pages or Workers with static assets, whichever the dashboard recommends at setup; record the result here. Rejected: Vercel Hobby (one seat, non-commercial only, no private org repos; Pro is $20/month), GitHub Pages (no server code, no real redirects/headers).
+
+### D8. One public repo in the club GitHub org
+2026-11 · accepted. Open handover, no cost, survives committee changes. Nothing sensitive ever committed. Account details live in a restricted note in the club Drive. Rejected: private personal repo, mirroring Action.
+
+### D9. Cloudflare Web Analytics
+2026-11 · accepted. Free, cookie-free, no consent banner. No other trackers.
+
+### D10. Club account for all website services
+2026-11 · accepted. A dedicated club Google account (not the main club Gmail, which is out of storage) owns GitHub org, Cloudflare, registrar/DNS, Resend, Turnstile, Search Console, password manager, Google Group, Drive folders and Forms. The address is in the restricted handover note, not in this repo.
+
+### D11. Own `/join` page, registration on the official BINUS site
+2026-12 · accepted. BINUS confirmed new members must register on the official student-activity site. `/join` stays for SEO; its button opens `site.joinUrl`. `joinRedirect` toggle (off by default) for short pushes. Rejected: a bot or script that fills the BINUS form (needs member logins, breaks on changes/CAPTCHA, likely against terms).
+
+### D12. Activist/Pengurus recruitment as events
+2026-12 · accepted. `events` with `type: recruitment` and `tier`, using the Registration CTA module, so buttons close on their own and past intakes stay archived.
+
+### D13. One event template with modules; flagship theming + escape hatch
+2026-11 · accepted. Fixed core + 27 optional modules. Flagship (EXPO, DSCO, LDKCP): theme presets for editors, showpiece components and per-slug page override for developers.
+
+### D14. CMS-driven digital assets page
+2026-11 · accepted. `/assets` lists and links to Drive; access controlled by Drive sharing with a club Google Group; `noindex`. Public brand kit zip in `public/brand-kit/`.
+
+### D15. Research: Forms → review in Sheets → publish via CMS
+2026-11 · accepted. Repo is public (unaccepted manuscripts must stay private), Sveltia has no review queue and no per-collection permissions. Only accepted work enters the repo.
+
+### D16. Flat member URLs and department pages
+2026-12 · accepted. `/members/<slug>` for life (people change departments, become alumni); departments at `/team/<department>`.
+
+### D17. Ocean neon design system
+2026-12 · accepted. Replaces the earlier Obsidian Terminal palette. See [DESIGN.md](DESIGN.md).
+
+### D18. Home C is the show, inner pages are tools
+2026-12 · accepted. Three motion levels (Show / Browse / Read). `/research` is the pilot inner page.
+
+### D19. Handover split by sensitivity
+2026-11 · accepted. Public `docs/HANDOVER.md` in the repo; account details in a restricted note in the club Drive folder `10_Website`; secrets only in the password manager.
+
+### D20. Agent instructions
+2026-12 · accepted. One short `AGENTS.md` (hard rules inside), `CLAUDE.md` imports it, details in `docs/`. This file is the single home for decisions (no separate `docs/adr/`).
+
+## Agent skills installed
+
+| Skill | Source | Installed | Notes |
+| --- | --- | --- | --- |
+| add-integration, astro-best-practices, content-collection, create-component, docs-lookup, migrate | `incluud/astro-agent-skills` | 2026-12-05 | In `.agents/skills/`. Installer flagged `add-integration` as Snyk medium risk; review before use. |

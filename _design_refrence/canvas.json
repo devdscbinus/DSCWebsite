@@ -1,0 +1,187 @@
+{
+  "artboards": [
+    {
+      "file": "Artboard-z4g8.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 600,
+      "title": "Artboard 1",
+      "page": "page-5py1nf",
+      "handmade": true
+    },
+    {
+      "file": "Home-C.dc.html",
+      "x": 1467,
+      "y": 0,
+      "w": 1440,
+      "h": 7200,
+      "title": "Home (/)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "About.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 8000,
+      "title": "About (/about)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Team.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 8000,
+      "title": "Team (/team)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Team-Profile.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 4400,
+      "title": "Profile (/members/darren-ritz-junaidi)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Event.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 6400,
+      "title": "Event (/events/dsc-x-ureeka-workshop-2026)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Events.dc.html",
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 6400,
+      "title": "Events (/events)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Articles.dc.html",
+      "x": 10640,
+      "y": 0,
+      "w": 1440,
+      "h": 5600,
+      "title": "Articles (/articles)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Article.dc.html",
+      "x": 12160,
+      "y": 0,
+      "w": 1440,
+      "h": 5600,
+      "title": "Article (/articles/dsc-x-ureeka-workshop-2026)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Research.dc.html",
+      "x": 13680,
+      "y": 0,
+      "w": 1440,
+      "h": 6400,
+      "title": "Research (/research)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Research-Entry.dc.html",
+      "x": 15200,
+      "y": 0,
+      "w": 1440,
+      "h": 4200,
+      "title": "Publication (/research/sample-journal-article)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Projects.dc.html",
+      "x": 16720,
+      "y": 0,
+      "w": 1440,
+      "h": 5000,
+      "title": "Projects (/projects)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Project.dc.html",
+      "x": 18240,
+      "y": 0,
+      "w": 1440,
+      "h": 5900,
+      "title": "Project (/projects/satria-data-2026)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Join.dc.html",
+      "x": 19760,
+      "y": 0,
+      "w": 1440,
+      "h": 8000,
+      "title": "Join (/join)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "About-Site.dc.html",
+      "x": 21280,
+      "y": 0,
+      "w": 1440,
+      "h": 7200,
+      "title": "About this site (/about-site)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Assets.dc.html",
+      "x": 22800,
+      "y": 0,
+      "w": 1440,
+      "h": 6500,
+      "title": "Digital assets (/assets)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Contact.dc.html",
+      "x": 24320,
+      "y": 0,
+      "w": 1440,
+      "h": 3800,
+      "title": "Contact (/contact)",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-5py1nf",
+      "name": "Page 2"
+    }
+  ]
+}

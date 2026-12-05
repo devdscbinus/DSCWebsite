@@ -1,0 +1,135 @@
+# Design
+
+Theme: **Ocean neon** (from Home option C), dark only. Source of truth: the [DSC BINUS design system](https://claude.ai/artifact/9EjddNo9PM7R542cSmcCcW). Its tokens become CSS custom properties in `src/styles/tokens.css`; use only those tokens for color, type, spacing and motion. When a skill or library suggests a different look, these tokens win.
+
+> **Reference export caveat:** `_design_refrence/ds/dsc/tokens.json` and `bundle.css` are still the earlier *Obsidian Terminal* palette (electric blue, Instrument Serif / Geist). The `.dc.html` page mockups layer Ocean neon values on top. Use the values in this file and in the design system artifact, not the exported `tokens.json`. Fetch the current `tokens.json` from the design system before writing `tokens.css`.
+
+Mood: thrilling, exciting, professional. Style: editorial and simple (short headlines, little copy), glass panels over an ocean-blue gradient, neon used as light, not paint. Sharp corners. Airy density. References: bncc.net, graphify.com, jeppesen.dev.
+
+Mockups for every page are in `_design_refrence/*.dc.html` (view through a local web server).
+
+## Color
+
+Every page runs a vertical gradient `surface-ocean` → `surface-deep` → `surface-deeper` at the footer.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `surface-ocean` | `#0f6c9c` | Top of gradient, section base |
+| `surface-deep` | `#0b5684` | Middle of gradient, body background |
+| `surface-deeper` | `#083f63` | Footer, floating layers (hover previews, Dabby's bubble, code blocks) |
+| `surface-raised` | `#1a77a3` | Photo placeholder gradient only |
+| `surface-glass` | `rgba(246,255,255,0.05)` | Glass panels, 6px backdrop blur |
+| `surface-hover` | `rgba(246,255,255,0.08)` | Hovered rows, ghost buttons |
+| `text-primary` | `#f6ffff` | Headlines, active states, primary button fill, focus outline |
+| `text-secondary` | `#d6f3ff` | Running copy, leads |
+| `text-muted` | `#c2eaf8` | Uppercase labels and metadata (small labels only on `surface-ocean`) |
+| `neon-cyan` | `#22d3ee` | Glows, cursor ring, progress bar, focus halo; as text only ≥ 24px |
+| `neon-ice` | `#67e8f9` | Inner neon halo, hover glows |
+| `line-subtle` / `line-strong` | white-cyan 24% / 35% | Decorative hairlines, dividers |
+| `line-control` | `rgba(246,255,255,0.7)` | Control edges at rest |
+| `on-light` | `#083f63` | Ink on the white primary button |
+| `dabby-orange` / `dabby-amber` | `#ff9f1c` / `#ffc478` | Dabby only, decorative, never text |
+| `status-error` | `#ffe1e6` | Errors, "Registration closed", always also in words |
+
+No success/warning colors: write states in words ("Registration open", "Closing soon"). Shadows are tokens: `glow-sm`…`glow-lg`, `glow-panel`, `focus-halo`, `neon-text`, `legible-text`.
+
+Reading pages sit on `surface-deep` or `surface-deeper`; on `surface-ocean`, `text-secondary` is only 5.0:1 and `text-muted` 4.5:1.
+
+Flagship event themes swap surface and neon values only (name + values), keep the text contrast pairs, and leave orange to Dabby. None defined yet.
+
+## Typography
+
+Space Grotesk (UI and display) and JetBrains Mono (code only), self-hosted variable `woff2` (latin + latin-ext), SIL OFL (confirm at source). No third-party font CDN.
+
+| Role | Weight | Sizes (desktop / < 640px) |
+| --- | --- | --- |
+| Hero mark | 600 | `display-mark` 21vw (300px at 1440), always neon |
+| Display | 600–700 | `display-xl` 128 / 56px; `display-outline` min(13vw, 17vh), outlined, uppercase (EVENTS, JOIN, PUBLISH) |
+| Headlines | 500–600 | `headline-xl` 70 / 32px, `headline-lg` 48px, `headline-md` 34px, `headline-sm` 22px |
+| Figures | 600 | `figure-xl` 96px, tabular numerals, counts up |
+| Body | 400 | `body-lg` 20/30, `body-cycle` 22/30, `body-md` 17/28, `body-sm` 15/22; measure ~38rem |
+| UI / labels | 500–600 | `ui-md` 16px buttons, `ui-sm` 13px nav; `label-md` 12px, `label-sm` 11px, `label-wide` 15px; uppercase, wide tracking |
+| Code | 400 | `code-md` 14/24, `code-sm` 13/22 |
+
+## Layout
+
+- Outer margin 3rem / 2rem / 1.25rem (desktop / tablet / mobile); gutters 2rem / 1.5rem / 1rem.
+- Home is full-bleed inside the margin; long pages cap at 1200px, prose at 38rem.
+- Spacing: `space-xs` 0.5rem, `sm` 1rem, `md` 1.5rem, `lg` 2.5rem, `xl` 4rem, `2xl` 6rem, `3xl` 9rem (desktop section padding). Sections separate by space and `line-strong` hairlines, not boxes.
+- `radius-0` everywhere; only the cursor, network nodes and legend dots are round.
+
+## Components
+
+Rebuild as Astro components from the tokens (the design system bundle is React; do not ship React): `Button`, `Chip`, `Input`, `Card`, `Table`, `Checkbox`, `Radio`, `CodeBlock`, `Reveal`, `Stats`, plus `.dsc-neon` and `.dsc-label`.
+
+- **Header:** always visible. Over the hero: logo, uppercase `ui-sm` links, small "Join us" button. After the hero: floats as text only with `legible-text` shadows, `glow-sm` progress bar on top, square section dots at the right edge on wide screens.
+- **Buttons:** primary = solid `text-primary` block, `on-light` ink, `glow-lg` on hover; outlined/ghost use `line-control` and `surface-hover`. Magnetic drift toward the cursor. Disabled state: not yet defined.
+- **Cards/panels:** `surface-glass`, 6px blur, `line-strong` border; hover → `text-primary` border + `glow-panel`, slight tilt and glare. Photos square in a `line-strong` frame, unclip from the bottom.
+- **Footer:** on `surface-deeper`. Layout not yet defined.
+- **Icons:** none chosen. Use typographic arrows (→ ←), square marks for status/bullets, network node shapes in legends. No emoji. Pick a line icon set before adding icons.
+
+### Shared page shell (build first)
+
+Site header and footer; page hero (section label like "(05) Research", letter-rise title, one lead line, optional cycling word); list row (hairline, hover glow, cursor-following preview card, arrow); filter chips; glass card; detail layout (narrow reading column + sticky side panel).
+
+## Motion
+
+Motion is the brand: showy, but smooth.
+
+- One `requestAnimationFrame` loop for scroll and cursor, smoothed scroll (lerp ~0.12). Measure layout only on load, resize, font load. Animate only transform, opacity, color, shadows.
+- Entrances: letter-by-letter headline rise (`ease-char`, ~40ms/letter), label scramble, number count-up, lines draw, photos unclip, `Reveal` for other blocks. Stagger 80–140ms; each plays once.
+- Home pinned scenes: statement words light up, featured event cards slide and stop, JOIN scales up.
+- Cursor (fine pointers only): 44px glowing ring → 96px disc labelled VIEW / OPEN / POKE over links; hero letters tilt toward it. Nothing on touch.
+- Page change: deep-blue wipe (`duration-wipe` 700ms). D S C loader with 000–100 counter on Home only.
+- Ambient: faint cyan cursor spotlight, large atom outline rotating at 16% opacity.
+- Durations `duration-fast` 250ms … `duration-slower` 1300ms; easings `ease-out`, `ease-in-out`, `ease-char`, `ease-spring`.
+- **`prefers-reduced-motion`:** everything shows at once; no pins, cursor, counting, flicker or Dabby flight.
+- Risk: test on a mid-range phone early; trim effects on inner pages if Lighthouse performance drops below target.
+
+### Motion levels
+
+| Level | Pages | Gets |
+| --- | --- | --- |
+| Show | `/` | Everything: loader, pinned scenes, data network, Dabby's journey |
+| Browse | `/research`, `/projects`, `/events`, `/articles`, `/team`, `/team/<dept>`, `/about`, `/join` | One opening moment, reveals, one signature interaction, cursor effects on cards/rows; no loader, no long pins |
+| Read | all `<slug>` detail pages, `/members/<slug>`, `/contact`, `/assets`, `/about-site` | Reveals only; prose never moves |
+
+All levels keep the floating header, page wipe, custom cursor, progress bar, footer, and reduced-motion support.
+
+### Signature interactions
+
+| Page | Presentation | Signature |
+| --- | --- | --- |
+| `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; 3-step "How we verify" strip; outlined PUBLISH + form button | Network nodes: hover shows title, click opens |
+| `/research/<slug>` | Abstract column on `surface-deep`; sticky panel with PDF/DOI, keywords, badge; Cite box (APA/BibTeX tabs, copy → "Copied"); related rows | — |
+| `/projects` | Same pattern; covers unclip upward; stack chips. Detail: problem, data, approach, result | Scan line draws between case-study sections |
+| `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |
+| `/articles` | Featured article + rows; detail is the calmest page | Reading progress bar |
+| `/team`, `/team/<dept>` | Departments as glass cards; head, members, past generations | Portrait cards tilt; department names light up on scroll |
+| `/members/<slug>` | Photo, role history rows, publications, contacts | Reveals only |
+| `/about` | Pinned vision with words lighting up, numbered missions, values as glass cards | Partners marquee |
+| `/join` | Most energetic inner page: cycling line, three tier cards, registration steps lighting in order | Pinned JOIN at the end; Dabby's biggest appearance |
+| `/contact`, `/assets`, `/about-site` | Underline inputs that glow on focus, file rows | None |
+
+## Home hero
+
+Giant neon D S C letters, spaced subtitle DATA SCIENCE CLUB · BINUS, a live data network behind, cycling line "We [learn | build | compete | connect | grow] with data." Headline may be "Build The Future With Data Science".
+
+## Logo and mascot
+
+- `dsc-logo-dark.png` directly on the ocean, no plate: 44px tall in the header, 28px when floating. `dsc-logo.png` (navy) on light grounds only. Also `dsc-ukm-binus-lockup.png`.
+- **Dabby** (`dsc-mascot-dabby-hologram.png`, plus dark and original versions): on Home floats beside content, follows the scroll, one short line per section in a speech bubble, reacts when poked; ≤ 96px wide, kept to the edges, never over a headline or button. On inner pages he stays ~64px in a lower corner with one page-specific line and the poke reaction; on Read pages only near the end. Orange belongs to Dabby alone.
+- Copy logo and mascot files from the design system; never redraw them.
+
+## Photos
+
+Mostly staged formal portraits of board leaders; candid shots for alumni testimonials; group photos from events.
+
+## Accessibility baseline (requirements)
+
+- Text contrast ≥ 4.5:1 (≥ 3:1 for large text, control borders, focus rings, icons). `text-muted` only for small labels; neon text only ≥ 24px.
+- Focus: 2px `text-primary` outline, 4px offset, `focus-halo`, on every interactive element.
+- Touch targets ≥ 44px (`touch-target`).
+- All animation respects `prefers-reduced-motion`.
+- Color never the only signal of state.
+- Alt text required on every image.
