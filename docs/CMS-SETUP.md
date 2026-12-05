@@ -32,6 +32,8 @@ Create it under the **`devdscbinus` org** (Org settings → Developer settings �
 | Repository permissions | Contents: Read and write · Metadata: Read-only · Pull requests: Read and write · everything else: No access (Workflows stays off) |
 | Where can it be installed | Only on this account |
 
+**Editors must be members of the `devdscbinus` org.** A private App ("Only on this account") can only be authorized by org members; a repo collaborator, even with Write, gets a GitHub 404 page on `github.com/login/oauth/authorize`. Invite each editor under Org settings → People, put them in a `content-editors` team, and give the team Write on `DSCWebsite`. (Making the App public also works, but leaves editors as one-off collaborators.)
+
 Then:
 
 1. Generate a **client secret** and save it in the password manager entry *TODO: entry name*.
@@ -39,22 +41,22 @@ Then:
 
 ## 3. Set the Worker's variables
 
-Cloudflare → Workers → `sveltia-cms-auth` → Settings → Variables and secrets:
+Cloudflare → Workers → `sveltia-cms-auth` → Settings → **Runtime variables and secrets** (the section at the top, Production), then **Deploy**. Not the *Variables and secrets* under Builds: those exist only during the build, and sign-in then fails with "OAuth app client ID or secret is not configured". Use the Secret type: this Worker is built from the `devdscbinus/sveltia-cms-auth` repo, and secrets survive its redeploys.
 
 | Name | Value | Type |
 | --- | --- | --- |
-| `GITHUB_CLIENT_ID` | the App's Client ID | Text |
+| `GITHUB_CLIENT_ID` | the App's Client ID | Secret |
 | `GITHUB_CLIENT_SECRET` | the client secret | **Secret** |
-| `ALLOWED_DOMAINS` | Hostnames that may use the Worker, comma-separated, no port: `localhost` for the spike; later the `*.pages.dev` preview host and `dscbinus.com` | Text |
+| `ALLOWED_DOMAINS` | Hostnames that may use the Worker, comma-separated, no port: `dscwebsite.dev-dscbinus.workers.dev`, plus `localhost` for local tests; add `dscbinus.com` at launch | Secret or Text |
 
 ## 4. Point the CMS at the Worker
 
-In `public/admin/config.yml`, set `backend.base_url` to the Worker URL (replace the `TODO`). Commit it.
+In `public/admin/config.yml`, `backend.base_url` is the Worker URL: `https://sveltia-cms-auth.dev-dscbinus.workers.dev`.
 
 ## 5. Spike test (issue #5)
 
 1. Create the test branch from `main` and push it: `git push origin main:refs/heads/cms-test`.
-2. `npm run dev`, then open `http://localhost:4321/admin/index.html` (the dev server doesn't serve `/admin/`). Use Chrome or Edge.
+2. Open `https://dscwebsite.dev-dscbinus.workers.dev/admin/`, or locally `npm run dev` and `http://localhost:4321/admin/index.html` (the dev server doesn't serve `/admin/`). Use Chrome or Edge.
 3. **Sign in with GitHub** and approve the App.
 4. Check and note in D26:
    - People and Departments list only real entries, no `_fixtures/` samples.
@@ -66,7 +68,11 @@ In `public/admin/config.yml`, set `backend.base_url` to the Worker URL (replace 
 
 ## Troubleshooting
 
+- *"OAuth app client ID or secret is not configured":* the variables are under Builds instead of Runtime variables and secrets, or a name is misspelled (section 3).
+- *GitHub 404 page in the sign-in popup:* the editor isn't a member of the `devdscbinus` org (section 2).
+- *"The repository doesn't have the … branch":* the branch in `backend.branch` doesn't exist on GitHub; create it from `main`.
 - *"Not allowed" / blank popup:* the site's hostname is missing from `ALLOWED_DOMAINS`.
+- *"There is nothing here yet" (Cloudflare) in the popup:* `backend.base_url` doesn't point at the deployed auth Worker.
 - *Redirect mismatch:* the App's callback URL must be exactly `<Worker URL>/callback`.
 - *Saves fail with 403/404:* the App isn't installed on `DSCWebsite`, or the editor has no write access to the repo.
 - Editors are signed out after 8 hours; the refresh token lasts 6 months.
