@@ -1,72 +1,126 @@
 ---
-// Placeholder home page for the scaffold. The real Home (Show level) is its own slice: docs/ROADMAP.md.
-import { Image } from 'astro:assets';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import logo from '../assets/brand/dsc-logo-dark.png';
+// Home (Show level): loader, hero with the live data network, pinned scenes
+// (statement, featured events, JOIN), numbers, why join, open recruitment, alumni,
+// and Dabby's journey. Everything comes from content; empty sections are left out.
+// docs/DESIGN.md#motion, docs/PLAN.md#sitemap
+import { getCollection } from 'astro:content';
+import PageShell from '../layouts/PageShell.astro';
+import HomeLoader from '../components/home/HomeLoader.astro';
+import LoaderGate from '../components/home/LoaderGate.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import Statement from '../components/home/Statement.astro';
+import Numbers from '../components/home/Numbers.astro';
+import FeaturedEvents from '../components/home/FeaturedEvents.astro';
+import WhyJoin from '../components/home/WhyJoin.astro';
+import OpenRecruitment from '../components/home/OpenRecruitment.astro';
+import Alumni from '../components/home/Alumni.astro';
+import JoinScene from '../components/home/JoinScene.astro';
+import SectionDots from '../components/home/SectionDots.astro';
+import HomeDabby from '../components/home/HomeDabby.astro';
+import type { NetworkNode } from '../components/home/HomeNetwork.astro';
+import { getOpenRecruitment, getPublished, getSite } from '../lib/content';
+import { getPublications } from '../lib/research';
+import { homeStats, pickFeaturedEvents } from '../lib/home';
+
+const site = await getSite();
+const events = await getPublished('events');
+const departments = (await getCollection('departments'))
+  .filter((d) => d.data.active)
+  .sort((a, b) => a.data.order - b.data.order);
+const board = (await getCollection('people')).filter((p) => p.data.status === 'current');
+const publications = await getPublications();
+const testimonials = (await getPublished('testimonials')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const recruitment = await getOpenRecruitment();
+// Recruitment has its own block below; the featured strip shows the club's events.
+const featured = pickFeaturedEvents(events.filter((e) => e.data.type !== 'recruitment'));
+
+const stats = homeStats({
+  founded: site.founded,
+  board: board.length,
+  campuses: site.campuses.length,
+  events: events.length,
+});
+
+// Only Publications have pages yet; the other nodes are labels (DESIGN.md, Home hero).
+const nodes: NetworkNode[] = [
+  ...featured.map((e) => ({ kind: 'event' as const, label: e.data.title })),
+  ...departments.map((d) => ({ kind: 'department' as const, label: d.data.name })),
+  ...publications.map((p) => ({
+    kind: 'publication' as const,
+    label: p.data.title,
+    href: `/research/${p.id}`,
+  })),
+];
+
+// Sections in page order; numbering and the section dots follow what is shown.
+const sections = [
+  { id: 'home', label: 'Home' },
+  { id: 'who-we-are', label: 'Who we are' },
+  { id: 'numbers', label: 'Numbers' },
+  ...(featured.length ? [{ id: 'events', label: 'Events' }] : []),
+  ...(site.benefits.length ? [{ id: 'why-join', label: 'Why join' }] : []),
+  { id: 'recruitment', label: 'Recruitment' },
+  ...(testimonials.length ? [{ id: 'alumni', label: 'Alumni' }] : []),
+  { id: 'join', label: 'Join' },
+];
+const n = (id: string) => `(${String(sections.findIndex((s) => s.id === id)).padStart(2, '0')})`;
+
+const description = `${site.tagline}. ${site.heroText}`;
 ---
 
-<BaseLayout
-  title="Data Science Club BINUS University"
-  description="Learn, collaborate, and innovate through meaningful experiences, industry exposure, and a supportive community."
->
-  <section class="hero">
-    <Image src={logo} alt="DSC Data Science Club" height={44} />
-    <p class="label">Data Science Club · BINUS</p>
-    <h1>Build the Future with Data Science</h1>
-    <p class="lead">
-      Learn, collaborate, and innovate through meaningful experiences, industry exposure, and a
-      supportive community.
-    </p>
-  </section>
-</BaseLayout>
+<PageShell title="Data Science Club BINUS University" description={description} level="show">
+  <LoaderGate slot="head" />
+  <HomeLoader />
+  <SectionDots sections={sections} />
 
-<style>
-  .hero {
-    min-height: 100dvh;
-    display: grid;
-    align-content: center;
-    gap: var(--space-md);
-    padding: var(--space-xl) var(--margin-mobile);
-  }
+  <HomeHero
+    tagline={site.tagline}
+    founded={site.founded}
+    campuses={site.campuses}
+    joinUrl={site.joinUrl}
+    nodes={nodes}
+  />
+  <Statement label={`${n('who-we-are')} Who we are`} text={site.heroText} />
+  <Numbers label={`${n('numbers')} By the numbers`} stats={stats} />
+  {featured.length > 0 && (
+    <FeaturedEvents label={`${n('events')} Selected events`} events={featured} />
+  )}
+  {site.benefits.length > 0 && (
+    <WhyJoin label={`${n('why-join')} Why join`} benefits={site.benefits} />
+  )}
+  <OpenRecruitment
+    label={`${n('recruitment')} Open recruitment`}
+    events={recruitment}
+    instagram={site.socials.instagram}
+  />
+  {testimonials.length > 0 && (
+    <Alumni label={`${n('alumni')} Where our alumni went`} testimonials={testimonials} />
+  )}
+  <JoinScene label={`${n('join')} Ready?`} joinUrl={site.joinUrl} email={site.email} />
 
-  .hero :global(img) {
-    width: auto;
-    height: 44px;
-  }
+  <HomeDabby
+    path={{
+      home: { x: 0.84, y: 0.3, s: 1.1, line: "Hi, I'm Dabby! Scroll down, I'll show you around." },
+      'who-we-are': { x: 0.9, y: 0.78, s: 0.9, line: 'This is who we are.' },
+      numbers: { x: 0.9, y: 0.82, s: 0.85, line: 'Every number here comes from our records.' },
+      events: { x: 0.9, y: 0.16, s: 0.8, line: 'Keep scrolling. The cards move sideways.' },
+      'why-join': { x: 0.9, y: 0.22, s: 0.85, line: 'Pick the reason that fits you.' },
+      recruitment: { x: 0.9, y: 0.36, s: 0.85, line: 'Recruitment news lives here.' },
+      alumni: { x: 0.9, y: 0.78, s: 0.8, line: 'Look where our alumni went!' },
+      join: { x: 0.88, y: 0.2, s: 0.95, line: 'This is the part where you join us!' },
+    }}
+    facts={[
+      `Hi! I'm Dabby. DSC started in ${site.founded}.`,
+      `Find us at ${site.campuses.join(' and ')}.`,
+      'Members earn SAT points by joining activities.',
+      'Beginners are welcome. We start from the basics.',
+      'Poke me again. I like it.',
+    ]}
+  />
+</PageShell>
 
-  .label {
-    font: var(--label-md);
-    letter-spacing: var(--label-md-tracking);
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  h1 {
-    font: var(--headline-xl-mobile);
-    letter-spacing: var(--headline-xl-mobile-tracking);
-    max-width: 14ch;
-  }
-
-  .lead {
-    font: var(--body-lg);
-    letter-spacing: var(--body-lg-tracking);
-    max-width: var(--lead-max-width);
-  }
-
-  @media (min-width: 640px) {
-    .hero {
-      padding-inline: var(--margin-tablet);
-    }
-
-    h1 {
-      font: var(--headline-xl);
-      letter-spacing: var(--headline-xl-tracking);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero {
-      padding-inline: var(--margin);
-    }
-  }
-</style>
+<script>
+  import '../scripts/home';
+</script>

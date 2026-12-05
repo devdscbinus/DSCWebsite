@@ -1,0 +1,21 @@
+---
+// Head script for HomeLoader: sets html[data-loading] before first paint when the
+// loader should play (first Home view this tab session, motion allowed, not arriving
+// through the page wipe).
+---
+
+<script is:inline>
+  (function () {
+    const root = document.documentElement;
+    try {
+      if (
+        !root.classList.contains('static') &&
+        !sessionStorage.getItem('dsc-loader') &&
+        sessionStorage.getItem('dsc-wipe') !== '1'
+      )
+        root.setAttribute('data-loading', '');
+    } catch {
+      /* storage blocked: no loader */
+    }
+  })();
+</script>

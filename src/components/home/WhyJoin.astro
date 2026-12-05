@@ -1,0 +1,149 @@
+---
+// (04) Why join: the benefits from `site` settings as numbered rows. Each row lights
+// up on hover; the description is always there (no hover-only content). Rows are not
+// links until /join exists (slice 13).
+import { countWord } from '../../lib/home';
+
+interface Props {
+  label: string;
+  benefits: { title: string; description: string }[];
+}
+
+const { label, benefits } = Astro.props;
+---
+
+<section id="why-join" class="why frame" data-section aria-labelledby="why-title">
+  <span class="scan" data-reveal="line" aria-hidden="true"></span>
+  <p class="dsc-label" data-reveal="scramble">
+    {label}
+  </p>
+  <h2 id="why-title" class="title">
+    {countWord(benefits.length)} reasons
+    <br />
+    <span class="dsc-neon">to start.</span>
+  </h2>
+  <ol class="list">
+    {benefits.map((b, i) => (
+      <li class="row" data-reveal="up">
+        <span class="n dsc-label" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div>
+          <h3 class="name">{b.title}</h3>
+          <p class="text">{b.description}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .why {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--space-2xl);
+  }
+
+  .scan {
+    display: block;
+    height: 1px;
+    margin-bottom: var(--space-lg);
+    background: linear-gradient(to right, transparent, var(--text-primary) 50%, transparent);
+    box-shadow: var(--glow-sm);
+  }
+
+  .title {
+    margin-top: var(--space-md);
+    font: var(--display-xl-mobile);
+    letter-spacing: var(--display-xl-mobile-tracking);
+  }
+
+  .list {
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--line-strong);
+    transition: padding-left var(--duration-base) var(--ease-out);
+  }
+
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to right, var(--surface-hover), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .row:hover::before {
+    transform: none;
+  }
+
+  .row:hover .name {
+    text-shadow: var(--glow-md);
+  }
+
+  .n {
+    flex: none;
+    width: 2.5rem;
+  }
+
+  .name {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    transition: text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .text {
+    margin-top: var(--space-xs);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  @media (min-width: 1024px) {
+    .why {
+      padding-block: var(--space-3xl);
+    }
+
+    .title {
+      font: var(--display-xl);
+      letter-spacing: var(--display-xl-tracking);
+    }
+
+    .name {
+      font: var(--headline-md);
+      letter-spacing: var(--headline-md-tracking);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .row > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-lg);
+    }
+
+    .text {
+      margin-top: 0;
+    }
+
+    .row:hover {
+      padding-left: var(--space-md);
+    }
+  }
+</style>

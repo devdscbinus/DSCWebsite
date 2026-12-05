@@ -1,7 +1,8 @@
 ---
-// Every page except Home: BaseLayout + header, footer, page wipe, custom cursor,
-// ambient light, row preview card and (optionally) Dabby. Motion level decides
-// what moves (docs/DESIGN.md#motion-levels); the shell itself is the same for all.
+// Every page: BaseLayout + header, footer, page wipe, custom cursor, ambient light,
+// row preview card and (optionally) Dabby in his corner. Motion level decides what
+// moves (docs/DESIGN.md#motion-levels); the shell itself is the same for all. Home
+// (`show`) brings its own loader and Dabby's journey (src/components/home/).
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../components/shell/SiteHeader.astro';
 import SiteFooter from '../components/shell/SiteFooter.astro';
@@ -12,8 +13,8 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
-  /** Browse: background reads as ocean; Read: deeper reading ground. */
-  level: 'browse' | 'read';
+  /** Show: Home only. Browse: background reads as ocean. Read: deeper reading ground. */
+  level: 'show' | 'browse' | 'read';
   dabby?: { lines: string[]; appear: 'after-hero' | number };
 }
 

@@ -731,6 +731,8 @@ const site = defineCollection({
   schema: z.object({
     tagline: text,
     heroText: text,
+    /** Year the club was founded (Home numbers, About). */
+    founded: z.number().int().min(2000).max(2100),
     vision: text,
     mission: z.array(text).min(1),
     values: z.array(text).default([]),

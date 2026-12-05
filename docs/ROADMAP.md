@@ -18,7 +18,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 | # | Slice | Done when |
 | --- | --- | --- |
 | 7 | Shared shell + `/research`, `/research/<slug>` (pilot; built, #8, awaiting stakeholder review) | Header, footer, page hero, list row, chips, glass card, detail layout built once; pilot reviewed with the stakeholder before anything else |
-| 8 | Home (Show level) | Hero, pinned scenes, Dabby, loader; reduced motion works; Lighthouse checked on a mid-range phone |
+| 8 | Home (Show level) (built, #9) | Hero, pinned scenes, Dabby, loader; reduced motion works; Lighthouse checked on a mid-range phone |
 | 9 | `/projects`, `/projects/<slug>` | Case-study detail |
 | 10 | Events list + event template (all 27 modules) | Presets work; deadline closes CTA; daily rebuild cron in place |
 | 11 | Articles | Reading progress bar |

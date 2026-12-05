@@ -191,11 +191,22 @@ function initWipe() {
 // Cursor, ambient spotlight, tilt, magnet (fine pointers only)
 // ---------------------------------------------------------------------------
 
+let cursorOverride: ((text: string | null) => void) | null = null;
+
+/** Big labelled cursor over something that isn't an element (a canvas node); null resets. */
+export function setCursor(text: string | null) {
+  cursorOverride?.(text);
+}
+
 function initPointerEffects() {
   if (isStatic() || !finePointer.matches) return;
   const ring = document.querySelector<HTMLElement>('[data-cursor-ring]');
   const dot = document.querySelector<HTMLElement>('[data-cursor-dot]');
   const label = ring?.querySelector<HTMLElement>('[data-cursor-label]');
+  cursorOverride = (text) => {
+    ring?.toggleAttribute('data-big', text !== null);
+    if (label) label.textContent = text ?? '';
+  };
   if (ring && dot) root.classList.add('has-cursor');
 
   let rx = innerWidth / 2;

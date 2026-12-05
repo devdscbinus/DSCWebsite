@@ -1,0 +1,352 @@
+---
+// Pinned scene (03): featured events. While the section is pinned the cards slide
+// sideways and stop one at a time (src/scripts/home.ts, trackPosition); the outlined
+// EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
+// Cards are not links until /events exists (slice 10). Reduced motion or no JS: no
+// pin, the cards wrap in a grid.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
+import { eventStatus } from '../../lib/content';
+
+interface Props {
+  label: string;
+  events: CollectionEntry<'events'>[];
+}
+
+const { label, events } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  id="events"
+  class="pin pin--events"
+  data-section
+  data-pin="events"
+  aria-labelledby="events-title"
+>
+  <div class="sticky">
+    <div class="head frame">
+      <h2 id="events-title" class="dsc-label" data-reveal="scramble">
+        {label}
+      </h2>
+      {events.length > 1 && (
+        <p class="count dsc-neon" aria-hidden="true">
+          <span data-ev-index>01</span> / {pad(events.length)}
+        </p>
+      )}
+    </div>
+
+    <ol class="track" data-track>
+      {events.map((e, i) => (
+        <li class="card" data-card>
+          <div class="photo tilt">
+            {e.data.cover && e.data.coverAlt ? (
+              <Image src={e.data.cover} alt={e.data.coverAlt} width={640} />
+            ) : (
+              <span class="dsc-label placeholder">Event photo</span>
+            )}
+            <span class="num" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+          </div>
+          <p class="meta dsc-label">
+            {e.data.type && `${EVENT_TYPE_LABELS[e.data.type]} · `}
+            <time datetime={e.data.date.toISOString()}>{formatEventDate(e.data.date)}</time>
+            {eventStatus(e) === 'upcoming' && ' · Upcoming'}
+          </p>
+          <h3 class="title">{e.data.title}</h3>
+        </li>
+      ))}
+    </ol>
+
+    {events.length > 1 && (
+      <div class="ctrl frame" data-ev-ctrl>
+        <button type="button" class="step" data-ev-prev aria-label="Previous event">
+          ←
+        </button>
+        <div class="bars">
+          {events.map((e, i) => (
+            <button
+              type="button"
+              class="bar"
+              data-ev-go={i}
+              aria-label={`Show event ${i + 1}: ${e.data.title}`}
+            />
+          ))}
+        </div>
+        <button type="button" class="step" data-ev-next aria-label="Next event">
+          →
+        </button>
+      </div>
+    )}
+
+    <p class="word" aria-hidden="true">
+      <span class="out">Events</span>
+      <span class="fill dsc-neon" data-ev-fill>
+        Events
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .pin {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--space-2xl);
+  }
+
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+
+  .count {
+    font: var(--label-wide);
+    letter-spacing: var(--label-wide-tracking);
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0 var(--margin-mobile);
+    list-style: none;
+  }
+
+  .photo {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-md);
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+    border: 1px solid var(--line-strong);
+  }
+
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .placeholder {
+    position: relative;
+  }
+
+  .num {
+    position: absolute;
+    top: var(--space-xs);
+    right: var(--space-sm);
+    font: var(--figure-xl);
+    letter-spacing: var(--figure-xl-tracking);
+    color: var(--surface-hover);
+    transition:
+      color var(--duration-base) var(--ease-out),
+      text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .card:hover .num,
+  .card[data-on] .num {
+    color: var(--text-primary);
+    text-shadow: var(--glow-md);
+  }
+
+  .card[data-on] .photo {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .meta {
+    margin-top: var(--space-sm);
+  }
+
+  .title {
+    margin-top: var(--space-xs);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .ctrl {
+    display: none;
+  }
+
+  .word {
+    position: relative;
+    max-width: none;
+    margin-top: auto;
+    font: var(--display-outline);
+    letter-spacing: var(--display-outline-tracking);
+    font-size: min(13vw, 17vh);
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .out {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--line-control);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    opacity: var(--fill, 1);
+  }
+
+  /* Live: pinned, one row of cards that slides sideways. */
+  :global(html.js:not(.static)) .pin--events {
+    height: 340vh;
+    padding-block: 0;
+  }
+
+  :global(html.js:not(.static)) .pin--events .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-top: calc(var(--space-2xl) - var(--space-sm));
+    overflow: hidden;
+  }
+
+  :global(html.js:not(.static)) .track {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xl);
+    width: max-content;
+    padding-inline: var(--margin-mobile);
+    transform: translateX(calc(var(--shift, 0) * -1px));
+  }
+
+  :global(html.js:not(.static)) .card {
+    flex: 0 0 max(200px, min(80vw, calc((76vh - 300px) * 1.333)));
+  }
+
+  /* Cards away from the centre dim their photo only; text keeps its contrast. */
+  :global(html.js:not(.static)) .photo {
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      filter var(--duration-base) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  :global(html.js:not(.static)) .card:not([data-on]) .photo {
+    filter: saturate(0.5) brightness(0.8);
+  }
+
+  :global(html.js:not(.static)) .ctrl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  :global(html.js:not(.static)) .fill {
+    opacity: var(--fill, 0.15);
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    background: transparent;
+    border: 1px solid var(--line-control);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .step:hover {
+    background: var(--surface-hover);
+    box-shadow: var(--glow-md);
+  }
+
+  .step:disabled {
+    border-color: var(--line-subtle);
+    color: var(--text-muted);
+    cursor: default;
+    box-shadow: none;
+  }
+
+  .bars {
+    display: flex;
+    flex: 1;
+    gap: var(--space-xs);
+    max-width: 22rem;
+  }
+
+  .bar {
+    position: relative;
+    flex: 1;
+    height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--line-strong);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .bar[aria-current='true']::before {
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: scaleY(2);
+  }
+
+  @media (min-width: 640px) {
+    .track {
+      padding-inline: var(--margin-tablet);
+    }
+
+    :global(html.js:not(.static)) .track {
+      padding-inline: var(--margin-tablet);
+    }
+
+    :global(html.js:not(.static)) .card {
+      flex-basis: max(200px, min(60vw, calc((76vh - 300px) * 1.333)));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .track,
+    :global(html.js:not(.static)) .track {
+      padding-inline: var(--margin);
+    }
+
+    :global(html.js:not(.static)) .card {
+      flex-basis: max(200px, min(34vw, calc((76vh - 300px) * 1.333)));
+    }
+
+    .title {
+      font: var(--headline-md);
+      letter-spacing: var(--headline-md-tracking);
+    }
+  }
+</style>

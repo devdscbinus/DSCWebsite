@@ -1,0 +1,162 @@
+---
+// Dabby's journey (Home only, DESIGN.md#logo-and-mascot): from 1280px he floats
+// beside the content, ≤ 96px, kept to the edges, flying between one waypoint per
+// section and saying that section's line (src/scripts/home.ts, dabbyLeg). Poke him
+// and he spins and tells a fact. Below 1280px, and with reduced motion, he sits in
+// the lower right corner like on inner pages: no flight, no automatic lines.
+// The bubble is decorative; only what a poke says is announced.
+import { Image } from 'astro:assets';
+import dabby from '../../assets/brand/dsc-mascot-dabby-hologram.png';
+
+export interface Waypoint {
+  /** Position as fractions of the viewport, and scale. */
+  x: number;
+  y: number;
+  s: number;
+  line: string;
+}
+
+interface Props {
+  /** One waypoint per section id. */
+  path: Record<string, Waypoint>;
+  /** What he says when poked, in turn. */
+  facts: string[];
+}
+
+const { path, facts } = Astro.props;
+---
+
+<div
+  class="dabby"
+  data-home-dabby
+  data-path={JSON.stringify(path)}
+  data-facts={JSON.stringify(facts)}
+>
+  <button type="button" class="poke" data-cursor="Poke" aria-label="Poke Dabby, the DSC mascot">
+    <span class="body" data-dabby-body>
+      <Image src={dabby} alt="" width={96} densities={[1, 2]} loading="eager" />
+    </span>
+  </button>
+  <p class="bubble" data-bubble aria-hidden="true"></p>
+  <p class="visually-hidden" role="status" data-said></p>
+</div>
+
+<style>
+  .dabby {
+    position: fixed;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    z-index: 30;
+    width: 64px;
+  }
+
+  /* Corner mode waits until the hero is scrolled past, so he never sits on its button. */
+  :global(html.js) .dabby:not([data-shown]):not([data-flying]) {
+    visibility: hidden;
+  }
+
+  /* Journey mode (set by home.ts on wide screens with motion): top-left origin,
+     moved by transform every frame. */
+  .dabby[data-flying] {
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: var(--dabby-size);
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  :global(html[data-ready]) .dabby[data-flying] {
+    opacity: 1;
+  }
+
+  .poke {
+    display: block;
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .body {
+    display: block;
+  }
+
+  .poke :global(img) {
+    width: 100%;
+    height: auto;
+    animation: bob 4s var(--ease-in-out) infinite;
+  }
+
+  .poke.spin :global(img) {
+    animation: dspin var(--duration-slow) var(--ease-spring) both;
+  }
+
+  :global(html.static) .poke :global(img) {
+    animation: none;
+  }
+
+  .bubble {
+    position: absolute;
+    right: 72%;
+    bottom: 88%;
+    width: min(15rem, 70vw);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-deeper);
+    border: 1px solid var(--line-control);
+    box-shadow: var(--glow-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    transform-origin: bottom right;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-spring);
+    pointer-events: none;
+  }
+
+  .dabby[data-right] .bubble {
+    right: auto;
+    left: 72%;
+    transform-origin: bottom left;
+  }
+
+  .dabby[data-talking] .bubble {
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+      transform: translateY(-8%) rotate(3deg);
+    }
+  }
+
+  @keyframes dspin {
+    0% {
+      transform: rotate(0) scale(1);
+    }
+    45% {
+      transform: rotate(210deg) scale(1.18);
+    }
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dabby:not([data-flying]) {
+      right: var(--margin);
+      bottom: var(--space-md);
+    }
+  }
+</style>
