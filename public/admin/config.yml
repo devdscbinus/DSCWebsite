@@ -11,7 +11,7 @@ backend:
   # Spike: saves go to a throwaway test branch, never `main`.
   branch: cms-test
   # TODO: the sveltia-cms-auth Worker URL, e.g. https://sveltia-cms-auth.<subdomain>.workers.dev
-  base_url: https://sveltia-cms-auth.TODO.workers.dev
+  base_url: https://sveltia-cms-auth.dev-dscbinus.workers.dev
 
 # Write nothing for optional fields left empty, so zod's `.optional()` accepts the file.
 output:
