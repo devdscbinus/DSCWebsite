@@ -20,7 +20,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 `package.json` scripts are the source of truth. Node ≥ 22.23.4 (`.nvmrc`: 24). Install with `npm install`; pin new dependencies to exact versions (`--save-exact`).
 
-Before opening a PR, run `npm run check` and `npm run build`; both must pass. Lint and format checks join this list in the guardrails slice.
+Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`, `npm run build` and `npm run test:e2e`; all must pass (`npm run format` fixes formatting). CI runs the same plus a link check, a gitleaks secret scan and Lighthouse CI (mobile: SEO and accessibility ≥ 95, performance ≥ 90). Each page slice adds its smoke tests to `tests/e2e/`.
 
 ## Folder map
 

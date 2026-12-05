@@ -1,0 +1,16 @@
+#!/bin/sh
+# Scan staged changes for secrets before each commit. The repo is public.
+# Enabled by `npm install` (the `prepare` script sets core.hooksPath to .githooks).
+# Needs gitleaks on PATH: https://github.com/gitleaks/gitleaks#installing
+# CI runs the same scan on every PR, so a missing local install is a warning, not a block.
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "gitleaks found a possible secret in the staged changes. Remove it before committing." >&2
+    exit "$status"
+  fi
+else
+  echo "pre-commit: gitleaks is not installed, skipping the local secret scan (CI still runs it)." >&2
+fi

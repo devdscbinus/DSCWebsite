@@ -1,0 +1,7 @@
+# Changes to these paths need a review from the web lead.
+# Enforced once branch protection requires code-owner review (issue #20).
+
+/docs/DECISIONS.md      @DODODABIRD @devdscbinus
+/docs/HANDOVER.md       @DODODABIRD @devdscbinus
+/src/content.config.ts  @DODODABIRD @devdscbinus
+/.github/               @DODODABIRD @devdscbinus

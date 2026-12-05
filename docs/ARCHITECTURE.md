@@ -89,4 +89,17 @@ docs/                 this folder
 
 ## Guardrails
 
-Branch protection on `main` (PR + passing checks, no force push; content-editors team may bypass the PR rule only, since Sveltia commits to `main`), CI (`astro check`, build, lint, format, link check), Cloudflare preview per PR, Lighthouse CI, Playwright smoke tests (home, an event, a member page, contact validation, `noindex` on `/assets`), GitHub secret scanning + push protection + gitleaks pre-commit, `CODEOWNERS` (web lead on `docs/DECISIONS.md`, `docs/HANDOVER.md`, content schemas, `.github/`), Dependabot security updates.
+In place (`.github/workflows/ci.yml`, on every PR and push to `main`; actions pinned to commit SHAs):
+
+| Job | Runs |
+| --- | --- |
+| Format, lint, check, build, links | `prettier --check`, ESLint (Astro + TypeScript + jsx-a11y-x strict accessibility rules), `astro check`, `astro build`, lychee on `dist/` (internal links and fragments, offline) |
+| Secret scan | gitleaks 8.30.1 binary (checksum verified) over the full git history |
+| Smoke tests | Playwright against `astro preview`, desktop and mobile Chromium (`tests/e2e/`) |
+| Lighthouse | `@lhci/cli`, 3 runs on the built site with mobile emulation, median must reach SEO ≥ 0.95, accessibility ≥ 0.95, performance ≥ 0.9; reports kept as a workflow artifact, not uploaded publicly |
+
+Locally: `.githooks/pre-commit` runs gitleaks on staged changes when gitleaks is installed (`npm install` points `core.hooksPath` at `.githooks`). Dependabot is set to security updates only (`.github/dependabot.yml`); `CODEOWNERS` names the web lead on decisions, handover, content schemas and `.github/`.
+
+Still to set in GitHub (issue #20): branch protection, required checks, code-owner review, secret scanning and push protection, Dependabot security updates. The repo is under a personal account, so team-based bypass needs an organization.
+
+Planned overall: branch protection on `main` (PR + passing checks, no force push; content-editors team may bypass the PR rule only, since Sveltia commits to `main`), CI (`astro check`, build, lint, format, link check), Cloudflare preview per PR, Lighthouse CI, Playwright smoke tests (home, an event, a member page, contact validation, `noindex` on `/assets`), GitHub secret scanning + push protection + gitleaks pre-commit, `CODEOWNERS` (web lead on `docs/DECISIONS.md`, `docs/HANDOVER.md`, content schemas, `.github/`), Dependabot security updates.

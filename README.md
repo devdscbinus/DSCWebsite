@@ -14,7 +14,17 @@ npm run build     # static output in dist/
 npm run preview   # serve dist/ locally
 ```
 
-Copy `.env.example` to `.env` only when working on the contact form.
+Before a PR (CI runs these too):
+
+```sh
+npm run format:check   # npm run format to fix
+npm run lint
+npm run check
+npm run build
+npm run test:e2e       # first time: npx playwright install chromium
+```
+
+Copy `.env.example` to `.env` only when working on the contact form. Install [gitleaks](https://github.com/gitleaks/gitleaks#installing) so the pre-commit hook can scan staged changes for secrets.
 
 ## Docs
 

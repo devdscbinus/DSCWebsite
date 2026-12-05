@@ -9,7 +9,7 @@ Prototype on a free `*.pages.dev` URL first; buy the domain and ask BINUS for th
 | 1 | Repo home | Human | Public repo in the club org; branch protection, secret scanning, push protection on |
 | 2 | Context docs + `AGENTS.md` / `CLAUDE.md` | Human + agent | `docs/` and `AGENTS.md` committed; agent can restate the hard rules |
 | 3 | Scaffold (done 2026-12-05) | Agent | Astro project, folder map, `tokens.css` from the Ocean neon design system, self-hosted fonts, base layout, `.gitignore`, `.env.example`, scripts, `README.md` linking to `docs/`; build passes |
-| 4 | Guardrails | Agent | CI (`astro check`, build, lint, format, link check), `CODEOWNERS`, Lighthouse CI, Playwright smoke tests, gitleaks, Dependabot; merged before feature work |
+| 4 | Guardrails (#3) | Agent | CI (`astro check`, build, lint, format, link check), `CODEOWNERS`, Lighthouse CI, Playwright smoke tests, gitleaks, Dependabot; merged before feature work |
 | 5 | Content collections + seed | Agent | zod schemas match [CONTENT-MODEL.md](CONTENT-MODEL.md); seed from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) incl. edge-case fixtures; build passes |
 | 6 | Spikes (throwaway branches) | Agent + human | (a) Sveltia admin + `sveltia-cms-auth` Worker commits to a test branch; (b) org repo deploys on Cloudflare, Pages vs Workers static assets chosen; (c) contact route with Resend sandbox + Turnstile. Each result recorded in [DECISIONS.md](DECISIONS.md) |
 

@@ -14,7 +14,7 @@ Use roles, not personal names. Sections marked *TODO* are filled in as the site 
 
 ## 2. Quick start
 
-Target: under 30 minutes. See [README.md](../README.md#quick-start): `npm install`, `npm run dev`, `npm run check`, `npm run build`. Copy `.env.example` to `.env` only for contact-form work.
+Target: under 30 minutes. See [README.md](../README.md#quick-start): `npm install`, `npm run dev`, `npm run check`, `npm run build`. Copy `.env.example` to `.env` only for contact-form work. Install [gitleaks](https://github.com/gitleaks/gitleaks#installing) so the pre-commit hook can scan for secrets; without it the hook only warns (CI still scans). First Playwright run: `npx playwright install chromium`.
 
 ## 3. Accounts and ownership map
 

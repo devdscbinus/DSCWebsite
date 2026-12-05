@@ -34,7 +34,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
