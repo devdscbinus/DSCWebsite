@@ -1,4 +1,5 @@
 // @ts-check
+import cloudflare from '@astrojs/cloudflare';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // Unicode ranges copied from the DSC BINUS design system's tokens.json (type.fonts).
@@ -48,7 +49,16 @@ const LATIN_EXT = [
 export default defineConfig({
   // TODO: set `site` to the production URL once the domain is decided (docs/ROADMAP.md).
   // It drives canonical URLs, absolute OG image URLs and the sitemap.
+  // Static pages; only routes with `prerender = false` (src/pages/api/contact.ts) run as Worker code.
   output: 'static',
+  adapter: cloudflare({
+    // Optimize images at build time (sharp) and serve them as static assets; no Cloudflare Images binding.
+    imageService: 'compile',
+    // Prerender in Node: content.config.ts reads the file system to check relations.
+    prerenderEnvironment: 'node',
+  }),
+  // No sessions, so the adapter provisions no KV namespace.
+  session: false,
   fonts: [
     {
       provider: fontProviders.local(),

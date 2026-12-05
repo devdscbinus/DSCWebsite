@@ -1,14 +1,25 @@
-// Cloudflare Workers with static assets (DECISIONS.md D27). Setup: docs/DEPLOY-SETUP.md.
-// Static only: no `main`, so no Worker code runs and every request is a free asset request.
-// The contact route (spike 6c) adds `main` and the @astrojs/cloudflare adapter.
+// Cloudflare Workers with static assets (DECISIONS.md D27, D29). Setup: docs/DEPLOY-SETUP.md.
+// `astro build` (@astrojs/cloudflare) turns this into dist/server/wrangler.json, adding `main`
+// (the Worker for on-demand routes, i.e. /api/contact) and the ASSETS binding; `wrangler deploy`
+// picks that file up through .wrangler/deploy/config.json. Static pages and files are served as
+// assets without running Worker code.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard, or Workers Builds fails.
   "name": "dscwebsite",
   "compatibility_date": "2026-11-20",
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist/client",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
   },
+  // Contact form: at most 5 submissions per minute per IP, counted per Cloudflare location.
+  // `namespace_id` is any positive integer unique within the Cloudflare account.
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
 }
