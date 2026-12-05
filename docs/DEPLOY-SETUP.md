@@ -46,7 +46,22 @@ Previews are visible to anyone with the link. Don't put unpublished content in a
 2. The hook URL is a credential (anyone with it can trigger builds). Save it in the password manager entry *TODO: entry name* and as the GitHub Actions secret `CF_DEPLOY_HOOK_URL`. Never paste it in an issue, PR or chat.
 3. The cron workflow that calls it comes with the events slice (ROADMAP slice 10). Test now with `curl -X POST "$CF_DEPLOY_HOOK_URL"` from a terminal: a build starts on `main`.
 
-## 5. Things to confirm and record in D27
+## 5. Contact form secrets (D29)
+
+The Worker now runs code for `/api/contact`, so it accepts runtime variables. Worker → Settings → **Runtime variables and secrets** (Production), all as **Secret**, then Deploy:
+
+| Name | Value |
+| --- | --- |
+| `RESEND_API_KEY` | Resend API key (sending access only) |
+| `CONTACT_TO` | Club inbox. With Resend's sandbox sender, only the Resend account's own address works |
+| `CONTACT_FROM` | `onboarding@resend.dev` (sandbox) until the domain is verified in Resend |
+| `TURNSTILE_SECRET` | Turnstile widget secret (Cloudflare → Turnstile → add the `workers.dev` host) |
+
+The rate limiter is a binding in `wrangler.jsonc`; nothing to set. Locally, put the same names in `.dev.vars` (gitignored) and run `npm run build` then `npx wrangler dev`. Turnstile test secrets: `1x0000000000000000000000000000000AA` always passes, `2x0000000000000000000000000000000AA` always fails.
+
+Live test: after deploy, `curl -X POST https://dscwebsite.dev-dscbinus.workers.dev/api/contact -H "Content-Type: application/json" -d "{}"` returns 422 with field messages. A real send needs the form's Turnstile token (slice 14) or, briefly, the always-pass test secret.
+
+## 6. Things to confirm and record in D27
 
 - [x] The repo connects and `main` deploys. Production URL: https://dscwebsite.dev-dscbinus.workers.dev.
 - [ ] A PR gets a preview URL comment, with `noindex`.

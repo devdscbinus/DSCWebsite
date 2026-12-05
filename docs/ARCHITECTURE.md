@@ -31,9 +31,11 @@ GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (
 
 ## Contact route
 
-- `/contact` form posts to `src/pages/api/contact.ts` with `export const prerender = false`.
+- `/contact` form posts to `src/pages/api/contact.ts` with `export const prerender = false`, as JSON or a normal form post. It is the only Worker code; everything else is static (D29).
 - Fields: name, email, organization, enquiry type (General / Partnership / Sponsorship / Media / Speaker, list from `site.contactEnquiryTypes`), message, hidden honeypot.
-- Email subject `[DSC Website] <type> from <organization>`, `Reply-To` = sender.
+- Email subject `[DSC Website] <type> from <organization or name>`, `Reply-To` = sender, plain text. Sent with one `fetch` to the Resend API (no SDK).
+- Checks in order: method (405) and size (413), parse (400), honeypot `website` (200 without sending), zod validation with per-field messages (422), rate limit `CONTACT_RATE_LIMITER`, 5 per minute per IP (429), secrets present (503), Turnstile siteverify (403), Resend (502), success (200). Responses are JSON `{ ok, error?, fields?, message }`.
+- Never log what a visitor typed.
 - Success/error messages come from `site` settings.
 - Before the domain exists, test with Resend's sandbox sender (delivers only to the account owner). For production, verify the domain in Resend (SPF/DKIM DNS records).
 - Fallback if Resend fails: Nodemailer with a Gmail app password on the club account (needs 2FA; stores a Gmail credential in Cloudflare).
