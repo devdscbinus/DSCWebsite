@@ -75,6 +75,9 @@ Format: **Decision** — date · status. Reason. Rejected alternatives.
 ### D23. Scaffold: Astro 7, exact pins, Astro Fonts API, generated tokens
 2026-12-05 · accepted. Astro 7.4.14, `@astrojs/check` 0.9.12 and TypeScript 6.0.3 pinned exactly (TypeScript 7 is outside `@astrojs/check`'s supported range). Fonts are self-hosted through the Astro Fonts API from `src/assets/fonts/` (preload + metric fallbacks; Astro recommends against `public/`). `tokens.css` is generated from the live design system's `tokens.json`. npm is the package manager. Rejected: hand-written `@font-face` in `public/fonts/` (no fallback metrics), shipping the design system's React bundle.
 
+### D24. Guardrail tooling
+2026-12-05 · accepted. Prettier (+ Astro plugin) and ESLint 10 flat config (typescript-eslint, eslint-plugin-astro with `eslint-plugin-jsx-a11y-x` strict rules, since `eslint-plugin-jsx-a11y` doesn't support ESLint 10); Playwright smoke tests; `@lhci/cli` with mobile emulation; lychee for internal links; gitleaks as a checksum-verified binary in CI and an optional local pre-commit hook; Dependabot security updates only. Markdown is not Prettier-formatted (table padding makes noisy diffs). New tools are pinned to the newest release at least two weeks old. Rejected: husky/lint-staged (extra dependencies for one hook), the gitleaks GitHub Action (needs a license for organizations), uploading Lighthouse reports to public storage.
+
 ## Agent skills installed
 
 | Skill | Source | Installed | Notes |
