@@ -97,7 +97,7 @@ In place (`.github/workflows/ci.yml`, on every PR and push to `main`; actions pi
 
 | Job | Runs |
 | --- | --- |
-| Format, lint, check, build, links | `prettier --check`, ESLint (Astro + TypeScript + jsx-a11y-x strict accessibility rules), `astro check`, `astro build`, lychee on `dist/` (internal links and fragments, offline) |
+| Format, lint, check, build, links | `prettier --check`, ESLint (Astro + TypeScript + jsx-a11y-x strict accessibility rules), `astro check`, unit tests (`node --test tests/unit/`), `astro build`, lychee on `dist/` (internal links and fragments, offline) |
 | Secret scan | gitleaks 8.30.1 binary (checksum verified) over the full git history |
 | Smoke tests | Playwright against `astro preview`, desktop and mobile Chromium (`tests/e2e/`) |
 | Lighthouse | `@lhci/cli`, 3 runs on the built site with mobile emulation, median must reach SEO ≥ 0.95, accessibility ≥ 0.95, performance ≥ 0.9; reports kept as a workflow artifact, not uploaded publicly |

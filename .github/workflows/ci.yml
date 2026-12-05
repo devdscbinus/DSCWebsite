@@ -27,6 +27,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run check
+      - run: npm run test:unit
       - name: Build (with content fixtures, for e2e and Lighthouse)
         run: npm run build
         env:

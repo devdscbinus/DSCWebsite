@@ -1,0 +1,57 @@
+---
+// Publication status, always in words: "Verified by DSC Research" or "Unreviewed".
+// The mark (filled square vs. outlined square) repeats the words, never replaces them.
+import { STATUS_LABELS } from '../../lib/research';
+import type { Status } from '../../lib/publication-filter';
+
+interface Props {
+  status: Status;
+  /** Where "Verified by DSC Research" links (site.researchVerifyHelp), if anywhere. */
+  href?: string;
+}
+
+const { status, href } = Astro.props;
+const verified = status === 'verified';
+const Tag = verified && href ? 'a' : 'span';
+---
+
+<Tag class:list={['badge', status]} href={verified ? href : undefined}>
+  <span class="mark" aria-hidden="true"></span>
+  {STATUS_LABELS[status]}
+</Tag>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: calc(var(--space-xs) / 2) var(--space-xs);
+    border: 1px solid var(--line-strong);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .verified {
+    border-color: var(--text-primary);
+    background: var(--surface-hover);
+    box-shadow: var(--glow-sm);
+  }
+
+  a.badge {
+    min-height: var(--touch-target);
+  }
+
+  .mark {
+    width: var(--status-block-size);
+    height: var(--status-block-size);
+    border: 1px solid var(--text-primary);
+  }
+
+  .verified .mark {
+    background: var(--text-primary);
+  }
+</style>

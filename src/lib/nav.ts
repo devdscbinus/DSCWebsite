@@ -1,0 +1,22 @@
+// Main navigation. A page joins this list in the slice that builds it: the CI link
+// check fails on links to pages that don't exist yet (docs/ROADMAP.md).
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+/** Header links (Home is the logo). Mockup order: About, Events, Team, Projects, Research. */
+export const MAIN_NAV: NavItem[] = [{ label: 'Research', href: '/research' }];
+
+/** Footer links. Mockup adds Articles, Contact, Digital assets, About this site. */
+export const FOOTER_NAV: NavItem[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Research', href: '/research' },
+];
+
+/** `aria-current="page"` for the link's own section (`/research/x` → Research). */
+export function isCurrent(href: string, pathname: string): boolean {
+  const path = pathname.replace(/\/$/, '') || '/';
+  return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+}

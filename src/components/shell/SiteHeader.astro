@@ -1,0 +1,170 @@
+---
+// Site header: over the hero it shows the logo, nav and a small "Join us" button;
+// after the hero it floats as text only with legible-text shadows (motion.ts sets
+// `data-floating`). The progress bar sits on top.
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/dsc-logo-dark.png';
+import { MAIN_NAV, isCurrent } from '../../lib/nav';
+import { getSite } from '../../lib/content';
+
+const site = await getSite();
+const path = Astro.url.pathname;
+---
+
+<div class="progress" data-progress aria-hidden="true"></div>
+<header class="site-header" data-site-header>
+  <a class="logo" href="/" aria-label="Data Science Club BINUS, home" data-label="Home">
+    <Image src={logo} alt="" height={44} loading="eager" />
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {MAIN_NAV.map((item) => (
+        <li>
+          <a
+            class="navlink"
+            href={item.href}
+            aria-current={isCurrent(item.href, path) ? 'page' : undefined}
+            data-scramble-hover
+          >
+            <span data-scramble-text>{item.label}</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="join" href={site.joinUrl} rel="noopener noreferrer" target="_blank">
+          Join us <span class="visually-hidden">(opens the BINUS registration site)</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: linear-gradient(to right, var(--neon-ice), var(--text-primary));
+    box-shadow: var(--glow-sm);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--margin-mobile);
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  .logo :global(img) {
+    width: auto;
+    height: var(--touch-target); /* 44px logo (DESIGN.md) */
+    transition: transform var(--duration-slow) var(--ease-out);
+    transform-origin: left center;
+  }
+
+  ul {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .navlink {
+    display: none;
+    position: relative;
+    align-items: center;
+    min-height: var(--touch-target);
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: text-shadow var(--duration-slow) var(--ease-out);
+  }
+
+  .navlink::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 8px;
+    height: 2px;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .navlink:hover::after,
+  .navlink[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .join {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding-inline: var(--space-sm);
+    background: var(--text-primary);
+    border: 1px solid var(--text-primary);
+    color: var(--on-light);
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-slow) var(--ease-out),
+      color var(--duration-slow) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .join:hover {
+    box-shadow: var(--glow-lg);
+  }
+
+  /* Floating: text only, legible over any section. */
+  .site-header[data-floating] .logo :global(img) {
+    transform: scale(calc(28 / 44)); /* 44px → 28px floating */
+  }
+
+  .site-header[data-floating] .navlink {
+    text-shadow: var(--legible-text);
+  }
+
+  .site-header[data-floating] .join {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-primary);
+    text-shadow: var(--legible-text), var(--neon-text);
+  }
+
+  @media (min-width: 640px) {
+    .site-header {
+      padding: var(--space-md) var(--margin-tablet);
+    }
+
+    .navlink {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-header {
+      padding-inline: var(--margin);
+    }
+  }
+</style>

@@ -65,12 +65,18 @@ Rebuild as Astro components from the tokens (the design system bundle is React; 
 - **Header:** always visible. Over the hero: logo, uppercase `ui-sm` links, small "Join us" button. After the hero: floats as text only with `legible-text` shadows, `glow-sm` progress bar on top, square section dots at the right edge on wide screens.
 - **Buttons:** primary = solid `text-primary` block, `on-light` ink, `glow-lg` on hover; outlined/ghost use `line-control` and `surface-hover`. Magnetic drift toward the cursor. Disabled state: not yet defined.
 - **Cards/panels:** `surface-glass`, 6px blur, `line-strong` border; hover → `text-primary` border + `glow-panel`, slight tilt and glare. Photos square in a `line-strong` frame, unclip from the bottom.
-- **Footer:** on `surface-deeper`. Layout not yet defined.
+- **Footer:** on `surface-deeper`. Layout not yet defined in the design system; built from the Research mockup (nav, socials, giant "DSC BINUS" wordmark, copyright, campuses, email).
 - **Icons:** none chosen. Use typographic arrows (→ ←), square marks for status/bullets, network node shapes in legends. No emoji. Pick a line icon set before adding icons.
 
 ### Shared page shell (build first)
 
-Site header and footer; page hero (section label like "(05) Research", letter-rise title, one lead line, optional cycling word); list row (hairline, hover glow, cursor-following preview card, arrow); filter chips; glass card; detail layout (narrow reading column + sticky side panel).
+Site header and footer; page hero (section label like "(01) Research", letter-rise title, one lead line, optional cycling word); list row (hairline, hover glow, cursor-following preview card, arrow); filter chips; glass card; detail layout (narrow reading column + sticky side panel).
+
+Built in slice 7 (issue #8), in `src/components/shell/`: `SiteHeader`, `SiteFooter`, `PageHero`, `SplitTitle` (letter rise; screen readers get the plain text once), `ListRow` + `RowPreview`, `FilterGroup` (toggle buttons with `aria-pressed`), `GlassCard`, `Chip`, `StatusBadge`, `Button`, `DetailLayout`, `Dabby`. `src/layouts/PageShell.astro` wraps every page except Home with them plus the page wipe, custom cursor and ambient light; `src/scripts/motion.ts` is the single animation loop. Elements opt in with attributes: `data-reveal="up|chars|line|scramble"`, `.tilt`, `.magnet`, `data-cursor="Label"`, `data-label` (wipe text).
+
+- Header and footer link only to pages that exist (`src/lib/nav.ts`); each page slice adds its link. Below 640px the header keeps only the logo and "Join us" (mockup). "Join us" opens `site.joinUrl` until `/join` exists.
+- Reveals hide content only once JS runs (`html.js`, set inline in the head); reduced motion adds `html.static` before first paint.
+- Dabby on inner pages: 64px, lower right, appears once the hero is scrolled past (Browse) or at 70% (Read), greets once, cycles lines on poke. The footer leaves room so he never covers its base row.
 
 ## Motion
 
@@ -100,7 +106,7 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 
 | Page | Presentation | Signature |
 | --- | --- | --- |
-| `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; 3-step "How we verify" strip; outlined PUBLISH + form button | Network nodes: hover shows title, click opens |
+| `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; "How we verify" as two labelled cards (Verified, Unreviewed); outlined PUBLISH with four submit steps + form button | Network nodes: hover shows title, click opens |
 | `/research/<slug>` | Abstract column on `surface-deep`; sticky panel with PDF/DOI, keywords, badge; Cite box (APA/BibTeX tabs, copy → "Copied"); related rows | — |
 | `/projects` | Same pattern; covers unclip upward; stack chips. Detail: problem, data, approach, result | Scan line draws between case-study sections |
 | `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |

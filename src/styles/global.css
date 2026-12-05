@@ -132,3 +132,195 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Shared shell (docs/DESIGN.md#shared-page-shell-build-first)
+ * ------------------------------------------------------------------------- */
+
+/* In-page targets clear the fixed header. */
+[id] {
+  scroll-margin-top: var(--space-2xl);
+}
+
+/* Page frame: outer margin and the 1200px cap for long pages. */
+.frame {
+  padding-inline: var(--margin-mobile);
+}
+
+.frame--capped {
+  max-width: calc(var(--content-max-width) + 2 * var(--margin));
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .frame {
+    padding-inline: var(--margin-tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .frame {
+    padding-inline: var(--margin);
+  }
+}
+
+.dsc-label {
+  font: var(--label-md);
+  letter-spacing: var(--label-md-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dsc-neon {
+  color: var(--text-primary);
+  text-shadow: var(--neon-text);
+}
+
+/* Section: separated by space and a line-strong hairline, not boxes. */
+.section {
+  padding-block: var(--space-2xl);
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: var(--space-3xl);
+  }
+}
+
+.section-title {
+  font: var(--headline-xl-mobile);
+  letter-spacing: var(--headline-xl-mobile-tracking);
+  margin-block: var(--space-sm) var(--space-lg);
+}
+
+.section-title em {
+  font-style: normal;
+  color: var(--text-primary);
+  text-shadow: var(--neon-text);
+}
+
+@media (min-width: 640px) {
+  .section-title {
+    font: var(--headline-xl);
+    letter-spacing: var(--headline-xl-tracking);
+  }
+}
+
+/* Text link with an arrow: uppercase, underlined on hover. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+  font: var(--ui-sm);
+  letter-spacing: var(--ui-sm-tracking);
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.text-link::after {
+  content: '→';
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.text-link:hover::after {
+  transform: translateX(var(--space-xs));
+}
+
+/* ---- Reveals. Hidden only once JS is known to run (html.js), never in static mode. */
+html.js:not(.static) [data-reveal]:not([data-in]) {
+  opacity: 0;
+}
+
+html.js:not(.static) [data-reveal='up'] {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+html.js:not(.static) [data-reveal='up']:not([data-in]) {
+  transform: translateY(40px);
+}
+
+html.js:not(.static) [data-reveal='chars']:not([data-in]) {
+  opacity: 1;
+}
+
+html.js:not(.static) [data-reveal='chars'] .ch {
+  display: inline-block;
+  transition:
+    opacity var(--duration-slow) var(--ease-char),
+    transform var(--duration-slow) var(--ease-char);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+html.js:not(.static) [data-reveal='chars']:not([data-in]) .ch {
+  opacity: 0;
+  transform: translateY(0.7em) rotate(8deg);
+}
+
+html.js:not(.static) [data-reveal='line'] {
+  transform-origin: left;
+  transition: transform var(--duration-slower) var(--ease-in-out);
+}
+
+html.js:not(.static) [data-reveal='line']:not([data-in]) {
+  opacity: 1;
+  transform: scaleX(0);
+}
+
+.ch-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---- Custom cursor (fine pointers only; motion.ts adds html.has-cursor). */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor input,
+html.has-cursor label {
+  cursor: none;
+}
+
+/* Tilt glare (cards with .tilt). */
+.tilt {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--glare, 0);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    var(--surface-hover),
+    transparent 60%
+  );
+  mix-blend-mode: screen;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.magnet {
+  transition: transform var(--duration-base) var(--ease-out);
+  transform: translate(var(--mx, 0), var(--my, 0));
+}
+
+html.static .tilt,
+html.static .magnet {
+  transform: none;
+}

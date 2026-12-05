@@ -1,0 +1,150 @@
+---
+// List row: hairline, hover glow, arrow; hovering or focusing shows the shared
+// cursor-following preview card (RowPreview.astro) with `preview` text.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'li'> {
+  href: string;
+  /** Short meta lines in the left column (year, type). */
+  meta: string[];
+  title: string;
+  /** Secondary lines under the title (authors, keywords). */
+  lines?: string[];
+  preview?: { kicker: string; text: string };
+  /** Label shown in the custom cursor. */
+  cursor?: string;
+}
+
+const { href, meta, title, lines = [], preview, cursor = 'Read', ...rest } = Astro.props;
+---
+
+<li class="row-item" {...rest}>
+  <a
+    class="row"
+    href={href}
+    data-cursor={cursor}
+    data-label={title}
+    data-preview-kicker={preview?.kicker}
+    data-preview-text={preview?.text}
+  >
+    <span class="meta">
+      {meta.map((m) => (
+        <span>{m}</span>
+      ))}
+    </span>
+    <span class="main">
+      <span class="title">{title}</span>
+      {lines.map((l) => (
+        <span class="line">{l}</span>
+      ))}
+    </span>
+    <span class="aside">
+      <slot />
+      <span class="arrow" aria-hidden="true">
+        →
+      </span>
+    </span>
+  </a>
+</li>
+
+<style>
+  .row-item {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-md) var(--space-xs);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .row:hover,
+  .row:focus-visible {
+    background: var(--surface-hover);
+  }
+
+  .meta {
+    display: flex;
+    gap: var(--space-sm);
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .main {
+    display: grid;
+    gap: calc(var(--space-xs) / 2);
+  }
+
+  .title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+    transition: text-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .row:hover .title {
+    text-shadow: var(--neon-text);
+  }
+
+  .line {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  .aside {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .arrow {
+    font: var(--headline-sm);
+    color: var(--text-primary);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .row:hover .arrow {
+    transform: translateX(var(--space-xs));
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .meta {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: 11rem 1fr auto;
+      align-items: center;
+      padding-block: var(--space-md);
+    }
+
+    /* Hover nudges the text right (transform only). */
+    .meta,
+    .main {
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    .row:hover .meta,
+    .row:hover .main {
+      transform: translateX(var(--space-sm));
+    }
+
+    .meta {
+      grid-column: auto;
+      flex-direction: column;
+      gap: calc(var(--space-xs) / 2);
+    }
+  }
+</style>

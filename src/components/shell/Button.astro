@@ -1,0 +1,94 @@
+---
+// Button link. primary = solid text-primary block with on-light ink; ghost = outlined.
+// Magnetic drift toward the cursor (motion.ts, fine pointers only).
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: 'primary' | 'ghost';
+  size?: 'md' | 'sm';
+  /** Opens in a new tab with rel="noopener noreferrer". */
+  external?: boolean;
+  block?: boolean;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  external = false,
+  block = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<a
+  class:list={['btn magnet', variant, size, { block }, className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...rest}
+>
+  <slot />
+  {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--text-primary);
+    font: var(--ui-md);
+    letter-spacing: var(--ui-md-tracking);
+    text-decoration: none;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .btn::after {
+    content: '→';
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .btn:hover::after {
+    transform: translateX(var(--space-xs));
+  }
+
+  .primary {
+    background: var(--text-primary);
+    color: var(--on-light);
+  }
+
+  .primary:hover {
+    box-shadow: var(--glow-lg);
+  }
+
+  .ghost {
+    background: transparent;
+    border-color: var(--line-control);
+    color: var(--text-primary);
+  }
+
+  .ghost:hover {
+    background: var(--surface-hover);
+    border-color: var(--text-primary);
+  }
+
+  .sm {
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+  }
+
+  .block {
+    display: flex;
+    width: 100%;
+  }
+</style>

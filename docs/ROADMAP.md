@@ -17,7 +17,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 
 | # | Slice | Done when |
 | --- | --- | --- |
-| 7 | Shared shell + `/research`, `/research/<slug>` (pilot) | Header, footer, page hero, list row, chips, glass card, detail layout built once; pilot reviewed with the stakeholder before anything else |
+| 7 | Shared shell + `/research`, `/research/<slug>` (pilot; built, #8, awaiting stakeholder review) | Header, footer, page hero, list row, chips, glass card, detail layout built once; pilot reviewed with the stakeholder before anything else |
 | 8 | Home (Show level) | Hero, pinned scenes, Dabby, loader; reduced motion works; Lighthouse checked on a mid-range phone |
 | 9 | `/projects`, `/projects/<slug>` | Case-study detail |
 | 10 | Events list + event template (all 27 modules) | Presets work; deadline closes CTA; daily rebuild cron in place |
@@ -50,11 +50,11 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Shared password manager; 2FA and club-owned recovery on the club account.
 - [ ] Confirm department list (DPI?), logos, department grouping, generation/period of the board.
 - [ ] Confirm event types (DSCO, DSC Cascade, Expo, Outing).
-- [ ] Dabby on all inner pages, or only Home and Join?
-- [ ] Placeholder papers in the Research network hero until real ones exist?
+- [x] Dabby on all inner pages, or only Home and Join? On inner pages, after the hero (D30).
+- [x] Placeholder papers in the Research network hero until real ones exist? No: empty state; fixtures only in dev/CI (D30).
 - [ ] Delete the Home option B mockup or keep as reference?
 - [ ] Research page name ("Research" vs "Publications" vs "Journal"); expected submissions per year; non-member co-authors/submissions allowed; definition of "official" and who may verify.
 - [x] Recheck Sveltia: editorial workflow is supported since 5.x; hiding fields while a toggle is off is not (D26).
 - [ ] Turn on Sveltia's editorial workflow (edits as PRs with Cloudflare previews) instead of committing to `main`? Editors would then need no branch-protection bypass. D15 still holds (the repo is public).
-- [ ] Footer layout and disabled button state (design system gaps).
+- [ ] Footer layout and disabled button state (design system gaps). The footer follows the Research mockup for now.
 - [ ] Pick a line icon set.

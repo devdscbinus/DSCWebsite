@@ -1,0 +1,46 @@
+---
+// Chip: uppercase label in a hairline box. As a link it meets the 44px target.
+interface Props {
+  href?: string;
+  strong?: boolean;
+}
+
+const { href, strong = false } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag class:list={['chip', { strong, link: !!href }]} href={href}>
+  <slot />
+</Tag>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: calc(var(--space-xs) / 2) var(--space-xs);
+    border: 1px solid var(--line-strong);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .strong {
+    border-color: var(--line-control);
+  }
+
+  .link {
+    min-height: var(--touch-target);
+    padding-inline: var(--space-sm);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .link:hover {
+    background: var(--surface-hover);
+    border-color: var(--text-primary);
+  }
+</style>
