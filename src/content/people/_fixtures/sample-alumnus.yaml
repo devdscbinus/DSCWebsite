@@ -1,0 +1,17 @@
+# FIXTURE (fictional): alumni Profile with a history, indexable, Instagram on.
+name: Sample Alumnus
+role: Former President
+generation: Gen 1
+period: 2023–2024
+history:
+  - period: 2023–2024
+    department: executive
+    role: General President
+bio: A fictional alumnus for testing Profiles.
+status: alumni
+indexable: true
+order: 101
+contacts:
+  instagram:
+    enabled: true
+    handle: dsclub.binus

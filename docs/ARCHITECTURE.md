@@ -49,6 +49,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | `CONTACT_FROM` | Verified sender address |
 | `TURNSTILE_SECRET` | Server-side Turnstile verification |
 | (public) Turnstile site key | Client widget |
+| `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
 | Sveltia auth Worker: GitHub OAuth client ID/secret | CMS login |
 | Cloudflare deploy hook URL (GitHub Actions secret) | Daily rebuild |
 
@@ -77,7 +78,8 @@ Event status (upcoming/past), Registration CTA closed state, `/join` open recrui
 ```
 src/pages/            routes; src/pages/api/contact.ts
 src/content/          collections (events, articles, departments, people, testimonials, projects, publications, assets) + site settings
-src/content.config.ts zod schemas
+src/content.config.ts zod schemas (fixtures in src/content/<collection>/_fixtures/)
+src/lib/content.ts    shared queries: drafts filter, site settings, event status, open recruitment, stale assets
 src/components/       shared shell; event-modules/<Type>.astro; showpieces/
 src/layouts/          BaseLayout.astro
 src/styles/           tokens.css (generated from the design system), global.css

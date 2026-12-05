@@ -1,0 +1,7 @@
+# FIXTURE (fictional): published testimonial.
+name: Sample Alumnus
+formerRole: President
+period: 2023–2024
+currentRole: Data Scientist @ Example Corp
+quote: A fictional quote for testing the testimonial card.
+order: 100

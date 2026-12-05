@@ -1,74 +1,78 @@
 # Content model
 
-Nine collections drive every page. Each has a zod schema in Astro and a matching Sveltia collection. A schema change updates this file and the seed in the same PR.
+Nine collections drive every page. Each has a zod schema in [`src/content.config.ts`](../src/content.config.ts) and a matching Sveltia collection. A schema change updates this file and the seed in the same PR.
 
 General rules:
 
-- Every image field has a **required** alt text field.
-- `draft: true` entries are excluded from the build. Unknown facts are `TODO` with `draft: true`, never guessed.
+- One file per entry in `src/content/<collection>/`; the **file name is the slug** (no `slug` field). Markdown for events, articles, projects and publications; YAML for departments, people, testimonials, assets and `site/site.yaml`.
+- Image fields are optional until photos exist; when an image is set, its alt text is **required** (the build fails otherwise). Pages fall back to a design-system placeholder, and OG images to the `site` default.
+- `draft: true` entries are excluded from the build (`getPublished()` in `src/lib/content.ts`). Unknown facts are `TODO` with `draft: true`, never guessed: a published entry that still contains `TODO` anywhere fails the build.
 - Slugs are lowercase-hyphenated, correctly spelled (`human-capital`), and reuse the old site's slug where one exists.
-- Relations (department, person, project, event, article) are by slug, so renaming in the CMS updates everywhere.
+- Relations (department, person, project, event, article) are by slug, so renaming in the CMS updates everywhere. A relation to a slug that doesn't exist fails the build.
+- Dates are ISO with the WIB offset when the time matters (`2026-10-10T19:00:00+07:00`); a bare date is midnight UTC.
+- Select values in data are lowercase-hyphenated (`company-visit`, `journal-article`, `CC-BY-4.0`); the CMS shows the readable label.
 - Every form URL (Google Forms, BINUS registration) lives in content, never in code.
 
 ## events
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `title`, `slug` | text | |
-| `date`, `endDate?` | datetime (WIB) | `status` (upcoming / past) is derived at build time |
-| `venue`, `campus` | text / select | Campuses: Alam Sutera, Kemanggisan |
-| `type` | select | workshop, seminar, company visit, competition, leadership, social, PKM, recruitment (expo/outing still to confirm, see inventory) |
-| `tier` | select, recruitment only | Activist / Pengurus |
+| `title` | text | Slug = file name |
+| `date`, `endDate?` | datetime (WIB) | `status` (upcoming / past) is derived at build time (`eventStatus()`); `endDate` ≥ `date` |
+| `venue?`, `campus?` | text / select | Campuses: Alam Sutera, Kemanggisan |
+| `type` | select | `workshop`, `seminar`, `company-visit`, `competition`, `leadership`, `social`, `pkm`, `recruitment`; `expo`, `outing` still to confirm (see inventory). Optional in drafts, required once published |
+| `tier` | select, recruitment only | Activist / Pengurus. Required for `recruitment`, refused otherwise |
 | `department?` | relation → departments | Department that runs it |
 | `partners[]` | list | |
-| `cover` + `coverAlt` | image | Required |
-| `summary`, `seoDescription` | text | |
+| `cover?` + `coverAlt` | image | Alt required when set; placeholder until photos exist |
+| `summary`, `seoDescription?` | text | `seoDescription` ≤ 160 characters, falls back to `summary` |
 | `body` | markdown | |
-| `ogImage` + `ogImageAlt` | image, required | See OG images below |
-| `layout` | select | standard / flagship |
-| `theme` | group, flagship only | accent preset (+ custom), hero variant, background pattern, font pairing preset, OG image; maps to CSS custom properties |
+| `ogImage?` + `ogImageAlt` | path under `/og/` | See OG images below |
+| `layout` | select | `standard` (default) / `flagship` |
+| `theme?` | group, flagship only | `accent` (`neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber`), `heroVariant` (image / video / gradient / interactive), `pattern` (none / grid / scanlines / dots), `fonts` (default / mono-display); maps to CSS custom properties in slice 10. Refused on `standard` |
 | `modules[]` | typed list | See Event modules |
-| `draft` | toggle | |
+| `oldPath?` | text | Old article path, for the redirect map |
+| `draft` | toggle | Default off |
 
 Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_template-seminar`, `_template-flagship`.
 
 ### Event modules
 
-`modules` is a Sveltia list with variable `types`; each item has a `hidden` toggle. One component per type in `src/components/event-modules/<Type>.astro`, joined by a registry map; validated by a zod discriminated union so a malformed module fails the build.
+`modules` is a Sveltia list with variable `types` (the `type` key); each item has a `hidden` toggle (default off). One component per type in `src/components/event-modules/<Type>.astro`, joined by a registry map; validated by a zod discriminated union so a malformed or unknown module fails the build. Every image in a module needs its alt text.
 
-| # | Type | Main fields | Phase |
-| --- | --- | --- | --- |
-| 1 | Hero | variant (image / video / gradient / interactive), heading, subheading, buttons | All |
-| 2 | Announcement banner | text, link, tone (info / warning) | Before |
-| 3 | Registration CTA | form URL, deadline, quota, fee text, button label, closed message; auto-closes after deadline | Before |
-| 4 | Countdown | target (start / deadline); runs in browser | Before |
-| 5 | Overview | rich text | All |
-| 6 | Highlights / benefits | items[] (icon, title, text) | Before |
-| 7 | Who should join | audience text, requirements[] | Before |
-| 8 | Agenda | items[] (day, time, title, speaker, location) | Before / During |
-| 9 | Speakers & mentors | people[] (name, title, organization, photo, LinkedIn, bio) | Before |
-| 10 | Partners & sponsors | partners[] (name, logo, URL, tier) | All |
-| 11 | Venue & map | room, address, map URL, notes | Before |
-| 12 | Competition timeline | stages[] (name, date, description) | Before |
-| 13 | Prizes | prizes[] (rank, reward, note) | Before |
-| 14 | Rules & guidebook | rich text, files[] (PDF) | Before |
-| 15 | Results & winners | winners[] (rank, team, members, project link) | After |
-| 16 | Recap stats | stats[] (value, label) | After |
-| 17 | Photo gallery | images[] (file, alt, caption), layout (grid / masonry / carousel); upload size limit | After |
-| 18 | Video | URL, title, poster image | All |
-| 19 | Materials & resources | items[] (label, URL, kind) | After |
-| 20 | Participant testimonials | quotes[] (name, role, quote, photo) | After |
-| 21 | Committee | people[] (relation to `people` or plain name, role, photo?); linked people get the event on their profile. Names need consent (UU PDP). | All |
-| 22 | FAQ | items[] (question, answer) | Before |
-| 23 | Contact person | name, role, email / Instagram / WhatsApp link | Before |
-| 24 | Social embed | post URL (Instagram / TikTok) | All |
-| 25 | Related | events[], articles[] (relations) | After |
-| 26 | Interactive showpiece | component (select from `src/components/showpieces/`), props (key/value) | All |
-| 27 | Custom section | heading, rich text, image, alignment | All |
+| # | Type | `type` key | Main fields | Phase |
+| --- | --- | --- | --- | --- |
+| 1 | Hero | `hero` | variant (image / video / gradient / interactive), heading, subheading, buttons[] (label, url) | All |
+| 2 | Announcement banner | `announcement` | text, link, tone (info / warning) | Before |
+| 3 | Registration CTA | `registration` | formUrl, deadline, quota, feeText, buttonLabel, closedMessage; auto-closes after deadline (`isRegistrationOpen()`) | Before |
+| 4 | Countdown | `countdown` | target (start / deadline; deadline needs a Registration CTA); runs in browser | Before |
+| 5 | Overview | `overview` | body (rich text) | All |
+| 6 | Highlights / benefits | `highlights` | items[] (icon, title, text) | Before |
+| 7 | Who should join | `audience` | text, requirements[] | Before |
+| 8 | Agenda | `agenda` | items[] (day, time, title, speaker, location) | Before / During |
+| 9 | Speakers & mentors | `speakers` | people[] (name, title, organization, photo + photoAlt, linkedin, bio) | Before |
+| 10 | Partners & sponsors | `partners` | partners[] (name, logo + logoAlt, url, tier) | All |
+| 11 | Venue & map | `venue` | room, address, mapUrl, notes | Before |
+| 12 | Competition timeline | `timeline` | stages[] (name, date, description) | Before |
+| 13 | Prizes | `prizes` | prizes[] (rank, reward, note) | Before |
+| 14 | Rules & guidebook | `rules` | body (rich text), files[] (label, PDF under `/files/`) | Before |
+| 15 | Results & winners | `results` | winners[] (rank, team, members[], projectUrl) | After |
+| 16 | Recap stats | `stats` | stats[] (value, label) | After |
+| 17 | Photo gallery | `gallery` | images[] (file, alt, caption), layout (grid / masonry / carousel); upload size limit | After |
+| 18 | Video | `video` | url, title, poster + posterAlt | All |
+| 19 | Materials & resources | `materials` | items[] (label, url, kind: slides / code / dataset / recording / article / other) | After |
+| 20 | Participant testimonials | `testimonials` | quotes[] (name, role, quote, photo + photoAlt) | After |
+| 21 | Committee | `committee` | people[] (`person` relation to `people` **or** plain `name`, role, photo?); linked people get the event on their profile. Names need consent (UU PDP). | All |
+| 22 | FAQ | `faq` | items[] (question, answer) | Before |
+| 23 | Contact person | `contact` | name, role, email / instagram / whatsapp | Before |
+| 24 | Social embed | `social-embed` | post url (Instagram / TikTok) | All |
+| 25 | Related | `related` | events[], articles[] (relations) | After |
+| 26 | Interactive showpiece | `showpiece` | component (PascalCase name in `src/components/showpieces/`), props[] (key, value) | All |
+| 27 | Custom section | `custom` | heading, body (rich text), image + imageAlt, alignment (left / right / center) | All |
 
 ### OG images (events, articles, projects, publications)
 
-- `ogImage` (required on events) + `ogImageAlt` (required). 1200×630, JPG or PNG, ideally < 300 KB. Not WebP; make sure the uploader's WebP optimization skips this field.
+- `ogImage` (optional; a path such as `/og/events/<slug>.jpg`) + `ogImageAlt` (required when set). 1200×630, JPG or PNG, ideally < 300 KB. Not WebP; make sure the uploader's WebP optimization skips this field.
 - Stored in a dedicated folder, e.g. `public/og/events/<slug>.jpg`, served as-is (not through `<Image>`).
 - Meta: absolute `og:image` / `twitter:image`, plus `og:image:width`, `og:image:height`, `og:image:alt`.
 - Fallback: ogImage → cover → `site` default OG image.
@@ -76,18 +80,18 @@ Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_tem
 
 ## articles
 
-title, slug, date, tags[] (DSC Program, Competition, Education Program, Tutorial), cover + alt, summary, author, body, relatedEvent?, ogImage?, ogImageAlt?, draft.
+title, date, tags[] (DSC Program, Competition, Education Program, Tutorial), cover? + coverAlt, summary, author (relation → `people`), body, relatedEvent?, ogImage?, ogImageAlt?, draft.
 
 ## departments
 
 | Field | Notes |
 | --- | --- |
-| `name`, `slug`, `shortName?` | |
-| `logo` + `logoAlt` | `TODO` until the files arrive |
-| `description` | |
-| `accent?` | Ocean neon tokens only |
+| `name`, `shortName?` | Slug = file name |
+| `logo?` + `logoAlt` | Empty until the files arrive |
+| `description?` | Empty until the board writes it |
+| `accent?` | Ocean neon tokens only: `neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber` |
 | `order` | |
-| `active` | current / retired (retired keeps its page for past generations) |
+| `active` | `true` = current, `false` = retired (retired keeps its page for past generations) |
 
 Known (confirm with the board): Executive, Education and Development, Creative and Media, Human Capital, Public Relation, Web Team (for `/about-site` credits); DPI and others TBC.
 
@@ -97,10 +101,10 @@ One entry per person with a Profile: the Board, other Pengurus, Alumni, and anyo
 
 | Field | Notes |
 | --- | --- |
-| `name`, `slug` | Slug matches old `/people/<name-slug>/` |
-| `role`, `department` (relation), `generation` (e.g. Gen 5), `period` (e.g. 2026–2027) | |
+| `name` | Slug = file name, matching old `/people/<name-slug>/` |
+| `role`, `department?` (relation), `generation?` (e.g. Gen 5), `period?` (e.g. 2026–2027) | Generation and period stay empty until the board confirms them |
 | `history[]` | period, department, role |
-| `photo` + `photoAlt` | Required alt |
+| `photo?` + `photoAlt` | Alt required when set |
 | `bio?` | |
 | `status` | current / alumni |
 | `indexable` | Default **off** → page gets `noindex`; switch on for people with a bio and consent |
@@ -109,11 +113,11 @@ One entry per person with a Profile: the Board, other Pengurus, Alumni, and anyo
 
 ### Contact modules
 
-Each is `{ enabled, ...fields }`. A button renders only when enabled **and** filled; the build fails clearly if enabled but empty. Links open with `rel="noopener noreferrer"`.
+Each is `{ enabled, ...fields }`. A button renders only when enabled **and** filled; the build fails clearly if enabled but empty. An entry without a `contacts` block has every contact off; "Default" below is the CMS form default for new entries. Links open with `rel="noopener noreferrer"`.
 
 | Contact | Fields | Default | Link |
 | --- | --- | --- | --- |
-| Instagram | handle | On | `https://instagram.com/<handle>` |
+| Instagram | handle (no @ or URL) | On | `https://instagram.com/<handle>` |
 | WhatsApp | number (international, digits only), message? | Off | `https://wa.me/<number>?text=<message>` |
 | LINE | LINE ID | Off | `https://line.me/ti/p/~<id>` |
 
@@ -125,30 +129,30 @@ Profile pages also list the person's publications (via `authors`) and their comm
 
 ## testimonials
 
-name, formerRole, period, currentRole, photo + alt, quote. Quotes only with the alumnus's consent; copy exactly as published.
+name, formerRole, period, currentRole, photo? + photoAlt, quote, order, draft. Quotes only with the alumnus's consent; copy exactly as published. Seeded as drafts until the full quotes are copied.
 
 ## projects
 
-title, slug, people[] (relations to `people`), date, type (competition / research / personal), result?, tags[], repoUrl?, demoUrl?, cover + alt, body, ogImage?, ogImageAlt?, draft. Detail page is a case study: problem, data, approach, result.
+title, people[] (relations to `people`), date, type (competition / research / personal), result?, tags[], repoUrl?, demoUrl?, cover? + coverAlt, summary, body, ogImage?, ogImageAlt?, draft. Detail page is a case study: problem, data, approach, result.
 
 ## publications
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `title`, `slug` | text | Required |
-| `type` | select | journal article, conference paper, preprint, research article, thesis summary |
-| `authors[]` | list | Each: relation to `people` **or** external name + affiliation. Order matters. |
+| `title` | text | Required; slug = file name |
+| `type` | select | `journal-article`, `conference-paper`, `preprint`, `research-article`, `thesis-summary` |
+| `authors[]` | list | Each: `person` (relation to `people`) **or** external `name` + `affiliation`. Order matters. At least one |
 | `date` | date | |
 | `abstract` | long text | Required |
 | `keywords[]` | list | Filters |
-| `venue?`, `doi?`, `externalUrl?` | text | |
-| `pdf?` | file | In repo, ≤ 10 MB; empty when the publisher disallows self-archiving |
-| `license` | select | CC BY 4.0 (default), CC BY-NC 4.0, all rights reserved |
+| `venue?`, `doi?`, `externalUrl?` | text | `doi` bare (`10.1234/abcd`), without `https://doi.org/` |
+| `pdf?` | file | In `public/papers/`, ≤ 10 MB; empty when the publisher disallows self-archiving |
+| `license` | select | `CC-BY-4.0` (default), `CC-BY-NC-4.0`, `all-rights-reserved` |
 | `relatedProject?` | relation → projects | |
 | `cover?`, `ogImage?`, `ogImageAlt?` | image | |
 | `featured` | toggle | Pins to top of `/research` |
 | `draft` | toggle | Default on |
-| `verification` | module | `verified` (default off), `verifiedBy` (DSC Research review / lecturer advisor / external peer-reviewed venue), `verifiedDate`, `verificationNote` (public, 1–2 lines). Build fails if `verified` without `verifiedBy` + `verifiedDate`. |
+| `verification` | module | `verified` (default off), `verifiedBy` (`dsc-research` / `lecturer-advisor` / `external-peer-review`), `verifiedDate`, `verificationNote` (public, 1–2 lines). Build fails if `verified` without `verifiedBy` + `verifiedDate`. |
 | `officialDetails?` | module | publisher, ISSN/ISBN, volume, issue, pages |
 
 Badge text: "Verified by DSC Research" linking to `site.researchVerifyHelp`; otherwise "Unreviewed" with a note. Reviewer names and comments stay in the Sheet, never in the repo. Only accepted submissions enter the repo.
@@ -160,16 +164,16 @@ Badge text: "Verified by DSC Research" linking to `site.researchVerifyHelp`; oth
 | `title` | |
 | `category` | Brand, Mascot, Templates, Photo archive, Documents, Partner logos, Other (list in `site.assetCategories`) |
 | `description` | |
-| `url` | Drive, Docs, Canva or Figma link; plain outbound link only |
-| `access` | Public / Members (Google sign-in with the club group) |
+| `url?` | Drive, Docs, Canva or Figma link; plain outbound link only. Required when `visible` |
+| `access` | `public` / `members` (default; Google sign-in with the club group) |
 | `owner` | A role, not a person |
 | `format?` | SVG, PSD, PDF… |
-| `lastChecked` | Date; older than 12 months → "may be out of date" label at build |
-| `order`, `visible` | |
+| `lastChecked?` | Date; missing or older than 12 months → "may be out of date" label at build (`isAssetStale()`) |
+| `order`, `visible` | Seeded entries stay hidden until their links exist |
 
 ## site (single file)
 
-tagline, vision, mission[], values[], benefits[], email, socials{}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text + optional screenshot), `tiers[]` (name, description, requirement, apply method), `recruitmentOpen`, `contactEnquiryTypes[]`, contact form messages, default OG image, `assetsHelpText`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro`, `researchSubmitUrl`, `researchVerifyHelp`.
+`src/content/site/site.yaml`, read with `getSite()`: tagline, `heroText` (Home hero subtext), vision, mission[], values[], benefits[] (title, description), email, socials{instagram, tiktok, youtube, linkedin}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text; optional screenshot later), `tiers[]` (exactly Member, Activist, Pengurus: name, requirement, applyMethod), `recruitmentOpen`, `contactEnquiryTypes[]`, `contactMessages` (success, error), `defaultOgImage?` + `defaultOgImageAlt`, `assetsHelpText?`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro?`, `researchSubmitUrl?`, `researchVerifyHelp?`.
 
 ## Membership tiers
 
@@ -183,4 +187,11 @@ Recruitment events use the Registration CTA module (form URL + deadline). `/join
 
 ## Seed
 
-Seed real content from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) before building pages. Include edge-case fixtures: a person with no contacts, an event whose deadline has passed, an event with every optional module off, an event with many modules on, one flagship, one draft, an asset with a stale `lastChecked`, one sample draft article, one sample draft publication (one `people` author + one external author, DOI, no PDF).
+Seed real content from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) before building pages:
+
+- `site`, the six known departments and the 16 board members (contacts off, `indexable` off, grouping inferred, generation and period empty).
+- All 27 old events as drafts: real title, old-article date (approximate ones marked), guessed type and `oldPath`, with `TODO` summary and body until organizers confirm the type and the recap is copied.
+- The five alumni testimonials as drafts (quotes not yet copied, consent not yet checked).
+- The ten asset entries, hidden until their links exist.
+
+Edge-case fixtures are **fictional** and live in `src/content/<collection>/_fixtures/` (file names start with `sample-`). They load in `astro dev` and when `DSC_FIXTURES=1` (CI, e2e, Lighthouse), never in the production build, and a real entry may not reference one. They cover: a person with no contacts, an alumnus with Instagram on, an event whose deadline has passed, an event with every optional field and module off, a flagship with every module type on, an open Activist recruitment, a draft event, a visible asset with a stale `lastChecked`, a published project and testimonial, one draft article, and one draft publication (one `people` author + one external author, DOI, no PDF).

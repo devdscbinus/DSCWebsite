@@ -1,0 +1,5 @@
+# Department list and grouping to confirm with the board (DPI and others TBC).
+name: 'Executive'
+# description: TODO
+order: 1
+active: true
