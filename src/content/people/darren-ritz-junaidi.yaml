@@ -1,0 +1,17 @@
+# Slug should match the old /people/<name-slug>/ URL: confirm when migrating.
+# Department grouping is inferred from the old People page: confirm with the board.
+name: 'Darren Ritz Junaidi'
+role: 'General President'
+department: executive
+# generation: TODO
+# period: TODO
+status: current
+indexable: false
+order: 1
+contacts:
+  instagram:
+    enabled: false
+  whatsapp:
+    enabled: false
+  line:
+    enabled: false

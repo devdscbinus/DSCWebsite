@@ -1,0 +1,5 @@
+# Department list and grouping to confirm with the board (DPI and others TBC).
+name: 'Web Team'
+# description: TODO
+order: 6
+active: true

@@ -1,0 +1,5 @@
+# Department list and grouping to confirm with the board (DPI and others TBC).
+name: 'Creative and Media'
+# description: TODO
+order: 3
+active: true

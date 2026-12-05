@@ -1,0 +1,5 @@
+# Department list and grouping to confirm with the board (DPI and others TBC).
+name: 'Public Relation'
+# description: TODO
+order: 5
+active: true

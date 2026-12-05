@@ -1,0 +1,8 @@
+# Copy the quote exactly from the current homepage, then check the current role and consent.
+name: 'Min Shun'
+formerRole: 'President'
+period: '2025–2026'
+currentRole: 'Data Scientist @ Kalbe Consumer Health'
+quote: TODO
+order: 1
+draft: true

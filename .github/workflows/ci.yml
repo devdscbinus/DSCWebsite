@@ -27,7 +27,10 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run check
-      - run: npm run build
+      - name: Build (with content fixtures, for e2e and Lighthouse)
+        run: npm run build
+        env:
+          DSC_FIXTURES: '1'
       - name: Check internal links in the built site
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

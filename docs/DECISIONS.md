@@ -78,6 +78,9 @@ Format: **Decision** — date · status. Reason. Rejected alternatives.
 ### D24. Guardrail tooling
 2026-12-05 · accepted. Prettier (+ Astro plugin) and ESLint 10 flat config (typescript-eslint, eslint-plugin-astro with `eslint-plugin-jsx-a11y-x` strict rules, since `eslint-plugin-jsx-a11y` doesn't support ESLint 10); Playwright smoke tests; `@lhci/cli` with mobile emulation; lychee for internal links; gitleaks as a checksum-verified binary in CI and an optional local pre-commit hook; Dependabot security updates only. Markdown is not Prettier-formatted (table padding makes noisy diffs). New tools are pinned to the newest release at least two weeks old. Rejected: husky/lint-staged (extra dependencies for one hook), the gitleaks GitHub Action (needs a license for organizations), uploading Lighthouse reports to public storage.
 
+### D25. Content seed: optional images, draft events, flagged fixtures
+2026-12-05 · accepted. Image fields (event `cover` and `ogImage`, person `photo`, and the rest) are optional until photos exist; alt text is required whenever an image is set, and pages fall back to a design-system placeholder and the `site` default OG image. The 27 old events are seeded as drafts (real title, date and old path; guessed type; `TODO` summary and body) until organizers confirm the type and the recap is copied. Fictional edge-case fixtures live in `_fixtures/` folders and load only in `astro dev` or with `DSC_FIXTURES=1` (CI), never in production. Published entries may not contain `TODO`, and a relation to a missing slug fails the build (Astro's `reference()` alone only logs it). Rejected: placeholder image files committed now; publishing events with `TODO` bodies; fixtures as always-published or always-draft entries.
+
 ## Agent skills installed
 
 | Skill | Source | Installed | Notes |

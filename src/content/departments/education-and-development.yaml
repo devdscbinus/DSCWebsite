@@ -1,0 +1,5 @@
+# Department list and grouping to confirm with the board (DPI and others TBC).
+name: 'Education and Development'
+# description: TODO
+order: 2
+active: true

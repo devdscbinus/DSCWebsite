@@ -1,0 +1,6 @@
+# FIXTURE (fictional): no contacts block at all.
+name: Sample Person
+role: PIC Sample
+department: executive
+status: current
+order: 100

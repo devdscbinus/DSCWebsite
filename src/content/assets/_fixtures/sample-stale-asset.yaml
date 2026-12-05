@@ -1,0 +1,9 @@
+# FIXTURE (fictional): visible asset with a stale lastChecked (> 12 months).
+title: Sample Stale Asset
+category: Other
+description: A fictional asset whose link was last checked long ago.
+url: https://example.com/folder
+access: public
+owner: Web Team lead
+lastChecked: 2025-01-01
+order: 100
