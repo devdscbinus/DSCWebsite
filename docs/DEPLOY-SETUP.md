@@ -1,6 +1,6 @@
 # Deploy setup
 
-How the site gets built and served by Cloudflare Workers with static assets (Workers Builds). A person with access to the club's Cloudflare account and owner rights on the `devdscbinus` GitHub org does this once. Decision: [DECISIONS.md](DECISIONS.md) D7, D27.
+How the site gets built and served by Cloudflare Workers with static assets (Workers Builds). A person with access to the club's Cloudflare account and access to the `devdscbinus` GitHub account (a personal account, D28) does this once. Decision: [DECISIONS.md](DECISIONS.md) D7, D27.
 
 ```
 push to main ──► Workers Builds: npm run build ──► npx wrangler deploy ──► production
@@ -14,7 +14,7 @@ Config lives in the repo: [`wrangler.jsonc`](../wrangler.jsonc) (Worker name, `d
 
 1. Sign in to the club's Cloudflare account.
 2. Workers & Pages → **Create application** → **Import a repository** (GitHub).
-3. When asked, install the **Cloudflare Workers & Pages** GitHub App on the `devdscbinus` org, **only** on the `DSCWebsite` repository. Each Cloudflare user who manages builds also authorizes it once with their own GitHub account.
+3. When asked, install the **Cloudflare Workers & Pages** GitHub App on `devdscbinus`, **only** on the `DSCWebsite` repository. Each Cloudflare user who manages builds also authorizes it once with their own GitHub account.
 4. Settings:
 
 | Setting | Value |
@@ -63,7 +63,7 @@ Live test: after deploy, `curl -X POST https://dscwebsite.dev-dscbinus.workers.d
 
 ## 6. Things to confirm and record in D27
 
-- [x] The org repo connects and `main` deploys. Production URL: https://dscwebsite.dev-dscbinus.workers.dev.
+- [x] The repo connects and `main` deploys. Production URL: https://dscwebsite.dev-dscbinus.workers.dev.
 - [ ] A PR gets a preview URL comment, with `noindex`.
 - [ ] Production `workers.dev` sends `noindex`; the 404 page works once one exists.
 - [ ] The deploy hook triggers a build.

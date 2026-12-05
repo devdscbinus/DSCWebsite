@@ -44,7 +44,8 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Member consent for WhatsApp/LINE; which roles show contacts by default.
 - [ ] First CMS editors and their GitHub accounts (incl. Head of Research + deputy).
 - [ ] Alumni testimonial consent for reuse.
-- [ ] Confirm the org repo deploys on Cloudflare and how many people can manage the account (terms and build limits read: D27).
+- [ ] Confirm how many people can manage the Cloudflare account (repo deploys; terms and build limits read: D27).
+- [ ] Move the repo from the `devdscbinus` personal account to a GitHub organization before launch (D8, D28)? Needs Cloudflare and the CMS GitHub App re-connected.
 - [ ] Club Google Group + Drive folders; confirm a regular member can open them.
 - [ ] Shared password manager; 2FA and club-owned recovery on the club account.
 - [ ] Confirm department list (DPI?), logos, department grouping, generation/period of the board.
