@@ -4,7 +4,7 @@
 // Hover shows the title, click opens it. Keyboard users get one link per node
 // (visible on focus, placed at its node). Reduced motion: drawn once, no drift.
 import type { Publication } from '../../lib/research';
-import { TYPE_LABELS } from '../../lib/research';
+import { TYPE_LABELS, statusOf } from '../../lib/research';
 
 interface Props {
   publications: Publication[];
@@ -14,7 +14,7 @@ const nodes = Astro.props.publications.map((p) => ({
   slug: p.id,
   title: p.data.title,
   type: TYPE_LABELS[p.data.type],
-  verified: p.data.verification.verified,
+  verified: statusOf(p) === 'verified',
   keywords: p.data.keywords.map((k) => k.toLowerCase()),
 }));
 ---
@@ -83,7 +83,8 @@ const nodes = Astro.props.publications.map((p) => ({
     const color = (name: string) => css.getPropertyValue(name).trim();
     const TEXT = color('--text-primary');
     const CYAN = color('--neon-cyan');
-    const LABEL_FONT = `600 11px ${css.getPropertyValue('--font-sans') || 'sans-serif'}`;
+    // The label-sm type token, resolved for canvas.
+    const LABEL_FONT = color('--label-sm');
 
     const rand = seeded(7);
     let w = 0;
@@ -258,29 +259,42 @@ const nodes = Astro.props.publications.map((p) => ({
       if (isStatic()) draw(0, false);
     });
 
+    const updateHover = () => {
+      const hit = hitTest();
+      if (hit === hovered) return false;
+      hovered = hit;
+      root.toggleAttribute('data-over-node', !!hit);
+      return true;
+    };
+
     if (isStatic()) {
+      // Reduced motion: nothing drifts, but hover still shows the title.
       draw(0, false);
+      root.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        if (updateHover()) {
+          draw(0, false);
+          showTip(hovered ?? focused);
+        }
+      });
     } else {
       let visible = true;
       new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting)).observe(root);
       onFrame((t) => {
         if (!visible) return;
-        const hit = hitTest();
-        if (hit !== hovered) {
-          hovered = hit;
-          root.toggleAttribute('data-over-node', !!hit);
-        }
+        updateHover();
         draw(t, true);
         showTip(hovered ?? focused);
       });
-
-      root.addEventListener('click', (e) => {
-        const target = e.target as Element;
-        if (target.closest('a, button, input')) return;
-        const slug = hovered?.paper?.slug;
-        if (slug) links.get(slug)?.click();
-      });
     }
+
+    // Click opens the hovered paper (through its link, so the page wipe runs).
+    root.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a, button, input')) return;
+      const slug = hovered?.paper?.slug;
+      if (slug) links.get(slug)?.click();
+    });
 
     // Keyboard: the focused link sits on its node and lights it.
     for (const [slug, a] of links) {
@@ -291,11 +305,15 @@ const nodes = Astro.props.publications.map((p) => ({
         }
         if (isStatic()) {
           draw(0, false);
+          showTip(focused);
         }
       });
       a.addEventListener('blur', () => {
         focused = null;
-        if (isStatic()) draw(0, false);
+        if (isStatic()) {
+          draw(0, false);
+          showTip(hovered);
+        }
       });
     }
   }

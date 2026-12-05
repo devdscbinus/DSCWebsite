@@ -15,6 +15,18 @@ export interface CitationInput {
   pages?: string;
 }
 
+/**
+ * How each publication type names its venue: BibTeX entry and field, and the
+ * Google Scholar `citation_*` meta name. One table for both formats.
+ */
+export function venueKind(type: string) {
+  if (type === 'journal-article')
+    return { entry: 'article', venue: 'journal', scholarMeta: 'citation_journal_title' };
+  if (type === 'conference-paper')
+    return { entry: 'inproceedings', venue: 'booktitle', scholarMeta: 'citation_conference_title' };
+  return { entry: 'misc', venue: 'howpublished', scholarMeta: 'citation_journal_title' };
+}
+
 /** "Ayu Lestari" → "Lestari, A." (last word is the family name). */
 function apaName(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -39,12 +51,7 @@ function bibtexName(name: string) {
 export function toBibtex(c: CitationInput): string {
   const year = c.date.getUTCFullYear();
   const key = `${c.slug.replaceAll('-', '_')}_${year}`;
-  const kind =
-    c.type === 'journal-article'
-      ? { entry: 'article', venue: 'journal' }
-      : c.type === 'conference-paper'
-        ? { entry: 'inproceedings', venue: 'booktitle' }
-        : { entry: 'misc', venue: 'howpublished' };
+  const kind = venueKind(c.type);
   const fields: [string, string | undefined][] = [
     ['title', c.title],
     ['author', c.authors.map(bibtexName).join(' and ')],

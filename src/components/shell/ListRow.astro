@@ -59,9 +59,7 @@ const { href, meta, title, lines = [], preview, cursor = 'Read', ...rest } = Ast
     padding: var(--space-md) var(--space-xs);
     color: var(--text-secondary);
     text-decoration: none;
-    transition:
-      padding var(--duration-base) var(--ease-out),
-      background-color var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .row:hover,
@@ -80,7 +78,7 @@ const { href, meta, title, lines = [], preview, cursor = 'Read', ...rest } = Ast
 
   .main {
     display: grid;
-    gap: 4px;
+    gap: calc(var(--space-xs) / 2);
   }
 
   .title {
@@ -112,7 +110,7 @@ const { href, meta, title, lines = [], preview, cursor = 'Read', ...rest } = Ast
   }
 
   .row:hover .arrow {
-    transform: translateX(6px);
+    transform: translateX(var(--space-xs));
   }
 
   @media (min-width: 640px) {
@@ -132,14 +130,21 @@ const { href, meta, title, lines = [], preview, cursor = 'Read', ...rest } = Ast
       padding-block: var(--space-md);
     }
 
-    .row:hover {
-      padding-left: var(--space-md);
+    /* Hover nudges the text right (transform only). */
+    .meta,
+    .main {
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    .row:hover .meta,
+    .row:hover .main {
+      transform: translateX(var(--space-sm));
     }
 
     .meta {
       grid-column: auto;
       flex-direction: column;
-      gap: 4px;
+      gap: calc(var(--space-xs) / 2);
     }
   }
 </style>

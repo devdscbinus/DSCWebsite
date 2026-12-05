@@ -116,6 +116,8 @@ test.describe('/research', () => {
       .evaluate((el) => getComputedStyle(el).opacity);
     expect(opacity).toBe('1');
     await expect(page.locator('[data-publish-fill]')).toHaveCSS('opacity', '1');
+    // Reduced motion stops movement, not the shell: the header still floats.
+    await expect(page.locator('[data-site-header]')).toHaveCSS('position', 'fixed');
   });
 });
 
@@ -151,6 +153,11 @@ test.describe('/research/<slug>', () => {
     await page.goto(url);
     await expect(page.getByRole('heading', { name: 'Checked work' })).toBeVisible();
     await expect(page.getByText(/Checked by: External peer review, 1 April 2026\./)).toBeVisible();
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Paper details' })
+        .getByText('Verified by DSC Research'),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'How we verify' })).toHaveAttribute(
       'href',
       '/research#how-we-verify',

@@ -13,18 +13,19 @@ import StatusBadge from '../../components/shell/StatusBadge.astro';
 import Button from '../../components/shell/Button.astro';
 import ListRow from '../../components/shell/ListRow.astro';
 import { getSite } from '../../lib/content';
-import { toApa, toBibtex } from '../../lib/citation';
+import { toApa, toBibtex, venueKind } from '../../lib/citation';
 import { keywordId } from '../../lib/publication-filter';
 import {
   LICENSE_LABELS,
   LICENSE_URLS,
   TYPE_LABELS,
-  VERIFIED_BY_LABELS,
   authorsOf,
   citationOf,
   formatDate,
   getPublications,
   relatedTo,
+  statusOf,
+  checkedByLine,
   verifyHelpHref,
 } from '../../lib/research';
 
@@ -35,7 +36,7 @@ export const getStaticPaths = (async () => {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { pub, pubs } = Astro.props;
-const d = pub.data;
+const { data } = pub;
 const site = await getSite();
 const authors = await authorsOf(pub);
 const citation = citationOf(pub, authors);
@@ -44,24 +45,24 @@ const bibtex = toBibtex(citation);
 const related = relatedTo(pub, pubs);
 const relatedAuthors = await Promise.all(related.map((p) => authorsOf(p)));
 const verifyHref = verifyHelpHref(site);
-const v = d.verification;
-const typeLabel = TYPE_LABELS[d.type];
-const paragraphs = d.abstract
+const { verification } = data;
+const typeLabel = TYPE_LABELS[data.type];
+const paragraphs = data.abstract
   .split(/\n\s*\n/)
   .map((p) => p.trim())
   .filter(Boolean);
-const doiUrl = d.doi ? `https://doi.org/${d.doi}` : undefined;
-const publisherUrl = doiUrl ?? d.externalUrl;
-const pdfMb = d.pdf
+const doiUrl = data.doi ? `https://doi.org/${data.doi}` : undefined;
+const publisherUrl = doiUrl ?? data.externalUrl;
+const pdfMb = data.pdf
   ? (() => {
       try {
-        return (statSync(`./public${d.pdf}`).size / 1_000_000).toFixed(1);
+        return (statSync(`./public${data.pdf}`).size / 1_000_000).toFixed(1);
       } catch {
-        throw new Error(`${pub.id}: pdf ${d.pdf} is not in public/papers/.`);
+        throw new Error(`${pub.id}: pdf ${data.pdf} is not in public/papers/.`);
       }
     })()
   : undefined;
-const official = d.officialDetails;
+const official = data.officialDetails;
 const officialFacts = (
   [
     ['Publisher', official?.publisher],
@@ -75,13 +76,13 @@ const officialFacts = (
 
 // ---- Head: Google Scholar meta and JSON-LD (absolute URLs once `site` is set).
 const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
-const ymd = d.date.toISOString().slice(0, 10);
+const ymd = data.date.toISOString().slice(0, 10);
 const [firstPage, lastPage] = (official?.pages ?? '').split(/\s*[-–]\s*/);
 const citationMeta: [string, string | undefined][] = [
-  ['citation_title', d.title],
+  ['citation_title', data.title],
   ...authors.map((a) => ['citation_author', a.name] as [string, string]),
   ['citation_publication_date', ymd.replaceAll('-', '/')],
-  [d.type === 'conference-paper' ? 'citation_conference_title' : 'citation_journal_title', d.venue],
+  [venueKind(data.type).scholarMeta, data.venue],
   ['citation_publisher', official?.publisher],
   ['citation_volume', official?.volume],
   ['citation_issue', official?.issue],
@@ -89,19 +90,19 @@ const citationMeta: [string, string | undefined][] = [
   ['citation_lastpage', lastPage || undefined],
   ['citation_issn', official?.issn],
   ['citation_isbn', official?.isbn],
-  ['citation_doi', d.doi],
-  ['citation_pdf_url', d.pdf ? abs(d.pdf) : undefined],
+  ['citation_doi', data.doi],
+  ['citation_pdf_url', data.pdf ? abs(data.pdf) : undefined],
   ['citation_abstract_html_url', abs(`/research/${pub.id}`)],
-  ...d.keywords.map((k) => ['citation_keywords', k] as [string, string]),
+  ...data.keywords.map((k) => ['citation_keywords', k] as [string, string]),
 ];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
-  headline: d.title,
-  name: d.title,
-  abstract: d.abstract,
+  headline: data.title,
+  name: data.title,
+  abstract: data.abstract,
   datePublished: ymd,
-  keywords: d.keywords.join(', '),
+  keywords: data.keywords.join(', '),
   inLanguage: 'en',
   url: abs(`/research/${pub.id}`),
   author: authors.map((a) => ({
@@ -109,25 +110,31 @@ const jsonLd = {
     name: a.name,
     ...(a.affiliation && { affiliation: { '@type': 'Organization', name: a.affiliation } }),
   })),
-  ...(d.venue && { isPartOf: { '@type': 'Periodical', name: d.venue } }),
+  ...(data.venue && { isPartOf: { '@type': 'Periodical', name: data.venue } }),
   ...(official?.publisher && { publisher: { '@type': 'Organization', name: official.publisher } }),
-  ...(d.doi && {
-    identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: d.doi },
+  ...(data.doi && {
+    identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: data.doi },
     sameAs: doiUrl,
   }),
-  ...(LICENSE_URLS[d.license] && { license: LICENSE_URLS[d.license] }),
+  ...(LICENSE_URLS[data.license] && { license: LICENSE_URLS[data.license] }),
 };
 const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
+// Meta description: the abstract on one line, cut at 155 characters.
+const oneLine = data.abstract.replace(/\s+/g, ' ').trim();
+const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` : oneLine;
 ---
 
 <PageShell
-  title={d.title}
-  description={
-    description.length < d.abstract.replace(/\s+/g, ' ').length ? `${description}…` : description
-  }
+  title={data.title}
+  description={description}
   level="read"
-  dabby={{ appear: 0.7, lines: ['Hi! Poke me for a fun fact.', 'Poke me again. I like it.'] }}
+  dabby={{
+    appear: 0.7,
+    lines: [
+      'Citing this? The Cite box has APA and BibTeX, one click to copy.',
+      'Poke me again. I like it.',
+    ],
+  }}
 >
   <Fragment slot="head">
     {citationMeta.map(([name, content]) => content && <meta name={name} content={content} />)}
@@ -147,9 +154,9 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
     </nav>
     <div class="chips" data-reveal="up">
       <Chip>{typeLabel}</Chip>
-      <StatusBadge verified={v.verified} href={verifyHref} />
+      <StatusBadge status={statusOf(pub)} href={verifyHref} />
     </div>
-    <SplitTitle segments={[{ text: d.title }]} class="p-title" />
+    <SplitTitle segments={[{ text: data.title }]} class="p-title" />
     <p class="p-authors" data-reveal="up">
       {authors.map((a, i) => (
         <>
@@ -173,32 +180,23 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
           <p>{p}</p>
         ))}
       </div>
-      {d.keywords.length > 0 && (
-        <>
-          <h3 class="dsc-label kw-label">Keywords</h3>
-          <ul class="kws">
-            {d.keywords.map((k) => (
-              <li>
-                <Chip href={`/research#${keywordId(k)}`}>{k}</Chip>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </section>
 
     <section class="p-sec" aria-labelledby="verification-title">
       <p class="dsc-label">(02) Verification</p>
       <h2 class="p-h" id="verification-title">
-        {v.verified ? 'Checked work' : 'Not reviewed yet'}
+        {verification.verified ? 'Checked work' : 'Not reviewed yet'}
       </h2>
-      <GlassCard lit={v.verified} class="verify">
-        <span class:list={['vmark', v.verified ? 'filled' : 'ring']} aria-hidden="true"></span>
+      <GlassCard lit={verification.verified} class="verify">
+        <span
+          class:list={['vmark', verification.verified ? 'filled' : 'ring']}
+          aria-hidden="true"
+        ></span>
         <div>
-          <StatusBadge verified={v.verified} />
+          <StatusBadge status={statusOf(pub)} />
           <p>
-            {v.verified && v.verifiedBy && v.verifiedDate
-              ? `Checked by: ${VERIFIED_BY_LABELS[v.verifiedBy]}, ${formatDate(v.verifiedDate)}.${v.verificationNote ? ` ${v.verificationNote}` : ''}`
+            {checkedByLine(pub)
+              ? `${checkedByLine(pub)}${verification.verificationNote ? ` ${verification.verificationNote}` : ''}`
               : 'This is student work or a preprint that the DSC Research board has not reviewed yet. Read it as a work in progress.'}
           </p>
         </div>
@@ -206,7 +204,7 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
       <a class="text-link" href={verifyHref}>
         How we verify
       </a>
-      {v.verified && officialFacts.length > 0 && (
+      {verification.verified && officialFacts.length > 0 && (
         <dl class="facts">
           {officialFacts.map(([k, val]) => (
             <div>
@@ -245,9 +243,10 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
 
     <Fragment slot="side">
       <GlassCard lit class="side-card">
-        {d.pdf ? (
+        <StatusBadge status={statusOf(pub)} href={verifyHref} />
+        {data.pdf ? (
           <>
-            <Button href={d.pdf} block download>
+            <Button href={data.pdf} block download>
               Download PDF
             </Button>
             {doiUrl && (
@@ -261,7 +260,7 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
             <Button href={publisherUrl} block external>
               Read at the publisher
             </Button>
-            <p class="note">The publisher does not allow a copy here.</p>
+            <p class="note">The full text is on the publisher's site.</p>
           </>
         ) : (
           <p class="note">No full text online yet.</p>
@@ -269,33 +268,45 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
         <dl class="side-facts">
           <div>
             <dt class="dsc-label">Published</dt>
-            <dd>{formatDate(d.date)}</dd>
+            <dd>{formatDate(data.date)}</dd>
           </div>
-          {d.venue && (
+          {data.venue && (
             <div>
               <dt class="dsc-label">Venue</dt>
-              <dd>{d.venue}</dd>
+              <dd>{data.venue}</dd>
             </div>
           )}
           <div>
             <dt class="dsc-label">Type</dt>
             <dd>{typeLabel}</dd>
           </div>
-          {d.doi && (
+          {data.doi && (
             <div>
               <dt class="dsc-label">DOI</dt>
-              <dd class="doi">{d.doi}</dd>
+              <dd class="doi">{data.doi}</dd>
             </div>
           )}
           <div>
             <dt class="dsc-label">License</dt>
-            <dd>{LICENSE_LABELS[d.license]}</dd>
+            <dd>{LICENSE_LABELS[data.license]}</dd>
           </div>
           <div>
             <dt class="dsc-label">File</dt>
             <dd>{pdfMb ? `PDF, ${pdfMb} MB` : 'Publisher only'}</dd>
           </div>
         </dl>
+        {data.keywords.length > 0 && (
+          <>
+            <h3 class="dsc-label kw-label">Keywords</h3>
+            <ul class="kws">
+              {data.keywords.map((k) => (
+                <li>
+                  <Chip href={`/research#${keywordId(k)}`}>{k}</Chip>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </GlassCard>
     </Fragment>
   </DetailLayout>
@@ -323,7 +334,7 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
               text: p.data.abstract,
             }}
           >
-            <StatusBadge verified={p.data.verification.verified} />
+            <StatusBadge status={statusOf(p)} />
           </ListRow>
         ))}
       </ul>
@@ -526,6 +537,7 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
     margin: 0;
     color: var(--text-primary);
     font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
     min-width: 0;
   }
 
@@ -604,6 +616,7 @@ const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
 
   .note {
     font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
     color: var(--text-muted);
   }
 

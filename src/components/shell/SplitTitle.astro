@@ -11,11 +11,10 @@ export interface Segment {
 
 interface Props {
   segments: Segment[];
-  as?: 'h1' | 'h2';
   class?: string;
 }
 
-const { segments, as: Tag = 'h1', class: className } = Astro.props;
+const { segments, class: className } = Astro.props;
 const plain = segments
   .map((s) => s.text)
   .join(' ')
@@ -32,7 +31,7 @@ const parts = segments.map((s) => ({
 }));
 ---
 
-<Tag class:list={['split', className]} data-reveal="chars">
+<h1 class:list={['split', className]} data-reveal="chars">
   <span class="visually-hidden">{plain}</span>
   <span aria-hidden="true">
     {parts.map((p, pi) => (
@@ -55,4 +54,4 @@ const parts = segments.map((s) => ({
       </>
     ))}
   </span>
-</Tag>
+</h1>

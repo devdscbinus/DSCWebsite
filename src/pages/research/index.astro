@@ -13,11 +13,12 @@ import ResearchNetwork from '../../components/research/ResearchNetwork.astro';
 import { getSite } from '../../lib/content';
 import {
   TYPE_LABELS,
-  VERIFIED_BY_LABELS,
+  STATUS_LABELS,
   authorsOf,
+  checkedByLine,
   featuredOf,
-  formatDate,
   getPublications,
+  statusOf,
   verifyHelpHref,
 } from '../../lib/research';
 import { keywordId } from '../../lib/publication-filter';
@@ -33,6 +34,10 @@ const authorLine = async (p: (typeof pubs)[number]) =>
 const rows = await Promise.all(pubs.map(async (p) => ({ p, authors: await authorLine(p) })));
 const featuredAuthors = featured ? await authorLine(featured) : '';
 
+// Only types and years that have entries, so no filter leads to an empty list on its own.
+const types = (Object.keys(TYPE_LABELS) as (keyof typeof TYPE_LABELS)[]).filter((t) =>
+  pubs.some((p) => p.data.type === t),
+);
 const years = [...new Set(pubs.map((p) => String(p.data.date.getUTCFullYear())))];
 const keywords = [...new Set(pubs.flatMap((p) => p.data.keywords))].sort((a, b) =>
   a.localeCompare(b),
@@ -113,7 +118,7 @@ const steps = [
       <GlassCard as="article" tilt class="feat" data-reveal="up">
         <div class="chips">
           <Chip>{TYPE_LABELS[featured.data.type]}</Chip>
-          <StatusBadge verified={featured.data.verification.verified} href={verifyHref} />
+          <StatusBadge status={statusOf(featured)} href={verifyHref} />
         </div>
         <h3 class="feat-title">
           <a href={`/research/${featured.id}`} data-label="Paper" data-cursor="Read">
@@ -131,13 +136,7 @@ const steps = [
             .join(' · ')}
         </p>
         <p class="feat-abstract">{featured.data.abstract.split(/\n\s*\n/)[0]}</p>
-        <p class="feat-note">
-          {featured.data.verification.verified &&
-          featured.data.verification.verifiedBy &&
-          featured.data.verification.verifiedDate
-            ? `Checked by: ${VERIFIED_BY_LABELS[featured.data.verification.verifiedBy]}, ${formatDate(featured.data.verification.verifiedDate)}.`
-            : 'Not reviewed yet.'}
-        </p>
+        <p class="feat-note">{checkedByLine(featured) ?? 'Not reviewed yet.'}</p>
         <div class="cta">
           <Button href={`/research/${featured.id}`} size="sm" data-label="Paper">
             Read the abstract
@@ -205,10 +204,7 @@ const steps = [
           <FilterGroup
             name="type"
             label="Type"
-            options={[
-              all,
-              ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label })),
-            ]}
+            options={[all, ...types.map((value) => ({ value, label: TYPE_LABELS[value] }))]}
           />
           {keywords.length > 0 && (
             <FilterGroup
@@ -242,7 +238,7 @@ const steps = [
               lines={[authors, p.data.keywords.join(' · ')].filter(Boolean)}
               preview={{
                 kicker: `${p.data.date.getUTCFullYear()} · ${TYPE_LABELS[p.data.type]}`,
-                text: `${p.data.verification.verified ? 'Verified by DSC Research.' : 'Unreviewed.'} ${p.data.abstract}`,
+                text: `${STATUS_LABELS[statusOf(p)]}. ${p.data.abstract}`,
               }}
               data-pub
               data-title={p.data.title}
@@ -250,9 +246,9 @@ const steps = [
               data-keywords={JSON.stringify(p.data.keywords.map((k) => k.toLowerCase()))}
               data-year={String(p.data.date.getUTCFullYear())}
               data-type={p.data.type}
-              data-status={p.data.verification.verified ? 'verified' : 'unreviewed'}
+              data-status={statusOf(p)}
             >
-              <StatusBadge verified={p.data.verification.verified} />
+              <StatusBadge status={statusOf(p)} />
             </ListRow>
           ))}
         </ul>
@@ -279,7 +275,7 @@ const steps = [
     <div class="vcards">
       <GlassCard tilt lit class="vcard" data-reveal="up">
         <span class="vmark filled" aria-hidden="true"></span>
-        <StatusBadge verified />
+        <StatusBadge status="verified" />
         <p>
           The work passed review by the DSC Research board, or was published in an external
           peer-reviewed venue. Each entry says who checked it and when.
@@ -287,7 +283,7 @@ const steps = [
       </GlassCard>
       <GlassCard tilt class="vcard" data-reveal="up">
         <span class="vmark ring" aria-hidden="true"></span>
-        <StatusBadge verified={false} />
+        <StatusBadge status="unreviewed" />
         <p>
           Student work, preprints and drafts that have not been reviewed yet. Shared so others can
           read and build on it.
@@ -295,8 +291,8 @@ const steps = [
       </GlassCard>
     </div>
     <p class="fine" data-reveal="up">
-      DSC is a student club, not a journal or an accrediting body. Verification means our Research
-      board checked the work, not that it was formally peer reviewed by a publisher.
+      DSC is a student club, not a journal or an accrediting body. Each Verified entry names who
+      checked it: the DSC Research board, a lecturer advisor or an external peer-reviewed venue.
     </p>
   </section>
 

@@ -2,6 +2,7 @@
 import { getEntry, type CollectionEntry } from 'astro:content';
 import { getPublished } from './content';
 import type { CitationInput } from './citation';
+import type { Status } from './publication-filter';
 
 export type Publication = CollectionEntry<'publications'>;
 
@@ -32,6 +33,22 @@ export const LICENSE_URLS: Partial<Record<Publication['data']['license'], string
   'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
 };
+
+/** Verified or Unreviewed: the one place that reads the flag. */
+export const statusOf = (pub: Publication): Status =>
+  pub.data.verification.verified ? 'verified' : 'unreviewed';
+
+export const STATUS_LABELS: Record<Status, string> = {
+  verified: 'Verified by DSC Research',
+  unreviewed: 'Unreviewed',
+};
+
+/** "Checked by: External peer review, 1 April 2026." for Verified entries. */
+export function checkedByLine(pub: Publication): string | undefined {
+  const { verified, verifiedBy, verifiedDate } = pub.data.verification;
+  if (!verified || !verifiedBy || !verifiedDate) return undefined;
+  return `Checked by: ${VERIFIED_BY_LABELS[verifiedBy]}, ${formatDate(verifiedDate)}.`;
+}
 
 /** Published publications, newest first. */
 export async function getPublications(): Promise<Publication[]> {

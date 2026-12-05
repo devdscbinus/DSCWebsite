@@ -122,6 +122,13 @@ function initHeader() {
   update();
 
   if (!bar) return;
+  // Reduced motion: the bar still shows where you are, without easing.
+  if (isStatic()) {
+    const set = () => (bar.style.transform = `scaleX(${(scrollY / maxScroll).toFixed(4)})`);
+    addEventListener('scroll', set, { passive: true });
+    set();
+    return;
+  }
   let shown = scrollY / maxScroll;
   onFrame(() => {
     shown = lerp(shown, scrollY / maxScroll, 0.12);

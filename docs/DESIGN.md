@@ -106,7 +106,7 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 
 | Page | Presentation | Signature |
 | --- | --- | --- |
-| `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; 3-step "How we verify" strip; outlined PUBLISH + form button | Network nodes: hover shows title, click opens |
+| `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; "How we verify" as two labelled cards (Verified, Unreviewed); outlined PUBLISH with four submit steps + form button | Network nodes: hover shows title, click opens |
 | `/research/<slug>` | Abstract column on `surface-deep`; sticky panel with PDF/DOI, keywords, badge; Cite box (APA/BibTeX tabs, copy → "Copied"); related rows | — |
 | `/projects` | Same pattern; covers unclip upward; stack chips. Detail: problem, data, approach, result | Scan line draws between case-study sections |
 | `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |

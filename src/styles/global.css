@@ -231,7 +231,7 @@ textarea {
 }
 
 .text-link:hover::after {
-  transform: translateX(6px);
+  transform: translateX(var(--space-xs));
 }
 
 /* ---- Reveals. Hidden only once JS is known to run (html.js), never in static mode. */

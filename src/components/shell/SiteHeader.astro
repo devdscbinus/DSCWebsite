@@ -52,10 +52,6 @@ const path = Astro.url.pathname;
     pointer-events: none;
   }
 
-  :global(html.static) .progress {
-    display: none;
-  }
-
   .site-header {
     position: fixed;
     inset: 0 0 auto;
@@ -65,11 +61,6 @@ const path = Astro.url.pathname;
     justify-content: space-between;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--margin-mobile);
-    transition: padding var(--duration-slow) var(--ease-out);
-  }
-
-  :global(html.static) .site-header {
-    position: absolute;
   }
 
   .logo {
@@ -80,10 +71,8 @@ const path = Astro.url.pathname;
 
   .logo :global(img) {
     width: auto;
-    height: 44px;
-    transition:
-      transform var(--duration-slow) var(--ease-out),
-      filter var(--duration-slow) var(--ease-out);
+    height: var(--touch-target); /* 44px logo (DESIGN.md) */
+    transition: transform var(--duration-slow) var(--ease-out);
     transform-origin: left center;
   }
 
@@ -149,8 +138,7 @@ const path = Astro.url.pathname;
 
   /* Floating: text only, legible over any section. */
   .site-header[data-floating] .logo :global(img) {
-    transform: scale(0.64); /* 44px → 28px */
-    filter: drop-shadow(0 0 6px var(--surface-deeper));
+    transform: scale(calc(28 / 44)); /* 44px → 28px floating */
   }
 
   .site-header[data-floating] .navlink {
