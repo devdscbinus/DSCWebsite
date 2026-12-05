@@ -53,6 +53,7 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Placeholder papers in the Research network hero until real ones exist?
 - [ ] Delete the Home option B mockup or keep as reference?
 - [ ] Research page name ("Research" vs "Publications" vs "Journal"); expected submissions per year; non-member co-authors/submissions allowed; definition of "official" and who may verify.
-- [ ] Recheck Sveltia: editorial workflow support; hiding fields while a toggle is off.
+- [x] Recheck Sveltia: editorial workflow is supported since 5.x; hiding fields while a toggle is off is not (D26).
+- [ ] Turn on Sveltia's editorial workflow (edits as PRs with Cloudflare previews) instead of committing to `main`? Editors would then need no branch-protection bypass. D15 still holds (the repo is public).
 - [ ] Footer layout and disabled button state (design system gaps).
 - [ ] Pick a line icon set.
