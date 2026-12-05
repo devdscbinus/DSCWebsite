@@ -2,8 +2,8 @@
 // Pinned scene (03): featured events. While the section is pinned the cards slide
 // sideways and stop one at a time (src/scripts/home.ts, trackPosition); the outlined
 // EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
-// Cards are not links until /events exists (slice 10). Reduced motion or no JS: no
-// pin, the cards wrap in a grid.
+// Cards are not links until /events exists (slice 10). Reduced motion, no JS or a
+// short screen (html.pins is off): no pin, the cards wrap in a grid.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
@@ -149,6 +149,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .num {
     position: absolute;
+    z-index: 2;
     top: var(--space-xs);
     right: var(--space-sm);
     font: var(--figure-xl);
@@ -209,12 +210,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* Live: pinned, one row of cards that slides sideways. */
-  :global(html.js:not(.static)) .pin--events {
+  :global(html.pins) .pin--events {
     height: 340vh;
     padding-block: 0;
   }
 
-  :global(html.js:not(.static)) .pin--events .sticky {
+  :global(html.pins) .pin--events .sticky {
     position: sticky;
     top: 0;
     height: 100vh;
@@ -222,7 +223,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     overflow: hidden;
   }
 
-  :global(html.js:not(.static)) .track {
+  :global(html.pins) .track {
     display: flex;
     align-items: flex-start;
     gap: var(--space-xl);
@@ -231,30 +232,33 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: translateX(calc(var(--shift, 0) * -1px));
   }
 
-  :global(html.js:not(.static)) .card {
+  :global(html.pins) .card {
     flex: 0 0 max(200px, min(80vw, calc((76vh - 300px) * 1.333)));
   }
 
   /* Cards away from the centre dim their photo only; text keeps its contrast. */
-  :global(html.js:not(.static)) .photo {
-    transition:
-      transform var(--duration-base) var(--ease-out),
-      filter var(--duration-base) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
+  :global(html.pins) .photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--surface-deeper);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+    pointer-events: none;
   }
 
-  :global(html.js:not(.static)) .card:not([data-on]) .photo {
-    filter: saturate(0.5) brightness(0.8);
+  :global(html.pins) .card:not([data-on]) .photo::before {
+    opacity: 0.45;
   }
 
-  :global(html.js:not(.static)) .ctrl {
+  :global(html.pins) .ctrl {
     display: flex;
     align-items: center;
     gap: var(--space-md);
   }
 
-  :global(html.js:not(.static)) .fill {
+  :global(html.pins) .fill {
     opacity: var(--fill, 0.15);
   }
 
@@ -325,22 +329,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
       padding-inline: var(--margin-tablet);
     }
 
-    :global(html.js:not(.static)) .track {
+    :global(html.pins) .track {
       padding-inline: var(--margin-tablet);
     }
 
-    :global(html.js:not(.static)) .card {
+    :global(html.pins) .card {
       flex-basis: max(200px, min(60vw, calc((76vh - 300px) * 1.333)));
     }
   }
 
   @media (min-width: 1024px) {
     .track,
-    :global(html.js:not(.static)) .track {
+    :global(html.pins) .track {
       padding-inline: var(--margin);
     }
 
-    :global(html.js:not(.static)) .card {
+    :global(html.pins) .card {
       flex-basis: max(200px, min(34vw, calc((76vh - 300px) * 1.333)));
     }
 

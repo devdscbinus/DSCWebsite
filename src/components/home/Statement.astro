@@ -1,7 +1,8 @@
 ---
 // Pinned scene (01): the statement. Its words light up one by one as you scroll
 // through the pin (src/scripts/home.ts). Screen readers get the sentence once; the
-// word spans are decorative. Reduced motion or no JS: no pin, every word lit.
+// word spans are decorative. Reduced motion, no JS or a short screen (html.pins is
+// off): no pin, every word lit.
 interface Props {
   label: string;
   text: string;
@@ -63,11 +64,11 @@ const words = text.split(/\s+/);
   }
 
   /* Live: a tall section with a sticky screen; the words start dim. */
-  :global(html.js:not(.static)) .pin--statement {
+  :global(html.pins) .pin--statement {
     height: 260vh;
   }
 
-  :global(html.js:not(.static)) .sticky {
+  :global(html.pins) .sticky {
     position: sticky;
     top: 0;
     height: 100vh;
@@ -75,7 +76,7 @@ const words = text.split(/\s+/);
     overflow: hidden;
   }
 
-  :global(html.js:not(.static)) .w {
+  :global(html.pins) .w {
     opacity: var(--o, 0.16);
   }
 

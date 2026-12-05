@@ -54,15 +54,20 @@ const nodes: NetworkNode[] = [
   })),
 ];
 
-// Sections in page order; numbering and the section dots follow what is shown.
+// Optional sections show only with content; numbering and the dots follow.
+const show = {
+  events: featured.length > 0,
+  why: site.benefits.length > 0,
+  alumni: testimonials.length > 0,
+};
 const sections = [
   { id: 'home', label: 'Home' },
   { id: 'who-we-are', label: 'Who we are' },
   { id: 'numbers', label: 'Numbers' },
-  ...(featured.length ? [{ id: 'events', label: 'Events' }] : []),
-  ...(site.benefits.length ? [{ id: 'why-join', label: 'Why join' }] : []),
+  ...(show.events ? [{ id: 'events', label: 'Events' }] : []),
+  ...(show.why ? [{ id: 'why-join', label: 'Why join' }] : []),
   { id: 'recruitment', label: 'Recruitment' },
-  ...(testimonials.length ? [{ id: 'alumni', label: 'Alumni' }] : []),
+  ...(show.alumni ? [{ id: 'alumni', label: 'Alumni' }] : []),
   { id: 'join', label: 'Join' },
 ];
 const n = (id: string) => `(${String(sections.findIndex((s) => s.id === id)).padStart(2, '0')})`;
@@ -84,18 +89,14 @@ const description = `${site.tagline}. ${site.heroText}`;
   />
   <Statement label={`${n('who-we-are')} Who we are`} text={site.heroText} />
   <Numbers label={`${n('numbers')} By the numbers`} stats={stats} />
-  {featured.length > 0 && (
-    <FeaturedEvents label={`${n('events')} Selected events`} events={featured} />
-  )}
-  {site.benefits.length > 0 && (
-    <WhyJoin label={`${n('why-join')} Why join`} benefits={site.benefits} />
-  )}
+  {show.events && <FeaturedEvents label={`${n('events')} Selected events`} events={featured} />}
+  {show.why && <WhyJoin label={`${n('why-join')} Why join`} benefits={site.benefits} />}
   <OpenRecruitment
     label={`${n('recruitment')} Open recruitment`}
     events={recruitment}
     instagram={site.socials.instagram}
   />
-  {testimonials.length > 0 && (
+  {show.alumni && (
     <Alumni label={`${n('alumni')} Where our alumni went`} testimonials={testimonials} />
   )}
   <JoinScene label={`${n('join')} Ready?`} joinUrl={site.joinUrl} email={site.email} />

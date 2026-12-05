@@ -129,6 +129,8 @@ Built in slice 8 (issue #9), in `src/components/home/` with `src/scripts/home.ts
 - **Section dots:** plain in-page links (work without JS), from 1024px.
 - **Dabby's journey:** from 1280px he flies between one right-edge waypoint per section with that section's line; below 1280px and with reduced motion he waits in the lower-right corner until the hero is passed. Pokes spin him and tell a fact (announced in a polite live region; the bubble itself is decorative). No dust or aura canvas (performance).
 - **Reduced motion:** no loader, pins, counting, flicker, cycling or flight; the network is drawn once; every word is lit.
+- **Pins** need a screen at least 520px tall (`html.pins`, set by `home.ts`); on a landscape phone the scenes flow normally so their controls are never clipped. While the loader shows, the page behind it is `inert`.
+- **Latest articles** (PLAN.md, Home row) is left out until there are published articles and an `/articles` page (slice 11). Socials are in the footer.
 - Left out of the mockup for now: click sparks in the hero, hover tooltips on benefits and alumni, the scroll-velocity marquee skew, letter proximity glow.
 
 ## Logo and mascot

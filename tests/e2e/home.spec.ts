@@ -155,3 +155,28 @@ test.describe('home on mobile', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test.describe('home on a short screen', () => {
+  test.use({ viewport: { width: 812, height: 375 } });
+
+  test('no pins, so the JOIN buttons and event controls are not clipped', async ({ page }) => {
+    await skipLoader(page);
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pins'))).toBe(
+      false,
+    );
+    await page
+      .locator('#join')
+      .getByRole('link', { name: /Join us now/ })
+      .scrollIntoViewIfNeeded();
+    await expect(page.locator('#join').getByRole('link', { name: /Join us now/ })).toBeInViewport();
+    await expect(page.locator('[data-words] .w').first()).toHaveAttribute('data-lit', '');
+  });
+});
+
+test('the page behind the loader is inert until it lifts', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#home')).toHaveJSProperty('inert', true);
+  await expect(page.locator('html')).not.toHaveAttribute('data-loading', '', { timeout: 6000 });
+  await expect(page.locator('#home')).toHaveJSProperty('inert', false);
+});

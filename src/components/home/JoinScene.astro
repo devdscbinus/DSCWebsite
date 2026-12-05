@@ -77,7 +77,6 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
 
   .find {
     display: inline-block;
-    font-weight: 600;
   }
 
   .cta {
@@ -87,11 +86,11 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
     gap: var(--space-md);
   }
 
-  :global(html.js:not(.static)) .pin--join {
+  :global(html.pins) .pin--join {
     height: 190vh;
   }
 
-  :global(html.js:not(.static)) .pin--join .sticky {
+  :global(html.pins) .pin--join .sticky {
     position: sticky;
     top: 0;
     height: 100vh;
@@ -99,7 +98,7 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
     overflow: hidden;
   }
 
-  :global(html.js:not(.static)) .word {
+  :global(html.pins) .word {
     --join-scale: 0.35;
   }
 </style>

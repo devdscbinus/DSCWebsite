@@ -32,8 +32,7 @@
     justify-content: space-between;
     padding: var(--space-md) var(--margin-mobile);
     background: radial-gradient(ellipse at center, var(--surface-ocean), var(--surface-deeper) 75%);
-    clip-path: inset(0 0 0 0);
-    transition: clip-path var(--duration-slower) var(--ease-in-out);
+    transition: transform var(--duration-slower) var(--ease-in-out);
   }
 
   :global(html[data-loading]) .loader {
@@ -43,7 +42,7 @@
   }
 
   .loader[data-gone] {
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(-100%);
   }
 
   @keyframes lift {

@@ -21,6 +21,15 @@ const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelect
 const $$ = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
 // Dabby flies only where the edges have room for him beside the content.
 const wide = matchMedia('(min-width: 1280px)');
+// Pinned scenes need a screen tall enough for their controls (not a landscape phone).
+const tall = matchMedia('(min-height: 520px)');
+const pinsOn = () => !isStatic() && tall.matches;
+
+/** html.pins switches the pinned scenes' CSS on (tall sticky sections). */
+function setPins() {
+  root.classList.toggle('pins', pinsOn());
+  measure();
+}
 
 // ---------------------------------------------------------------------------
 // Layout, measured outside the frame loop
@@ -86,24 +95,44 @@ function runLoader() {
   }
   const count = $('[data-loader-count]');
   const bar = $('[data-loader-bar]');
+  // The page behind the loader can't be focused or clicked while it shows: every
+  // sibling on the way up from the loader is inert.
+  const behind: HTMLElement[] = [];
+  for (let el: HTMLElement | null = loader; el && el !== document.body; el = el.parentElement) {
+    for (const sib of el.parentElement?.children ?? []) {
+      if (sib !== el && sib instanceof HTMLElement) behind.push(sib);
+    }
+  }
+  for (const el of behind) el.inert = true;
+
+  let done = false;
+  const lift = () => {
+    if (done) return;
+    done = true;
+    stop();
+    removeEventListener('keydown', lift, true);
+    removeEventListener('pointerdown', lift, true);
+    try {
+      sessionStorage.setItem('dsc-loader', '1');
+    } catch {
+      /* storage blocked */
+    }
+    loader.setAttribute('data-gone', '');
+    for (const el of behind) el.inert = false;
+    ready();
+    setTimeout(() => root.removeAttribute('data-loading'), 1300);
+  };
+  // Any key or click skips it straight away (keyboard users reach the skip link).
+  addEventListener('keydown', lift, true);
+  addEventListener('pointerdown', lift, true);
+
   const start = performance.now();
   const stop = onFrame((t) => {
     const p = clamp((t - start) / 1900, 0, 1);
     const n = Math.round((1 - (1 - p) ** 2) * 100);
     if (count) count.textContent = String(n).padStart(3, '0');
     if (bar) bar.style.transform = `scaleX(${n / 100})`;
-    if (p < 1) return;
-    stop();
-    try {
-      sessionStorage.setItem('dsc-loader', '1');
-    } catch {
-      /* storage blocked */
-    }
-    setTimeout(() => {
-      loader.setAttribute('data-gone', '');
-      ready();
-    }, 120);
-    setTimeout(() => root.removeAttribute('data-loading'), 1400);
+    if (p === 1) setTimeout(lift, 120);
   });
 }
 
@@ -220,8 +249,12 @@ function setEventIndex(i: number) {
   if (label) label.textContent = String(i + 1).padStart(2, '0');
   const prev = $<HTMLButtonElement>('[data-ev-prev]');
   const next = $<HTMLButtonElement>('[data-ev-next]');
+  // A step button that becomes disabled while focused hands focus to the other one.
+  const hadFocus = document.activeElement;
   if (prev) prev.disabled = i <= 0;
   if (next) next.disabled = i >= $$('[data-card]').length - 1;
+  if (hadFocus === prev && prev?.disabled) next?.focus();
+  if (hadFocus === next && next?.disabled) prev?.focus();
 }
 
 // ---------------------------------------------------------------------------
@@ -336,14 +369,15 @@ function initScenes() {
   const dabby = initDabby();
   initEventControls();
 
+  setEventIndex(0);
   if (isStatic()) {
-    setEventIndex(0);
     for (const w of words) w.setAttribute('data-lit', '');
     return;
   }
 
   let sy = scrollY;
   let lastWordP = -1;
+  let resting = false;
   let mx = 0.5;
   let my = 0.5;
 
@@ -374,6 +408,21 @@ function initScenes() {
     }
 
     // Statement: words light up through the pin.
+    if (!pinsOn()) {
+      // Short screen: no pins, so the scenes rest in their finished state.
+      if (!resting) {
+        resting = true;
+        lastWordP = -1;
+        for (const w of words) w.setAttribute('data-lit', '');
+        track?.style.removeProperty('--shift');
+        joinWord?.style.removeProperty('transform');
+        fill?.style.removeProperty('--fill');
+      }
+      dabby?.(t, sy);
+      return;
+    }
+
+    resting = false;
     const statement = layout.pins.get('statement');
     if (statement && words.length) {
       const p = pinProgress(sy, statement, vh);
@@ -410,7 +459,8 @@ function initScenes() {
 
 // ---------------------------------------------------------------------------
 
-measure();
+setPins();
+tall.addEventListener('change', setPins);
 addEventListener('resize', measure, { passive: true });
 addEventListener('load', measure);
 document.fonts?.ready.then(measure);

@@ -26,6 +26,9 @@ export interface HomeStat {
   label: string;
 }
 
+/** The founding year counts up from this many years earlier (the year reads as a date). */
+const YEAR_COUNT_FROM = 32;
+
 /** Home's numbers, all derived from content; a count of zero is left out. */
 export function homeStats(input: {
   founded: number;
@@ -39,7 +42,7 @@ export function homeStats(input: {
     { value: input.campuses, from: 0, label: 'Campuses' },
   ];
   return [
-    { value: input.founded, from: input.founded - 32, label: 'Founded' },
+    { value: input.founded, from: input.founded - YEAR_COUNT_FROM, label: 'Founded' },
     ...counts.filter((s) => s.value > 0),
   ];
 }
@@ -61,6 +64,9 @@ export function pinProgress(
 
 /** The part of the pin's progress during which the event cards travel. */
 const TRACK_WINDOW = { start: 0.04, end: 0.84 };
+/** Within each card's stop: hold for the first 30%, ease over the next 40%, hold again. */
+const STOP_HOLD = 0.3;
+const STOP_EASE = 0.4;
 
 /**
  * Sideways event track: the travel window is split into one stop per card; each card
@@ -76,7 +82,7 @@ export function trackPosition(
   const { start, end } = TRACK_WINDOW;
   const u = clamp((progress - start) / (end - start), 0, 1) * (n - 1);
   const i = Math.min(n - 2, Math.floor(u));
-  const g = smoothstep(clamp((u - i - 0.3) / 0.4, 0, 1));
+  const g = smoothstep(clamp((u - i - STOP_HOLD) / STOP_EASE, 0, 1));
   return { shift: round2(lerp(shifts[i]!, shifts[i + 1]!, g)), index: Math.round(i + g) };
 }
 
@@ -91,6 +97,9 @@ export function trackStopProgress(k: number, count: number): number {
 export function wordOpacity(progress: number, i: number, n: number): number {
   return Math.round(clamp(progress * n * 1.2 - i, 0.16, 1) * 1000) / 1000;
 }
+
+/** Dabby rests at a section's waypoint until 55% of the eased leg, then flies the rest. */
+const DABBY_REST = 0.55;
 
 /**
  * Dabby's journey: which two section waypoints he is between, and how far along (k).
@@ -112,7 +121,11 @@ export function dabbyLeg(
     to = next?.key ?? stop.key;
     t = next && next.top > stop.top ? clamp((probe - stop.top) / (next.top - stop.top), 0, 1) : 0;
   });
-  return { from, to, k: Math.round(clamp((smoothstep(t) - 0.55) / 0.45, 0, 1) * 1000) / 1000 };
+  return {
+    from,
+    to,
+    k: Math.round(clamp((smoothstep(t) - DABBY_REST) / (1 - DABBY_REST), 0, 1) * 1000) / 1000,
+  };
 }
 
 const WORDS = [
