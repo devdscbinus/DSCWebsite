@@ -20,6 +20,7 @@ Before a PR (CI runs these too):
 npm run format:check   # npm run format to fix
 npm run lint
 npm run check
+npm run test:unit      # node:test, no extra dependency
 npm run build
 npm run test:e2e       # first time: npx playwright install chromium
 ```

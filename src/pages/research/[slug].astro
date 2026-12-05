@@ -1,0 +1,635 @@
+---
+// /research/<slug> (Read level): abstract column, sticky panel (PDF/DOI, facts),
+// verification, Cite box (APA/BibTeX, copy), related rows. ScholarlyArticle JSON-LD
+// and Google Scholar `citation_*` meta in the head.
+import { statSync } from 'node:fs';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import PageShell from '../../layouts/PageShell.astro';
+import SplitTitle from '../../components/shell/SplitTitle.astro';
+import DetailLayout from '../../components/shell/DetailLayout.astro';
+import GlassCard from '../../components/shell/GlassCard.astro';
+import Chip from '../../components/shell/Chip.astro';
+import StatusBadge from '../../components/shell/StatusBadge.astro';
+import Button from '../../components/shell/Button.astro';
+import ListRow from '../../components/shell/ListRow.astro';
+import { getSite } from '../../lib/content';
+import { toApa, toBibtex } from '../../lib/citation';
+import { keywordId } from '../../lib/publication-filter';
+import {
+  LICENSE_LABELS,
+  LICENSE_URLS,
+  TYPE_LABELS,
+  VERIFIED_BY_LABELS,
+  authorsOf,
+  citationOf,
+  formatDate,
+  getPublications,
+  relatedTo,
+  verifyHelpHref,
+} from '../../lib/research';
+
+export const getStaticPaths = (async () => {
+  const pubs = await getPublications();
+  return pubs.map((pub) => ({ params: { slug: pub.id }, props: { pub, pubs } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { pub, pubs } = Astro.props;
+const d = pub.data;
+const site = await getSite();
+const authors = await authorsOf(pub);
+const citation = citationOf(pub, authors);
+const apa = toApa(citation);
+const bibtex = toBibtex(citation);
+const related = relatedTo(pub, pubs);
+const relatedAuthors = await Promise.all(related.map((p) => authorsOf(p)));
+const verifyHref = verifyHelpHref(site);
+const v = d.verification;
+const typeLabel = TYPE_LABELS[d.type];
+const paragraphs = d.abstract
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const doiUrl = d.doi ? `https://doi.org/${d.doi}` : undefined;
+const publisherUrl = doiUrl ?? d.externalUrl;
+const pdfMb = d.pdf
+  ? (() => {
+      try {
+        return (statSync(`./public${d.pdf}`).size / 1_000_000).toFixed(1);
+      } catch {
+        throw new Error(`${pub.id}: pdf ${d.pdf} is not in public/papers/.`);
+      }
+    })()
+  : undefined;
+const official = d.officialDetails;
+const officialFacts = (
+  [
+    ['Publisher', official?.publisher],
+    ['ISSN', official?.issn],
+    ['ISBN', official?.isbn],
+    ['Volume', official?.volume],
+    ['Issue', official?.issue],
+    ['Pages', official?.pages],
+  ] as [string, string | undefined][]
+).filter((f): f is [string, string] => !!f[1]);
+
+// ---- Head: Google Scholar meta and JSON-LD (absolute URLs once `site` is set).
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const ymd = d.date.toISOString().slice(0, 10);
+const [firstPage, lastPage] = (official?.pages ?? '').split(/\s*[-–]\s*/);
+const citationMeta: [string, string | undefined][] = [
+  ['citation_title', d.title],
+  ...authors.map((a) => ['citation_author', a.name] as [string, string]),
+  ['citation_publication_date', ymd.replaceAll('-', '/')],
+  [d.type === 'conference-paper' ? 'citation_conference_title' : 'citation_journal_title', d.venue],
+  ['citation_publisher', official?.publisher],
+  ['citation_volume', official?.volume],
+  ['citation_issue', official?.issue],
+  ['citation_firstpage', firstPage || undefined],
+  ['citation_lastpage', lastPage || undefined],
+  ['citation_issn', official?.issn],
+  ['citation_isbn', official?.isbn],
+  ['citation_doi', d.doi],
+  ['citation_pdf_url', d.pdf ? abs(d.pdf) : undefined],
+  ['citation_abstract_html_url', abs(`/research/${pub.id}`)],
+  ...d.keywords.map((k) => ['citation_keywords', k] as [string, string]),
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: d.title,
+  name: d.title,
+  abstract: d.abstract,
+  datePublished: ymd,
+  keywords: d.keywords.join(', '),
+  inLanguage: 'en',
+  url: abs(`/research/${pub.id}`),
+  author: authors.map((a) => ({
+    '@type': 'Person',
+    name: a.name,
+    ...(a.affiliation && { affiliation: { '@type': 'Organization', name: a.affiliation } }),
+  })),
+  ...(d.venue && { isPartOf: { '@type': 'Periodical', name: d.venue } }),
+  ...(official?.publisher && { publisher: { '@type': 'Organization', name: official.publisher } }),
+  ...(d.doi && {
+    identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: d.doi },
+    sameAs: doiUrl,
+  }),
+  ...(LICENSE_URLS[d.license] && { license: LICENSE_URLS[d.license] }),
+};
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const description = d.abstract.replace(/\s+/g, ' ').slice(0, 155).trim();
+---
+
+<PageShell
+  title={d.title}
+  description={
+    description.length < d.abstract.replace(/\s+/g, ' ').length ? `${description}…` : description
+  }
+  level="read"
+  dabby={{ appear: 0.7, lines: ['Hi! Poke me for a fun fact.', 'Poke me again. I like it.'] }}
+>
+  <Fragment slot="head">
+    {citationMeta.map(([name, content]) => content && <meta name={name} content={content} />)}
+    <script type="application/ld+json" set:html={jsonLdHtml} />
+  </Fragment>
+
+  <section class="p-hero frame" data-hero>
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs dsc-label">
+        <li>
+          <a href="/research" data-label="Research">
+            Research
+          </a>
+        </li>
+        <li aria-current="page">{typeLabel}</li>
+      </ol>
+    </nav>
+    <div class="chips" data-reveal="up">
+      <Chip>{typeLabel}</Chip>
+      <StatusBadge verified={v.verified} href={verifyHref} />
+    </div>
+    <SplitTitle segments={[{ text: d.title }]} class="p-title" />
+    <p class="p-authors" data-reveal="up">
+      {authors.map((a, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true"> · </span>}
+          <span class="author">
+            {a.name}
+            {a.affiliation && <span class="aff">, {a.affiliation}</span>}
+          </span>
+        </>
+      ))}
+    </p>
+  </section>
+
+  <DetailLayout sideLabel="Paper details">
+    <section class="p-sec" aria-labelledby="abstract-title">
+      <h2 class="dsc-label" id="abstract-title">
+        (01) Abstract
+      </h2>
+      <div class="abstract" data-reveal="up">
+        {paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      {d.keywords.length > 0 && (
+        <>
+          <h3 class="dsc-label kw-label">Keywords</h3>
+          <ul class="kws">
+            {d.keywords.map((k) => (
+              <li>
+                <Chip href={`/research#${keywordId(k)}`}>{k}</Chip>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+
+    <section class="p-sec" aria-labelledby="verification-title">
+      <p class="dsc-label">(02) Verification</p>
+      <h2 class="p-h" id="verification-title">
+        {v.verified ? 'Checked work' : 'Not reviewed yet'}
+      </h2>
+      <GlassCard lit={v.verified} class="verify">
+        <span class:list={['vmark', v.verified ? 'filled' : 'ring']} aria-hidden="true"></span>
+        <div>
+          <StatusBadge verified={v.verified} />
+          <p>
+            {v.verified && v.verifiedBy && v.verifiedDate
+              ? `Checked by: ${VERIFIED_BY_LABELS[v.verifiedBy]}, ${formatDate(v.verifiedDate)}.${v.verificationNote ? ` ${v.verificationNote}` : ''}`
+              : 'This is student work or a preprint that the DSC Research board has not reviewed yet. Read it as a work in progress.'}
+          </p>
+        </div>
+      </GlassCard>
+      <a class="text-link" href={verifyHref}>
+        How we verify
+      </a>
+      {v.verified && officialFacts.length > 0 && (
+        <dl class="facts">
+          {officialFacts.map(([k, val]) => (
+            <div>
+              <dt class="dsc-label">{k}</dt>
+              <dd>{val}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+
+    <section class="p-sec" aria-labelledby="cite-title" data-cite>
+      <p class="dsc-label">(03) Cite</p>
+      <h2 class="p-h" id="cite-title">
+        Cite this <em class="dsc-neon">work</em>
+      </h2>
+      <div class="cite">
+        <div class="cite-bar">
+          <div class="tabs" role="group" aria-label="Citation format">
+            <button type="button" class="ctab" aria-pressed="true" data-format="apa">
+              APA
+            </button>
+            <button type="button" class="ctab" aria-pressed="false" data-format="bibtex">
+              BibTeX
+            </button>
+          </div>
+          <button type="button" class="copy" data-copy>
+            Copy citation
+          </button>
+        </div>
+        <pre class="code" data-citation="apa">{apa}</pre>
+        <pre class="code" data-citation="bibtex" hidden>{bibtex}</pre>
+        <p class="visually-hidden" role="status" data-copy-status></p>
+      </div>
+    </section>
+
+    <Fragment slot="side">
+      <GlassCard lit class="side-card">
+        {d.pdf ? (
+          <>
+            <Button href={d.pdf} block download>
+              Download PDF
+            </Button>
+            {doiUrl && (
+              <a class="text-link" href={doiUrl} rel="noopener noreferrer" target="_blank">
+                View DOI<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            )}
+          </>
+        ) : publisherUrl ? (
+          <>
+            <Button href={publisherUrl} block external>
+              Read at the publisher
+            </Button>
+            <p class="note">The publisher does not allow a copy here.</p>
+          </>
+        ) : (
+          <p class="note">No full text online yet.</p>
+        )}
+        <dl class="side-facts">
+          <div>
+            <dt class="dsc-label">Published</dt>
+            <dd>{formatDate(d.date)}</dd>
+          </div>
+          {d.venue && (
+            <div>
+              <dt class="dsc-label">Venue</dt>
+              <dd>{d.venue}</dd>
+            </div>
+          )}
+          <div>
+            <dt class="dsc-label">Type</dt>
+            <dd>{typeLabel}</dd>
+          </div>
+          {d.doi && (
+            <div>
+              <dt class="dsc-label">DOI</dt>
+              <dd class="doi">{d.doi}</dd>
+            </div>
+          )}
+          <div>
+            <dt class="dsc-label">License</dt>
+            <dd>{LICENSE_LABELS[d.license]}</dd>
+          </div>
+          <div>
+            <dt class="dsc-label">File</dt>
+            <dd>{pdfMb ? `PDF, ${pdfMb} MB` : 'Publisher only'}</dd>
+          </div>
+        </dl>
+      </GlassCard>
+    </Fragment>
+  </DetailLayout>
+
+  {related.length > 0 && (
+    <section class="section frame related" aria-labelledby="related-title">
+      <p class="dsc-label">(04) Related</p>
+      <div class="related-head">
+        <h2 class="p-h" id="related-title">
+          Related <em class="dsc-neon">work</em>
+        </h2>
+        <a class="text-link" href="/research" data-label="Research">
+          All publications
+        </a>
+      </div>
+      <ul class="rows">
+        {related.map((p, i) => (
+          <ListRow
+            href={`/research/${p.id}`}
+            meta={[String(p.data.date.getUTCFullYear()), TYPE_LABELS[p.data.type]]}
+            title={p.data.title}
+            lines={[relatedAuthors[i]!.map((a) => a.name).join(' · ')]}
+            preview={{
+              kicker: `${p.data.date.getUTCFullYear()} · ${TYPE_LABELS[p.data.type]}`,
+              text: p.data.abstract,
+            }}
+          >
+            <StatusBadge verified={p.data.verification.verified} />
+          </ListRow>
+        ))}
+      </ul>
+    </section>
+  )}
+</PageShell>
+
+<script>
+  const cite = document.querySelector<HTMLElement>('[data-cite]');
+  if (cite) {
+    const tabs = [...cite.querySelectorAll<HTMLButtonElement>('[data-format]')];
+    const blocks = [...cite.querySelectorAll<HTMLElement>('[data-citation]')];
+    const copy = cite.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = cite.querySelector<HTMLElement>('[data-copy-status]')!;
+    let format = 'apa';
+    let timer = 0;
+
+    const reset = () => {
+      clearTimeout(timer);
+      copy.textContent = 'Copy citation';
+      copy.removeAttribute('data-done');
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        format = tab.dataset.format!;
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+        blocks.forEach((b) => (b.hidden = b.dataset.citation !== format));
+        reset();
+      });
+    }
+
+    copy.addEventListener('click', async () => {
+      const text = blocks.find((b) => b.dataset.citation === format)?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = 'Copied ✓';
+        copy.setAttribute('data-done', '');
+        status.textContent = format === 'apa' ? 'APA citation copied' : 'BibTeX copied';
+        clearTimeout(timer);
+        timer = window.setTimeout(reset, 2000);
+      } catch {
+        status.textContent = 'Copy failed. Select the citation text and copy it.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .p-hero {
+    display: grid;
+    gap: var(--space-md);
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-xs);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .p-hero :global(.p-title) {
+    max-width: 72rem;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+  }
+
+  .p-authors {
+    max-width: none;
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .aff {
+    color: var(--text-muted);
+  }
+
+  .p-sec {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .p-sec:first-child {
+    border-top: 0;
+    padding-top: var(--space-md);
+  }
+
+  .abstract {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .abstract p {
+    max-width: 40rem;
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .abstract p + p {
+    color: var(--text-secondary);
+  }
+
+  .kw-label {
+    margin-top: var(--space-sm);
+  }
+
+  .kws {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .p-h {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .p-h em {
+    font-style: normal;
+  }
+
+  :global(.verify) {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    padding: var(--space-md);
+    width: 100%;
+  }
+
+  :global(.verify) p {
+    margin-top: var(--space-xs);
+  }
+
+  .vmark {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    border: 2px solid var(--text-primary);
+  }
+
+  .vmark.filled {
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+  }
+
+  .facts,
+  .side-facts {
+    display: grid;
+    width: 100%;
+  }
+
+  .facts div,
+  .side-facts div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-sm);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  .side-facts div {
+    grid-template-columns: 6rem 1fr;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-primary);
+    font: var(--body-sm);
+    min-width: 0;
+  }
+
+  .doi {
+    overflow-wrap: anywhere;
+  }
+
+  .cite {
+    width: 100%;
+    background: var(--surface-deeper);
+    border: 1px solid var(--line-strong);
+  }
+
+  .cite-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .tabs {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  .ctab,
+  .copy {
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .ctab[aria-pressed='true'] {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-sm);
+  }
+
+  .copy {
+    border-color: var(--line-control);
+  }
+
+  .copy:hover,
+  .ctab:hover {
+    background: var(--surface-hover);
+  }
+
+  .copy[data-done] {
+    background: var(--text-primary);
+    color: var(--on-light);
+  }
+
+  .code {
+    margin: 0;
+    padding: var(--space-md);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.side-card) {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-md);
+  }
+
+  .note {
+    font: var(--body-sm);
+    color: var(--text-muted);
+  }
+
+  .related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-block: var(--space-sm) var(--space-lg);
+  }
+
+  .rows {
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .p-hero :global(.p-title) {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+
+    .p-h {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+  }
+</style>

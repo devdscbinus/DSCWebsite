@@ -1,0 +1,36 @@
+---
+// Glass card: surface-glass, 6px blur, line-strong border. Hover lights the border
+// with glow-panel; `tilt` adds the slight tilt and glare (motion.ts).
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  as?: 'div' | 'article' | 'aside' | 'li';
+  tilt?: boolean;
+  lit?: boolean;
+}
+
+const { as: Tag = 'div', tilt = false, lit = false, class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['glass', { tilt, lit }, className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .glass {
+    background: var(--surface-glass);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .glass:hover,
+  .glass:focus-within,
+  .lit {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+// Detail layout: narrow reading column + sticky side panel. Below 1024px the panel
+// comes first and stops being sticky.
+interface Props {
+  /** Accessible name of the side panel. */
+  sideLabel?: string;
+}
+
+const { sideLabel = 'Details' } = Astro.props;
+---
+
+<div class="detail frame">
+  <div class="main">
+    <slot />
+  </div>
+  <aside class="side" aria-label={sideLabel}>
+    <slot name="side" />
+  </aside>
+</div>
+
+<style>
+  .detail {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  .side {
+    order: -1;
+  }
+
+  @media (min-width: 1024px) {
+    .detail {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: var(--space-lg) var(--space-2xl);
+      align-items: start;
+    }
+
+    .side {
+      order: 0;
+      position: sticky;
+      top: var(--space-2xl);
+      padding-top: var(--space-xl);
+    }
+
+    :global(html.static) .side {
+      position: static;
+    }
+  }
+</style>

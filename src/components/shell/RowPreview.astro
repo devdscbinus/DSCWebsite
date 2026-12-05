@@ -1,0 +1,97 @@
+---
+// The cursor-following preview card for list rows with `data-preview-text`.
+// Fine pointers follow the cursor; keyboard focus places it beside the row.
+// Decorative copy of what the row's page says (aria-hidden).
+---
+
+<div class="tip" data-row-preview aria-hidden="true" hidden>
+  <p class="kicker dsc-label" data-kicker></p>
+  <p class="text" data-text></p>
+</div>
+
+<script>
+  import { isStatic, pointer, onFrame } from '../../scripts/motion';
+
+  const tip = document.querySelector<HTMLElement>('[data-row-preview]');
+  if (tip && !isStatic()) {
+    const kicker = tip.querySelector<HTMLElement>('[data-kicker]')!;
+    const text = tip.querySelector<HTMLElement>('[data-text]')!;
+    let active: HTMLElement | null = null;
+    let byKeyboard = false;
+
+    const place = (x: number, y: number) => {
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const left = x + 28 + w > innerWidth ? x - 28 - w : x + 28;
+      const top = Math.min(Math.max(8, y - h / 2), innerHeight - h - 8);
+      tip.style.transform = `translate(${Math.max(8, left)}px, ${top}px)`;
+    };
+
+    const show = (row: HTMLElement, keyboard: boolean) => {
+      if (!row.dataset.previewText) return;
+      active = row;
+      byKeyboard = keyboard;
+      kicker.textContent = row.dataset.previewKicker ?? '';
+      text.textContent = row.dataset.previewText;
+      tip.hidden = false;
+      if (keyboard) {
+        const r = row.getBoundingClientRect();
+        place(Math.min(r.left + r.width * 0.6, innerWidth - 40), r.top + r.height / 2);
+      }
+    };
+    const hide = () => {
+      active = null;
+      tip.hidden = true;
+    };
+
+    document.addEventListener('pointerover', (e) => {
+      const row = (e.target as Element).closest?.<HTMLElement>('[data-preview-text]');
+      if (row && row !== active) show(row, false);
+      else if (!row && active && !byKeyboard) hide();
+    });
+    document.addEventListener('focusin', (e) => {
+      const row = (e.target as Element).closest?.<HTMLElement>('[data-preview-text]');
+      if (row) show(row, true);
+      else hide();
+    });
+    document.addEventListener('focusout', () => byKeyboard && hide());
+    addEventListener('scroll', () => byKeyboard || hide(), { passive: true });
+
+    onFrame(() => {
+      if (active && !byKeyboard && pointer.x >= 0) place(pointer.x, pointer.y);
+    });
+  }
+</script>
+
+<style>
+  .tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    width: min(20rem, 80vw);
+    padding: var(--space-sm);
+    background: var(--surface-deeper);
+    border: 1px solid var(--line-control);
+    box-shadow: var(--glow-panel);
+    pointer-events: none;
+  }
+
+  .text {
+    margin-top: var(--space-xs);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (pointer: coarse) {
+    .tip {
+      display: none;
+    }
+  }
+</style>

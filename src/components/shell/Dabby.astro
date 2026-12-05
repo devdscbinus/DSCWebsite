@@ -1,0 +1,156 @@
+---
+// Dabby on inner pages: ~64px in the lower right corner, one page-specific line,
+// and the poke reaction (spin + next line). He waits until the hero is scrolled past
+// (Browse pages), so he never sits on the hero's buttons, or until near the end (Read
+// pages), then greets once. Orange belongs to Dabby alone; his bubble sits on
+// surface-deeper. Reduced motion: no bob or spin, and no automatic greeting.
+import { Image } from 'astro:assets';
+import dabby from '../../assets/brand/dsc-mascot-dabby-hologram.png';
+
+interface Props {
+  /** Lines he cycles through when poked. The first is his greeting. */
+  lines: string[];
+  /** `after-hero` (Browse pages) or the fraction of the page scrolled (Read pages: 0.7). */
+  appear: 'after-hero' | number;
+}
+
+const { lines, appear } = Astro.props;
+---
+
+<div class="dabby" data-dabby data-lines={JSON.stringify(lines)} data-appear={appear} hidden>
+  <p class="bubble" data-bubble role="status" aria-live="polite"></p>
+  <button type="button" class="poke" data-cursor="Poke" aria-label="Poke Dabby, the DSC mascot">
+    <Image src={dabby} alt="" width={64} densities={[1, 2]} />
+  </button>
+</div>
+
+<script>
+  import { isStatic } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-dabby]');
+  if (root) {
+    const bubble = root.querySelector<HTMLElement>('[data-bubble]')!;
+    const button = root.querySelector<HTMLButtonElement>('button')!;
+    const lines: string[] = JSON.parse(root.dataset.lines ?? '[]');
+    let next = 0;
+    let hideTimer = 0;
+
+    const say = () => {
+      if (!lines.length) return;
+      bubble.textContent = lines[next % lines.length]!;
+      next++;
+      root.setAttribute('data-talking', '');
+      clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => root.removeAttribute('data-talking'), 6000);
+    };
+
+    button.addEventListener('click', () => {
+      if (!isStatic()) {
+        button.classList.remove('spin');
+        void button.offsetWidth;
+        button.classList.add('spin');
+      }
+      say();
+    });
+
+    const appear = root.dataset.appear;
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const due = () => {
+      if (appear === 'after-hero') {
+        return !hero || hero.getBoundingClientRect().bottom < innerHeight * 0.6;
+      }
+      const max = document.documentElement.scrollHeight - innerHeight;
+      return max <= 0 || scrollY / max >= Number(appear);
+    };
+    const check = () => {
+      if (!due()) return;
+      root.hidden = false;
+      removeEventListener('scroll', check);
+      if (!isStatic()) say();
+    };
+    addEventListener('scroll', check, { passive: true });
+    check();
+  }
+</script>
+
+<style>
+  .dabby {
+    position: fixed;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-xs);
+    pointer-events: none;
+  }
+
+  .dabby[hidden] {
+    display: none;
+  }
+
+  .bubble {
+    max-width: min(16rem, 70vw);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-deeper);
+    border: 1px solid var(--line-control);
+    box-shadow: var(--glow-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .dabby[data-talking] .bubble {
+    opacity: 1;
+    transform: none;
+  }
+
+  .poke {
+    pointer-events: auto;
+    width: 64px;
+    min-height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    animation: bob 3.2s var(--ease-in-out) infinite alternate;
+  }
+
+  .poke :global(img) {
+    width: 64px;
+    height: auto;
+  }
+
+  .poke.spin :global(img) {
+    animation: spin var(--duration-slow) var(--ease-spring);
+  }
+
+  @keyframes bob {
+    to {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  :global(html.static) .poke {
+    animation: none;
+  }
+
+  @media (min-width: 1024px) {
+    .dabby {
+      right: var(--margin);
+      bottom: var(--space-md);
+    }
+  }
+</style>

@@ -29,6 +29,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="generator" content={Astro.generator} />
+    <!-- Before first paint: reveals may hide content only when JS runs; reduced motion shows everything. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('static');
+    </script>
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" />
     <slot name="head" />

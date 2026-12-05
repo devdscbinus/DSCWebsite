@@ -1,0 +1,230 @@
+---
+// Every page except Home: BaseLayout + header, footer, page wipe, custom cursor,
+// ambient light, row preview card and (optionally) Dabby. Motion level decides
+// what moves (docs/DESIGN.md#motion-levels); the shell itself is the same for all.
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/shell/SiteHeader.astro';
+import SiteFooter from '../components/shell/SiteFooter.astro';
+import RowPreview from '../components/shell/RowPreview.astro';
+import Dabby from '../components/shell/Dabby.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Browse: background reads as ocean; Read: deeper reading ground. */
+  level: 'browse' | 'read';
+  dabby?: { lines: string[]; appear: 'after-hero' | number };
+}
+
+const { title, description, noindex, level, dabby } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <slot name="head" slot="head" />
+  <Fragment slot="header">
+    <div class="ambient" aria-hidden="true">
+      <div class="spot"></div>
+      <svg class="atom" viewBox="0 0 400 400" fill="none">
+        <ellipse cx="200" cy="200" rx="190" ry="72"></ellipse>
+        <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(60 200 200)"></ellipse>
+        <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(120 200 200)"></ellipse>
+        <circle cx="200" cy="200" r="30"></circle>
+      </svg>
+    </div>
+    <SiteHeader />
+  </Fragment>
+
+  <div class:list={['page', `page--${level}`]}>
+    <slot />
+  </div>
+
+  <Fragment slot="footer">
+    <SiteFooter />
+    <RowPreview />
+    {dabby && <Dabby {...dabby} />}
+    <div class="wipe" data-wipe aria-hidden="true">
+      <p class="wipe-mark dsc-neon">DSC</p>
+      <p class="dsc-label" data-wipe-label></p>
+    </div>
+    <div class="cursor" data-cursor-ring aria-hidden="true">
+      <span data-cursor-label></span>
+    </div>
+    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
+  </Fragment>
+</BaseLayout>
+
+<script>
+  import '../scripts/motion';
+</script>
+
+<style>
+  .page {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Read pages sit on deeper ground (contrast for running text). */
+  .page--read {
+    background: linear-gradient(to bottom, transparent, var(--surface-deep) 30rem);
+  }
+
+  /* Ambient: faint cyan spotlight on the pointer, large atom outline at 16%. */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 56rem;
+    height: 56rem;
+    margin: -28rem 0 0 -28rem;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--neon-cyan) 12%, transparent),
+      transparent 60%
+    );
+    transform: translate(var(--spot-x, -100vw), var(--spot-y, -100vh));
+  }
+
+  .atom {
+    position: absolute;
+    right: -10vw;
+    top: 10vh;
+    width: min(70vw, 900px);
+    opacity: 0.16;
+    stroke: var(--text-primary);
+    stroke-width: 1;
+    animation: spin-slow 140s linear infinite;
+  }
+
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  :global(html.static) .atom {
+    animation: none;
+  }
+
+  :global(html:not(.has-cursor)) .spot {
+    display: none;
+  }
+
+  /* Page wipe: deep-blue panel slides up over duration-wipe. */
+  .wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-sm);
+    background: var(--surface-deeper);
+    border-top: 3px solid var(--neon-cyan);
+    transform: translateY(100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .wipe[data-state='entering'],
+  .wipe[data-state='covering'],
+  .wipe[data-state='leaving'] {
+    visibility: visible;
+  }
+
+  .wipe[data-state='entering'] {
+    transform: none;
+    transition: transform var(--duration-wipe) var(--ease-in-out);
+  }
+
+  .wipe[data-state='covering'] {
+    transform: none;
+  }
+
+  .wipe[data-state='leaving'] {
+    transform: translateY(-100%);
+    transition:
+      transform var(--duration-wipe) var(--ease-in-out),
+      visibility 0s linear var(--duration-wipe);
+    visibility: hidden;
+  }
+
+  .wipe-mark {
+    max-width: none;
+    font: var(--display-xl-mobile);
+    font-size: 11vw;
+    letter-spacing: 0.28em;
+  }
+
+  /* Custom cursor: 44px ring → 96px disc labelled over links (fine pointers only). */
+  .cursor,
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+    display: none;
+  }
+
+  :global(html.has-cursor[data-pointer]) .cursor,
+  :global(html.has-cursor[data-pointer]) .cursor-dot {
+    display: block;
+  }
+
+  .cursor {
+    width: 0;
+    height: 0;
+  }
+
+  .cursor::before {
+    content: '';
+    position: absolute;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
+    border: 1.5px solid var(--text-primary);
+    border-radius: 50%;
+    box-shadow: var(--glow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .cursor[data-big]::before {
+    transform: scale(calc(96 / 44));
+    background: var(--text-primary);
+  }
+
+  .cursor span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--on-light);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .cursor[data-big] span {
+    opacity: 1;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background: var(--neon-ice);
+    border-radius: 50%;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+// A headline split into letters for the letter-by-letter rise (data-reveal="chars").
+// Screen readers get the plain text once; the letter spans are aria-hidden.
+export interface Segment {
+  text: string;
+  /** Neon light (for words ≥ 24px only). */
+  neon?: boolean;
+  /** Start a new line before this segment. */
+  break?: boolean;
+}
+
+interface Props {
+  segments: Segment[];
+  as?: 'h1' | 'h2';
+  class?: string;
+}
+
+const { segments, as: Tag = 'h1', class: className } = Astro.props;
+const plain = segments
+  .map((s) => s.text)
+  .join(' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+let i = 0;
+const parts = segments.map((s) => ({
+  ...s,
+  words: s.text
+    .trim()
+    .split(/\s+/)
+    .map((word) => [...word].map((c) => ({ c, i: i++ }))),
+}));
+---
+
+<Tag class:list={['split', className]} data-reveal="chars">
+  <span class="visually-hidden">{plain}</span>
+  <span aria-hidden="true">
+    {parts.map((p, pi) => (
+      <>
+        {p.break && pi > 0 && <br />}
+        <span class:list={[p.neon && 'dsc-neon']}>
+          {p.words.map((word, wi) => (
+            <>
+              {(wi > 0 || (pi > 0 && !p.break)) && ' '}
+              <span class="ch-word">
+                {word.map(({ c, i }) => (
+                  <span class="ch" style={`--i:${i}`}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </>
+          ))}
+        </span>
+      </>
+    ))}
+  </span>
+</Tag>

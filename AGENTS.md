@@ -2,7 +2,7 @@
 
 Website for the Data Science Club (DSC) BINUS University: a static, English-only site on its own domain (planned `dscbinus.com`), replacing the BINUS WordPress subpage, mainly for search visibility. Non-developers edit it through Sveltia CMS. Goal, audience and sitemap: [docs/PLAN.md](docs/PLAN.md).
 
-Status: Astro scaffold in place (placeholder home only); next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Status: shared page shell and the `/research` pilot built (Home is still a placeholder); next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -20,7 +20,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 `package.json` scripts are the source of truth. Node ≥ 22.23.4 (`.nvmrc`: 24). Install with `npm install`; pin new dependencies to exact versions (`--save-exact`).
 
-Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`, `npm run build` and `npm run test:e2e`; all must pass (`npm run format` fixes formatting). CI runs the same plus a link check, a gitleaks secret scan and Lighthouse CI (mobile: SEO and accessibility ≥ 95, performance ≥ 90). Each page slice adds its smoke tests to `tests/e2e/`.
+Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`, `npm run test:unit`, `npm run build` and `npm run test:e2e`; all must pass (`npm run format` fixes formatting). CI runs the same plus a link check, a gitleaks secret scan and Lighthouse CI (mobile: SEO and accessibility ≥ 95, performance ≥ 90). Each page slice adds its smoke tests to `tests/e2e/`; pure logic in `src/lib/` gets `node:test` unit tests in `tests/unit/` (Node strips the types, no test dependency).
 
 ## Folder map
 
@@ -28,13 +28,17 @@ Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`
 src/pages/                pages; src/pages/api/contact.ts (only on-demand route)
 src/content/              collections + site settings
 src/content.config.ts     zod schemas
-src/components/           shared shell, event-modules/<Type>.astro, showpieces/
+src/components/           shell/ (header, footer, hero, row, chips, cards, detail layout, Dabby), research/, event-modules/<Type>.astro, showpieces/
 src/layouts/BaseLayout.astro  <html>, head meta, fonts, skip link, header/footer slots
+src/layouts/PageShell.astro   every page but Home: header, footer, wipe, cursor, ambient, Dabby
+src/scripts/motion.ts     the one rAF loop: reveals, floating header, progress, wipe, cursor, tilt, magnet
+src/lib/                  content queries, nav, research labels, citations, filters (pure logic is unit-tested)
 src/styles/tokens.css     design tokens, generated from the design system (only source of colors, type, spacing, motion)
 src/styles/global.css     base styles (gradient ground, focus, reduced motion)
 src/assets/fonts/         self-hosted woff2, loaded by the Astro Fonts API (astro.config.mjs)
 src/assets/brand/         logos and Dabby, copied from the design system; never redrawn
 public/                   admin/ (Sveltia), og/, brand-kit/
+tests/e2e/, tests/unit/   Playwright smoke tests; node:test unit tests
 docs/                     project docs (see Pointers)
 _design_refrence/         exported page mockups (*.dc.html); reference only, never shipped
 .agents/skills/           installed agent skills

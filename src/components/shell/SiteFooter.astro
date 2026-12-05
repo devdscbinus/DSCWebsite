@@ -1,0 +1,133 @@
+---
+// Site footer on surface-deeper: nav, socials, the DSC BINUS wordmark, campuses and
+// email. Socials and email come from `site` settings. Final layout is still a design
+// system gap (docs/ROADMAP.md); this follows the Research mockup.
+import { FOOTER_NAV } from '../../lib/nav';
+import { getSite } from '../../lib/content';
+
+const site = await getSite();
+const SOCIAL_LABELS = {
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  linkedin: 'LinkedIn',
+} as const;
+const socials = (Object.keys(SOCIAL_LABELS) as (keyof typeof SOCIAL_LABELS)[])
+  .filter((key) => site.socials[key])
+  .map((key) => ({ label: SOCIAL_LABELS[key], href: site.socials[key]! }));
+const year = new Date().getFullYear();
+const word = 'DSC BINUS';
+---
+
+<footer class="site-footer frame">
+  <div class="cols">
+    <nav aria-label="Footer">
+      <ul>
+        {FOOTER_NAV.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {socials.length > 0 && (
+      <nav aria-label="Social">
+        <ul>
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener noreferrer" target="_blank">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+
+  <p class="word dsc-neon" aria-hidden="true" data-reveal="chars">
+    {[...word].map((c, i) => (
+      <span class="ch" style={`--i:${i}`}>
+        {c === ' ' ? ' ' : c}
+      </span>
+    ))}
+  </p>
+
+  <div class="base">
+    <p>© {year} Data Science Club BINUS University</p>
+    <p>{site.campuses.map((c) => `BINUS @${c}`).join(' · ')}</p>
+    {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    background: var(--surface-deeper);
+    border-top: 1px solid var(--line-strong);
+    /* Bottom room so Dabby (fixed, lower right) never covers the base row. */
+    padding-block: var(--space-2xl) calc(var(--space-2xl) + var(--space-md));
+    overflow: hidden;
+  }
+
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg) var(--space-2xl);
+  }
+
+  ul {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .word {
+    margin-block: var(--space-xl) var(--space-lg);
+    max-width: none;
+    font: var(--display-xl-mobile);
+    font-size: 15.5vw;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: var(--display-xl-tracking);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line-subtle);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-secondary);
+  }
+
+  .base a {
+    text-transform: none;
+    letter-spacing: var(--body-sm-tracking);
+    font: var(--body-sm);
+  }
+</style>

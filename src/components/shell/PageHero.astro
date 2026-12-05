@@ -1,0 +1,100 @@
+---
+// Page hero (Browse pages): section label like "(01) Research", letter-rise title, one lead line.
+// `background` slot sits behind the text (e.g. the research network canvas); the
+// default slot goes under the lead (CTAs, legend). Marks itself as the hero so the
+// header floats after it.
+import SplitTitle, { type Segment } from './SplitTitle.astro';
+
+interface Props {
+  label: string;
+  title: Segment[];
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<section class="hero frame" data-hero>
+  <div class="hero-text">
+    <p class="dsc-label" data-reveal="scramble">
+      {label}
+    </p>
+    <SplitTitle segments={title} class="hero-title" />
+  </div>
+  {(lead || Astro.slots.has('default')) && (
+    <div class="hero-bottom">
+      {lead && (
+        <p class="lead" data-reveal="up">
+          {lead}
+        </p>
+      )}
+      <slot />
+    </div>
+  )}
+  <!-- After the text in reading order; drawn behind it. -->
+  <slot name="background" />
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-lg);
+    min-height: 100svh;
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+
+  .hero-text,
+  .hero-bottom {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-text > :global(*),
+  .hero-bottom > :global(*) {
+    pointer-events: auto;
+  }
+
+  .hero-text {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .hero :global(.hero-title) {
+    font: var(--display-xl-mobile);
+    letter-spacing: var(--display-xl-mobile-tracking);
+    text-shadow: var(--legible-text);
+  }
+
+  .hero :global(.hero-title .dsc-neon) {
+    text-shadow: var(--neon-text);
+  }
+
+  .hero-bottom {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .lead {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-secondary);
+    text-shadow: var(--legible-text);
+  }
+
+  @media (min-width: 1024px) {
+    .hero :global(.hero-title) {
+      font: var(--display-xl);
+      letter-spacing: var(--display-xl-tracking);
+      max-width: 60%;
+    }
+
+    .hero-bottom {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: end;
+    }
+  }
+</style>
