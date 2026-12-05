@@ -1,0 +1,125 @@
+/* DSC BINUS (Ocean neon) design tokens.
+ * Generated from the design system tokens.json, version 3 (https://claude.ai/artifact/9EjddNo9PM7R542cSmcCcW).
+ * Do not hand-edit values: change the design system, then regenerate. See docs/DESIGN.md. */
+
+:root {
+  color-scheme: dark;
+
+  /* Color */
+  --surface-ocean: #0f6c9c;
+  --surface-deep: #0b5684;
+  --surface-deeper: #083f63;
+  --surface-raised: #1a77a3;
+  --surface-glass: rgba(246, 255, 255, 0.05);
+  --surface-hover: rgba(246, 255, 255, 0.08);
+  --line-subtle: rgba(214, 243, 255, 0.24);
+  --line-strong: rgba(214, 243, 255, 0.35);
+  --line-control: rgba(246, 255, 255, 0.7);
+  --text-primary: #f6ffff;
+  --text-secondary: #d6f3ff;
+  --text-muted: #c2eaf8;
+  --neon-cyan: #22d3ee;
+  --neon-ice: #67e8f9;
+  --on-light: var(--surface-deeper);
+  --dabby-orange: #ff9f1c;
+  --dabby-amber: #ffc478;
+  --status-error: #ffe1e6;
+  --code-text: #d6f3ff;
+
+  /* Type: font families come from the Astro Fonts API (--font-sans, --font-mono). */
+  --display-mark: 600 300px/0.9 var(--font-sans);
+  --display-mark-tracking: 0em;
+  --display-xl: 600 128px/0.92 var(--font-sans);
+  --display-xl-tracking: -0.035em;
+  --display-xl-mobile: 600 56px/0.95 var(--font-sans);
+  --display-xl-mobile-tracking: -0.03em;
+  --display-outline: 700 180px/0.9 var(--font-sans);
+  --display-outline-tracking: -0.02em;
+  --headline-xl: 500 70px/1.08 var(--font-sans);
+  --headline-xl-tracking: -0.02em;
+  --headline-xl-mobile: 500 32px/1.12 var(--font-sans);
+  --headline-xl-mobile-tracking: -0.015em;
+  --headline-lg: 500 48px/1.1 var(--font-sans);
+  --headline-lg-tracking: -0.02em;
+  --headline-md: 500 34px/1.15 var(--font-sans);
+  --headline-md-tracking: -0.01em;
+  --headline-sm: 600 22px/28px var(--font-sans);
+  --headline-sm-tracking: 0em;
+  --figure-xl: 600 96px/1 var(--font-sans);
+  --figure-xl-tracking: -0.03em;
+  --body-lg: 400 20px/30px var(--font-sans);
+  --body-lg-tracking: 0em;
+  --body-cycle: 400 22px/30px var(--font-sans);
+  --body-cycle-tracking: 0.02em;
+  --body-md: 400 17px/28px var(--font-sans);
+  --body-md-tracking: 0em;
+  --body-sm: 400 15px/22px var(--font-sans);
+  --body-sm-tracking: 0em;
+  --ui-md: 600 16px/20px var(--font-sans);
+  --ui-md-tracking: 0.04em;
+  --ui-sm: 500 13px/16px var(--font-sans);
+  --ui-sm-tracking: 0.12em;
+  --label-md: 500 12px/16px var(--font-sans);
+  --label-md-tracking: 0.16em;
+  --label-sm: 600 11px/16px var(--font-sans);
+  --label-sm-tracking: 0.14em;
+  --label-wide: 400 15px/22px var(--font-sans);
+  --label-wide-tracking: 0.42em;
+  --code-md: 400 14px/24px var(--font-mono);
+  --code-md-tracking: 0em;
+  --code-sm: 400 13px/22px var(--font-mono);
+  --code-sm-tracking: 0em;
+
+  /* Spacing */
+  --gutter: 2rem;
+  --gutter-sm: 1.5rem;
+  --gutter-mobile: 1rem;
+  --margin: 3rem;
+  --margin-tablet: 2rem;
+  --margin-mobile: 1.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+  --space-3xl: 9rem;
+
+  /* Radius */
+  --radius-0: 0px;
+
+  /* Size */
+  --content-max-width: 1200px;
+  --prose-max-width: 38rem;
+  --lead-max-width: 24rem;
+  --box-size: 18px;
+  --check-mark-size: 8px;
+  --status-block-size: 6px;
+  --focus-ring-width: 2px;
+  --touch-target: 44px;
+  --cursor-size: 44px;
+  --cursor-size-lg: 96px;
+  --dabby-size: 96px;
+
+  /* Duration */
+  --duration-fast: 250ms;
+  --duration-base: 400ms;
+  --duration-slow: 900ms;
+  --duration-slower: 1300ms;
+  --duration-wipe: 700ms;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-char: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Shadow */
+  --glow-sm: 0 0 12px rgba(34, 211, 238, 0.8);
+  --glow-md: 0 0 24px rgba(34, 211, 238, 0.5);
+  --glow-lg: 0 0 18px rgba(103, 232, 249, 0.9), 0 0 48px rgba(34, 211, 238, 0.6);
+  --glow-panel: 0 0 30px rgba(34, 211, 238, 0.35);
+  --focus-halo: 0 0 0 6px rgba(34, 211, 238, 0.45);
+  --neon-text: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 14px rgba(103, 232, 249, 0.9), 0 0 34px rgba(34, 211, 238, 0.75), 0 0 70px rgba(34, 211, 238, 0.45);
+  --legible-text: 0 0 10px rgba(8, 63, 99, 0.95), 0 0 2px rgba(8, 63, 99, 0.9);
+}

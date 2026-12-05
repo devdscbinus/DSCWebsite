@@ -2,11 +2,11 @@
 
 Website for the Data Science Club (DSC) BINUS University: a static, English-only site on its own domain (planned `dscbinus.com`), replacing the BINUS WordPress subpage, mainly for search visibility. Non-developers edit it through Sveltia CMS. Goal, audience and sitemap: [docs/PLAN.md](docs/PLAN.md).
 
-Status: planning. The Astro project is not scaffolded yet; next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Status: Astro scaffold in place (placeholder home only); next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
-- Astro, static output, plain HTML/CSS/JS. A UI framework island (React/Svelte) only with approval.
+- Astro 7 (pinned in `package.json`), static output, plain HTML/CSS/JS. A UI framework island (React/Svelte) only with approval. Check docs.astro.build for current APIs; v7 uses the Rust compiler (unclosed tags and invalid nesting are errors).
 - Content: Markdown/MDX + YAML in `src/content`, Astro content collections with zod schemas.
 - Sveltia CMS (version pinned, pre-1.0) with the `sveltia-cms-auth` Worker for GitHub login. Use Sveltia's own docs for config, not community skills.
 - Cloudflare Pages (or Workers static assets, per the setup spike), Cloudflare Web Analytics.
@@ -18,7 +18,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Commands
 
-Not defined until the scaffold slice. Once it exists, `package.json` scripts are the source of truth. Before opening a PR, run: `astro check`, build, lint, format check. Record the exact list here in the scaffold PR.
+`package.json` scripts are the source of truth. Node ≥ 22.23.4 (`.nvmrc`: 24). Install with `npm install`; pin new dependencies to exact versions (`--save-exact`).
+
+Before opening a PR, run `npm run check` and `npm run build`; both must pass. Lint and format checks join this list in the guardrails slice.
 
 ## Folder map
 
@@ -27,8 +29,12 @@ src/pages/                pages; src/pages/api/contact.ts (only on-demand route)
 src/content/              collections + site settings
 src/content.config.ts     zod schemas
 src/components/           shared shell, event-modules/<Type>.astro, showpieces/
-src/styles/tokens.css     design tokens (only source of colors, type, spacing, motion)
-public/                   admin/ (Sveltia), og/, brand-kit/, fonts/
+src/layouts/BaseLayout.astro  <html>, head meta, fonts, skip link, header/footer slots
+src/styles/tokens.css     design tokens, generated from the design system (only source of colors, type, spacing, motion)
+src/styles/global.css     base styles (gradient ground, focus, reduced motion)
+src/assets/fonts/         self-hosted woff2, loaded by the Astro Fonts API (astro.config.mjs)
+src/assets/brand/         logos and Dabby, copied from the design system; never redrawn
+public/                   admin/ (Sveltia), og/, brand-kit/
 docs/                     project docs (see Pointers)
 _design_refrence/         exported page mockups (*.dc.html); reference only, never shipped
 .agents/skills/           installed agent skills
@@ -37,7 +43,7 @@ _design_refrence/         exported page mockups (*.dc.html); reference only, nev
 ## Conventions
 
 - English copy; short, editorial, no filler.
-- Design: only tokens from [docs/DESIGN.md](docs/DESIGN.md) (Ocean neon, dark only, sharp corners). The design system wins over any skill's or library's taste. `_design_refrence/ds/dsc/tokens.json` is the outdated palette; follow DESIGN.md.
+- Design: only tokens from [docs/DESIGN.md](docs/DESIGN.md) (Ocean neon, dark only, sharp corners). The design system wins over any skill's or library's taste. Use `var(--token)` from `src/styles/tokens.css`, never raw hex or px values for design decisions; type styles are `font: var(--body-md)` plus `letter-spacing: var(--body-md-tracking)`. `_design_refrence/ds/dsc/tokens.json` is the outdated palette.
 - Accessibility: contrast ≥ 4.5:1, visible focus, 44px targets, required alt text, `prefers-reduced-motion` fallback for every animation, state never shown by color alone.
 - Motion by page level (Show / Browse / Read) as in DESIGN.md; animate only transform, opacity, color, shadow.
 - Slugs lowercase-hyphenated; reuse old-site slugs so old URLs redirect one to one.
@@ -58,7 +64,7 @@ _design_refrence/         exported page mockups (*.dc.html); reference only, nev
 - Never invent names, dates, statistics, quotes or member contacts. Write `TODO`.
 - Do not add dependencies, change the stack, or reverse an entry in `docs/DECISIONS.md` without asking.
 - Do not change a content schema without updating `docs/CONTENT-MODEL.md` and the seed in the same PR.
-- Keep `noindex` on `/assets` and on any member page whose `indexable` is off.
+- Keep `noindex` on `/assets` and on any Profile (`/people/<slug>`) whose `indexable` is off.
 - No third-party scripts or trackers beyond Cloudflare Web Analytics. Fonts are self-hosted.
 - Google Drive is never called at runtime. Drive links are plain outbound links only.
 - Member contact modules stay off by default, except Instagram where the member has given a handle.
@@ -82,8 +88,23 @@ A slice is done when checks pass, the Cloudflare preview looks right on mobile a
 - A new dependency, a schema change, or a change to the stack.
 - Anything touching secrets, environment variables, deployment, DNS or the domain.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `devdscbinus/DSCWebsite` via the `gh` CLI; one issue per build slice. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` (created lazily) plus `docs/DECISIONS.md` as the decision log, no `docs/adr/`. See `docs/agents/domain.md`.
+
 ## Pointers
 
+- [GLOSSARY.md](GLOSSARY.md): club and site vocabulary (Tier, Department, Profile, Recruitment, Publication…); use these terms in code, issues and copy.
 - [docs/PLAN.md](docs/PLAN.md): goal, scope, sitemap, indexing, definition of done.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): build/deploy flow, contact route, env var names, SEO, guardrails.
 - [docs/CONTENT-MODEL.md](docs/CONTENT-MODEL.md): every collection, the 27 event modules, member contacts, publications, assets, `site` settings, tiers, seed fixtures.

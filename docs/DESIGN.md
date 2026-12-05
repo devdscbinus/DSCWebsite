@@ -2,7 +2,7 @@
 
 Theme: **Ocean neon** (from Home option C), dark only. Source of truth: the [DSC BINUS design system](https://claude.ai/artifact/9EjddNo9PM7R542cSmcCcW). Its tokens become CSS custom properties in `src/styles/tokens.css`; use only those tokens for color, type, spacing and motion. When a skill or library suggests a different look, these tokens win.
 
-> **Reference export caveat:** `_design_refrence/ds/dsc/tokens.json` and `bundle.css` are still the earlier *Obsidian Terminal* palette (electric blue, Instrument Serif / Geist). The `.dc.html` page mockups layer Ocean neon values on top. Use the values in this file and in the design system artifact, not the exported `tokens.json`. Fetch the current `tokens.json` from the design system before writing `tokens.css`.
+> **Reference export caveat:** `_design_refrence/ds/dsc/tokens.json` and `bundle.css` are still the earlier *Obsidian Terminal* palette (electric blue, Instrument Serif / Geist). The `.dc.html` page mockups layer Ocean neon values on top. Use the values in this file and in the design system artifact, not the exported `tokens.json`. `src/styles/tokens.css` is generated from the live design system's `tokens.json` (version 3, Dec 2026); when the design system changes, regenerate it rather than editing values by hand.
 
 Mood: thrilling, exciting, professional. Style: editorial and simple (short headlines, little copy), glass panels over an ocean-blue gradient, neon used as light, not paint. Sharp corners. Airy density. References: bncc.net, graphify.com, jeppesen.dev.
 
@@ -39,7 +39,7 @@ Flagship event themes swap surface and neon values only (name + values), keep th
 
 ## Typography
 
-Space Grotesk (UI and display) and JetBrains Mono (code only), self-hosted variable `woff2` (latin + latin-ext), SIL OFL (confirm at source). No third-party font CDN.
+Space Grotesk (UI and display) and JetBrains Mono (code only), self-hosted variable `woff2` (latin + latin-ext) in `src/assets/fonts/`, loaded through the Astro Fonts API (`astro.config.mjs`) as `--font-sans` and `--font-mono`, with generated metric fallbacks. SIL OFL (confirm at source). No third-party font CDN.
 
 | Role | Weight | Sizes (desktop / < 640px) |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Motion is the brand: showy, but smooth.
 | --- | --- | --- |
 | Show | `/` | Everything: loader, pinned scenes, data network, Dabby's journey |
 | Browse | `/research`, `/projects`, `/events`, `/articles`, `/team`, `/team/<dept>`, `/about`, `/join` | One opening moment, reveals, one signature interaction, cursor effects on cards/rows; no loader, no long pins |
-| Read | all `<slug>` detail pages, `/members/<slug>`, `/contact`, `/assets`, `/about-site` | Reveals only; prose never moves |
+| Read | all `<slug>` detail pages, `/people/<slug>`, `/contact`, `/assets`, `/about-site` | Reveals only; prose never moves |
 
 All levels keep the floating header, page wipe, custom cursor, progress bar, footer, and reduced-motion support.
 
@@ -106,7 +106,7 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 | `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |
 | `/articles` | Featured article + rows; detail is the calmest page | Reading progress bar |
 | `/team`, `/team/<dept>` | Departments as glass cards; head, members, past generations | Portrait cards tilt; department names light up on scroll |
-| `/members/<slug>` | Photo, role history rows, publications, contacts | Reveals only |
+| `/people/<slug>` | Photo, role history rows, publications, contacts | Reveals only |
 | `/about` | Pinned vision with words lighting up, numbered missions, values as glass cards | Partners marquee |
 | `/join` | Most energetic inner page: cycling line, three tier cards, registration steps lighting in order | Pinned JOIN at the end; Dabby's biggest appearance |
 | `/contact`, `/assets`, `/about-site` | Underline inputs that glow on focus, file rows | None |

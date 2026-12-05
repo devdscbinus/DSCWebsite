@@ -52,7 +52,7 @@ Format: **Decision** — date · status. Reason. Rejected alternatives.
 2026-11 · accepted. Repo is public (unaccepted manuscripts must stay private), Sveltia has no review queue and no per-collection permissions. Only accepted work enters the repo.
 
 ### D16. Flat member URLs and department pages
-2026-12 · accepted. `/members/<slug>` for life (people change departments, become alumni); departments at `/team/<department>`.
+2026-12 · superseded by D22 (path only). `/members/<slug>` for life (people change departments, become alumni); departments at `/team/<department>`.
 
 ### D17. Ocean neon design system
 2026-12 · accepted. Replaces the earlier Obsidian Terminal palette. See [DESIGN.md](DESIGN.md).
@@ -65,6 +65,15 @@ Format: **Decision** — date · status. Reason. Rejected alternatives.
 
 ### D20. Agent instructions
 2026-12 · accepted. One short `AGENTS.md` (hard rules inside), `CLAUDE.md` imports it, details in `docs/`. This file is the single home for decisions (no separate `docs/adr/`).
+
+### D21. Collection for people is `people`, not `members`
+2026-12-05 · accepted. "Member" is the entry Tier (GLOSSARY.md); the collection holds everyone with a Profile, including Pengurus and Alumni. Profile URLs move to `/people/<slug>` (D22). Rejected: keeping `members` and accepting the overlap.
+
+### D22. Profile URLs at `/people/<slug>`
+2026-12-05 · accepted. Supersedes the `/members/` path in D16; everything else in D16 stands. Matches the `people` collection (D21), keeps "Member" for the Tier, and mirrors the old site's `/people/<name-slug>/`, so old Profile links map by path. Rejected: `/members/<slug>` (reads as the Member tier only).
+
+### D23. Scaffold: Astro 7, exact pins, Astro Fonts API, generated tokens
+2026-12-05 · accepted. Astro 7.4.14, `@astrojs/check` 0.9.12 and TypeScript 6.0.3 pinned exactly (TypeScript 7 is outside `@astrojs/check`'s supported range). Fonts are self-hosted through the Astro Fonts API from `src/assets/fonts/` (preload + metric fallbacks; Astro recommends against `public/`). `tokens.css` is generated from the live design system's `tokens.json`. npm is the package manager. Rejected: hand-written `@font-face` in `public/fonts/` (no fallback metrics), shipping the design system's React bundle.
 
 ## Agent skills installed
 

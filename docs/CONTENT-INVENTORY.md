@@ -69,7 +69,7 @@ No phone, WhatsApp, named contact or contact form on the current site.
 
 ## Current board ([People page](https://student-activity.binus.ac.id/datascienceclub/people/))
 
-Division grouping is inferred; confirm with the board. Generation and period: `TODO`. Contacts: all off; `indexable`: off.
+Department grouping is inferred; confirm with the board. Generation and period: `TODO`. Contacts: all off; `indexable`: off.
 
 | Name | Role | Department |
 | --- | --- | --- |

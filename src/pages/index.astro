@@ -1,0 +1,72 @@
+---
+// Placeholder home page for the scaffold. The real Home (Show level) is its own slice: docs/ROADMAP.md.
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import logo from '../assets/brand/dsc-logo-dark.png';
+---
+
+<BaseLayout
+  title="Data Science Club BINUS University"
+  description="Learn, collaborate, and innovate through meaningful experiences, industry exposure, and a supportive community."
+>
+  <section class="hero">
+    <Image src={logo} alt="DSC Data Science Club" height={44} />
+    <p class="label">Data Science Club · BINUS</p>
+    <h1>Build the Future with Data Science</h1>
+    <p class="lead">
+      Learn, collaborate, and innovate through meaningful experiences, industry exposure, and a
+      supportive community.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) var(--margin-mobile);
+  }
+
+  .hero :global(img) {
+    width: auto;
+    height: 44px;
+  }
+
+  .label {
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  h1 {
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+    max-width: 14ch;
+  }
+
+  .lead {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    max-width: var(--lead-max-width);
+  }
+
+  @media (min-width: 640px) {
+    .hero {
+      padding-inline: var(--margin-tablet);
+    }
+
+    h1 {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      padding-inline: var(--margin);
+    }
+  }
+</style>
