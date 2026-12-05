@@ -9,12 +9,12 @@ Use roles, not personal names. Sections marked *TODO* are filled in as the site 
 - What: the Data Science Club BINUS website. See [PLAN.md](PLAN.md).
 - Live URL: *TODO* (prototype on `*.pages.dev` first; planned `dscbinus.com`).
 - Maintainers: Web Team lead (current generation), see `/about-site`.
-- Pinned versions: Node *TODO*, Astro *TODO*, Sveltia CMS *TODO*.
-- Status: planning; nothing deployed yet.
+- Pinned versions: Node ≥ 22.23.4 (`.nvmrc`: 24), Astro 7.4.14, TypeScript 6.0.3, @astrojs/check 0.9.12 (exact pins in `package.json`); Sveltia CMS *TODO*.
+- Status: scaffolded; nothing deployed yet.
 
 ## 2. Quick start
 
-*TODO once scaffolded.* Target: clone → install → copy `.env.example` → run dev → build, in under 30 minutes.
+Target: under 30 minutes. See [README.md](../README.md#quick-start): `npm install`, `npm run dev`, `npm run check`, `npm run build`. Copy `.env.example` to `.env` only for contact-form work.
 
 ## 3. Accounts and ownership map
 

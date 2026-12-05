@@ -29,8 +29,8 @@ Move the Data Science Club (DSC) BINUS website off the university WordPress subp
 | About | `/about` | Who DSC is (founded 2022), vision & mission, values, campuses (Alam Sutera, Kemanggisan), partners | Yes | Browse |
 | Events | `/events`, `/events/<slug>` | Upcoming and past events; detail has description, date, venue, partners, recap, gallery (modules) | Yes | Browse / Read |
 | Articles | `/articles`, `/articles/<slug>` | Blog; tags: DSC Program, Competition, Education Program, Tutorial | Yes | Browse / Read |
-| Team | `/team`, `/team/<department>` | All departments + core board; department page: logo, description, head, members, past generations, events it runs | Yes | Browse |
-| Member profiles | `/members/<slug>` | One page per person, for life: role, department history, bio, contact toggles, publications, committee record | Only if `indexable` | Read |
+| Team | `/team`, `/team/<department>` | All departments + the Executive; department page: logo, description, head, members, past generations, events it runs | Yes | Browse |
+| Profiles | `/people/<slug>` | One page per person, for life: role, department history, bio, contact toggles, publications, committee record | Only if `indexable` | Read |
 | Projects | `/projects`, `/projects/<slug>` | Member projects, competition results, research code; links to GitHub/Colab/Streamlit/HF demos | Yes | Browse / Read |
 | Research | `/research`, `/research/<slug>` | Papers by DSC Research members; submit button to Google Form; verification badge | Yes | Browse / Read |
 | Join | `/join` | Tier overview, eight benefits, timeline, BINUS register button + step guide, FAQ, testimonials, open recruitment, "Once you're in" → assets | Yes | Browse |
@@ -40,7 +40,7 @@ Move the Data Science Club (DSC) BINUS website off the university WordPress subp
 
 Footer: Digital assets, About this site, Contact, social links, BINUS links.
 
-URL rules: departments live under `/team/`, people under `/members/` so slugs never clash with each other or top-level pages. Keep old slugs so old URLs can redirect one to one (old site: `/YYYY/MM/DD/<slug>/`, `/gallery/<slug>/`, `/people/<name-slug>/`).
+URL rules: departments live under `/team/`, people under `/people/` so slugs never clash with each other or top-level pages. Profile paths match the old site's `/people/<name-slug>/`. Keep old slugs so old URLs can redirect one to one (old site: `/YYYY/MM/DD/<slug>/`, `/gallery/<slug>/`, `/people/<name-slug>/`).
 
 ## Build order
 

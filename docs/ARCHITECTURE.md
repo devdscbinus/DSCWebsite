@@ -76,11 +76,13 @@ Event status (upcoming/past), Registration CTA closed state, `/join` open recrui
 
 ```
 src/pages/            routes; src/pages/api/contact.ts
-src/content/          collections (events, articles, departments, members, testimonials, projects, publications, assets) + site settings
+src/content/          collections (events, articles, departments, people, testimonials, projects, publications, assets) + site settings
 src/content.config.ts zod schemas
 src/components/       shared shell; event-modules/<Type>.astro; showpieces/
-src/styles/tokens.css design tokens
-public/               admin/ (Sveltia), og/, brand-kit/, fonts
+src/layouts/          BaseLayout.astro
+src/styles/           tokens.css (generated from the design system), global.css
+src/assets/           fonts/ (Astro Fonts API), brand/ (logos, Dabby)
+public/               admin/ (Sveltia), og/, brand-kit/
 docs/                 this folder
 .github/              CI, CODEOWNERS, daily rebuild cron
 ```

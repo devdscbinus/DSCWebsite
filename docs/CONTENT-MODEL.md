@@ -7,7 +7,7 @@ General rules:
 - Every image field has a **required** alt text field.
 - `draft: true` entries are excluded from the build. Unknown facts are `TODO` with `draft: true`, never guessed.
 - Slugs are lowercase-hyphenated, correctly spelled (`human-capital`), and reuse the old site's slug where one exists.
-- Relations (department, member, project, event, article) are by slug, so renaming in the CMS updates everywhere.
+- Relations (department, person, project, event, article) are by slug, so renaming in the CMS updates everywhere.
 - Every form URL (Google Forms, BINUS registration) lives in content, never in code.
 
 ## events
@@ -58,7 +58,7 @@ Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_tem
 | 18 | Video | URL, title, poster image | All |
 | 19 | Materials & resources | items[] (label, URL, kind) | After |
 | 20 | Participant testimonials | quotes[] (name, role, quote, photo) | After |
-| 21 | Committee | people[] (member relation or plain name, role, photo?); linked members get the event on their profile. Names need consent (UU PDP). | All |
+| 21 | Committee | people[] (relation to `people` or plain name, role, photo?); linked people get the event on their profile. Names need consent (UU PDP). | All |
 | 22 | FAQ | items[] (question, answer) | Before |
 | 23 | Contact person | name, role, email / Instagram / WhatsApp link | Before |
 | 24 | Social embed | post URL (Instagram / TikTok) | All |
@@ -91,7 +91,9 @@ title, slug, date, tags[] (DSC Program, Competition, Education Program, Tutorial
 
 Known (confirm with the board): Executive, Education and Development, Creative and Media, Human Capital, Public Relation, Web Team (for `/about-site` credits); DPI and others TBC.
 
-## members
+## people
+
+One entry per person with a Profile: the Board, other Pengurus, Alumni, and anyone linked as a Committee member or author. Named `people`, not `members`, because "Member" is a Tier (see GLOSSARY.md). Their Profile URL is `/people/<slug>`.
 
 | Field | Notes |
 | --- | --- |
@@ -101,7 +103,7 @@ Known (confirm with the board): Executive, Education and Development, Creative a
 | `photo` + `photoAlt` | Required alt |
 | `bio?` | |
 | `status` | current / alumni |
-| `indexable` | Default **off** → page gets `noindex`; switch on for members with a bio and consent |
+| `indexable` | Default **off** → page gets `noindex`; switch on for people with a bio and consent |
 | `order` | |
 | `contacts` | Toggle modules, below |
 
@@ -119,7 +121,7 @@ The contact list is a registry (key, label, icon, URL pattern) so LinkedIn, GitH
 
 Privacy: "on" publishes the value to scrapers. WhatsApp/LINE only with consent (UU PDP), mainly for outward-facing roles (President, Public Relation, Community Collaboration, Competition). Hidden automatically when `status` is alumni unless re-enabled.
 
-Profile pages also list the member's publications (via `authors`) and their committee record (via event Committee modules).
+Profile pages also list the person's publications (via `authors`) and their committee record (via event Committee modules).
 
 ## testimonials
 
@@ -127,7 +129,7 @@ name, formerRole, period, currentRole, photo + alt, quote. Quotes only with the 
 
 ## projects
 
-title, slug, members[] (relations), date, type (competition / research / personal), result?, tags[], repoUrl?, demoUrl?, cover + alt, body, ogImage?, ogImageAlt?, draft. Detail page is a case study: problem, data, approach, result.
+title, slug, people[] (relations to `people`), date, type (competition / research / personal), result?, tags[], repoUrl?, demoUrl?, cover + alt, body, ogImage?, ogImageAlt?, draft. Detail page is a case study: problem, data, approach, result.
 
 ## publications
 
@@ -135,7 +137,7 @@ title, slug, members[] (relations), date, type (competition / research / persona
 | --- | --- | --- |
 | `title`, `slug` | text | Required |
 | `type` | select | journal article, conference paper, preprint, research article, thesis summary |
-| `authors[]` | list | Each: member relation **or** external name + affiliation. Order matters. |
+| `authors[]` | list | Each: relation to `people` **or** external name + affiliation. Order matters. |
 | `date` | date | |
 | `abstract` | long text | Required |
 | `keywords[]` | list | Filters |
@@ -167,7 +169,7 @@ Badge text: "Verified by DSC Research" linking to `site.researchVerifyHelp`; oth
 
 ## site (single file)
 
-tagline, vision, mission[], values[], benefits[], email, socials{}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text + optional screenshot), `tiers[]` (name, description, requirement, apply method), `recruitmentOpen`, `contactEnquiryTypes[]`, contact form messages, default OG image, `assetsHelpText`, `assetCategories[]`, `webTeam[]` (generation, members relations, role), `researchIntro`, `researchSubmitUrl`, `researchVerifyHelp`.
+tagline, vision, mission[], values[], benefits[], email, socials{}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text + optional screenshot), `tiers[]` (name, description, requirement, apply method), `recruitmentOpen`, `contactEnquiryTypes[]`, contact form messages, default OG image, `assetsHelpText`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro`, `researchSubmitUrl`, `researchVerifyHelp`.
 
 ## Membership tiers
 
@@ -181,4 +183,4 @@ Recruitment events use the Registration CTA module (form URL + deadline). `/join
 
 ## Seed
 
-Seed real content from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) before building pages. Include edge-case fixtures: a member with no contacts, an event whose deadline has passed, an event with every optional module off, an event with many modules on, one flagship, one draft, an asset with a stale `lastChecked`, one sample draft article, one sample draft publication (one member + one external author, DOI, no PDF).
+Seed real content from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) before building pages. Include edge-case fixtures: a person with no contacts, an event whose deadline has passed, an event with every optional module off, an event with many modules on, one flagship, one draft, an asset with a stale `lastChecked`, one sample draft article, one sample draft publication (one `people` author + one external author, DOI, no PDF).
