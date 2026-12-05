@@ -44,3 +44,17 @@ test.describe('home', () => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   });
 });
+
+// Checked as served HTML, so the test doesn't load Sveltia from unpkg.
+test.describe('cms admin', () => {
+  test('is noindex and loads an exactly pinned Sveltia', async ({ request }) => {
+    const response = await request.get('/admin/index.html');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toMatch(/<meta name="robots" content="noindex/);
+    expect(html).toMatch(/unpkg\.com\/@sveltia\/cms@\d+\.\d+\.\d+\/dist\/sveltia-cms\.js/);
+
+    const config = await request.get('/admin/config.yml');
+    expect(config.status()).toBe(200);
+  });
+});

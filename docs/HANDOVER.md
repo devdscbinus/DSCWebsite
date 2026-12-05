@@ -9,7 +9,7 @@ Use roles, not personal names. Sections marked *TODO* are filled in as the site 
 - What: the Data Science Club BINUS website. See [PLAN.md](PLAN.md).
 - Live URL: *TODO* (prototype on `*.pages.dev` first; planned `dscbinus.com`).
 - Maintainers: Web Team lead (current generation), see `/about-site`.
-- Pinned versions: Node ≥ 22.23.4 (`.nvmrc`: 24), Astro 7.4.14, TypeScript 6.0.3, @astrojs/check 0.9.12 (exact pins in `package.json`); Sveltia CMS *TODO*.
+- Pinned versions: Node ≥ 22.23.4 (`.nvmrc`: 24), Astro 7.4.14, TypeScript 6.0.3, @astrojs/check 0.9.12 (exact pins in `package.json`); Sveltia CMS 5.5.0 (exact pin in `public/admin/index.html`).
 - Status: scaffolded; nothing deployed yet.
 
 ## 2. Quick start
@@ -56,7 +56,7 @@ Showpiece components in `src/components/showpieces/`; full override via `src/pag
 
 - Cloudflare free plan: 500 builds/month.
 - Resend free: 100 emails/day, 3,000/month.
-- Sveltia is pre-1.0 and pinned; no editorial workflow, no per-collection or per-field permissions.
+- Sveltia is pinned exactly; no per-collection or per-field permissions, and no way to hide fields while a toggle is off. Editorial workflow is available but off (D26). CMS login setup: [CMS-SETUP.md](CMS-SETUP.md).
 - Google Forms uploads (research submissions) count against the club account's 15 GB. Estimate 2–3 years before full (estimate, not measured). Check storage every handover; a full Drive can stop forms accepting responses.
 - Removing a research PDF needs a git history purge for complete removal.
 - Drive permission breaks can't be detected automatically; re-verify asset links by hand yearly.

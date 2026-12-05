@@ -6,7 +6,7 @@ Static Astro site, content in Markdown/MDX + YAML in this repo, edited through S
 
 ```
 Editor ──Sveltia CMS (/admin)──► GitHub commit on main ──► Cloudflare build ──► static site
-           │ login via sveltia-cms-auth Worker (GitHub OAuth)
+           │ login via sveltia-cms-auth Worker (GitHub App)
 Visitor ──/contact form──► src/pages/api/contact.ts (prerender=false) ──► Resend ──► club email
 Visitor ──Register button──► Google Form / official BINUS registration (outbound link)
 GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (date-based states)
@@ -18,7 +18,7 @@ GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (
 | --- | --- | --- |
 | Framework | Astro, plain HTML/CSS/JS | Static output. A React/Svelte island only for one complex stateful widget, with approval. |
 | Content | Markdown/MDX + YAML, Astro content collections with zod schemas | See [CONTENT-MODEL.md](CONTENT-MODEL.md). |
-| CMS | Sveltia CMS, version pinned | Pre-1.0: read release notes before upgrading. Reads Decap-style config. Login via the `sveltia-cms-auth` Worker on Cloudflare. No editorial workflow, no per-collection permissions: every editor needs GitHub write access. |
+| CMS | Sveltia CMS 5.5.0, pinned exactly in `public/admin/index.html`; config in `public/admin/config.yml` | Semver since 5.0; read release notes before upgrading. Reads Decap-style config. Login via the `sveltia-cms-auth` Worker on Cloudflare ([CMS-SETUP.md](CMS-SETUP.md)). Editorial workflow is supported but not enabled (D26). No per-collection permissions: every editor needs GitHub write access. |
 | Styling | Plain CSS + custom properties in `src/styles/tokens.css` | See [DESIGN.md](DESIGN.md). |
 | Images | In the repo, through Astro `<Image>` / `<Picture>` | Compress before commit (~300–500 KB per photo). No raw video. OG images are the exception (served as uploaded). |
 | Hosting | Cloudflare Pages (free) or Workers with static assets | Use whichever the dashboard recommends at setup; record in DECISIONS. Free plan: 500 builds/month, unlimited seats. |
@@ -50,7 +50,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | `TURNSTILE_SECRET` | Server-side Turnstile verification |
 | (public) Turnstile site key | Client widget |
 | `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
-| Sveltia auth Worker: GitHub OAuth client ID/secret | CMS login |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (on the `sveltia-cms-auth` Worker, not this project) | CMS login, see [CMS-SETUP.md](CMS-SETUP.md) |
 | Cloudflare deploy hook URL (GitHub Actions secret) | Daily rebuild |
 
 ## Time-aware content

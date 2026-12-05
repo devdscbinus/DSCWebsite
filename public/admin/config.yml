@@ -1,0 +1,294 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.5.0/schema/sveltia-cms.json
+#
+# Sveltia CMS config. Spike (issue #5): covers `site`, `departments` and `people` only;
+# the other collections come with their page slices. Field names and rules mirror
+# src/content.config.ts; the zod schemas there are the source of truth.
+# Docs: https://sveltiacms.app/en/docs
+
+backend:
+  name: github
+  repo: devdscbinus/DSCWebsite
+  # Spike: saves go to a throwaway test branch, never `main`.
+  branch: cms-test
+  # TODO: the sveltia-cms-auth Worker URL, e.g. https://sveltia-cms-auth.<subdomain>.workers.dev
+  base_url: https://sveltia-cms-auth.TODO.workers.dev
+
+# Write nothing for optional fields left empty, so zod's `.optional()` accepts the file.
+output:
+  omit_empty_optional_fields: true
+
+# Default media library (Astro `image()` fields set their own folders below).
+media_folder: /src/assets/uploads
+public_folder: /src/assets/uploads
+
+collections:
+  - name: site
+    label: Site settings
+    files:
+      - name: site
+        label: Site settings
+        file: src/content/site/site.yaml
+        fields:
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: heroText, label: Home hero text, widget: text }
+          - { name: vision, label: Vision, widget: text }
+          - { name: mission, label: Mission, widget: list, field: { name: item, widget: text } }
+          - {
+              name: values,
+              label: Values,
+              widget: list,
+              required: false,
+              field: { name: item, widget: string },
+            }
+          - name: benefits
+            label: Benefits
+            widget: list
+            required: false
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: description, label: Description, widget: text }
+          - { name: email, label: Public email, widget: string, required: false }
+          - name: socials
+            label: Socials
+            widget: object
+            fields:
+              - { name: instagram, label: Instagram URL, widget: string, required: false }
+              - { name: tiktok, label: TikTok URL, widget: string, required: false }
+              - { name: youtube, label: YouTube URL, widget: string, required: false }
+              - { name: linkedin, label: LinkedIn URL, widget: string, required: false }
+          - name: campuses
+            label: Campuses
+            widget: select
+            multiple: true
+            options: [Alam Sutera, Kemanggisan]
+          - {
+              name: partners,
+              label: Partners,
+              widget: list,
+              required: false,
+              field: { name: item, widget: string },
+            }
+          - name: joinUrl
+            label: Join URL
+            widget: string
+            hint: Official BINUS registration link.
+          - {
+              name: joinRedirect,
+              label: Redirect /join to the Join URL,
+              widget: boolean,
+              default: false,
+            }
+          - name: joinSteps
+            label: Join steps
+            widget: list
+            required: false
+            fields:
+              - { name: text, label: Step, widget: string }
+          - name: tiers
+            label: Tiers
+            widget: list
+            min: 3
+            max: 3
+            allow_add: false
+            allow_remove: false
+            fields:
+              - { name: name, label: Tier, widget: select, options: [Member, Activist, Pengurus] }
+              - { name: requirement, label: Requirement, widget: string }
+              - { name: applyMethod, label: How to apply, widget: string }
+          - { name: recruitmentOpen, label: Recruitment open, widget: boolean, default: false }
+          - {
+              name: contactEnquiryTypes,
+              label: Contact enquiry types,
+              widget: list,
+              field: { name: item, widget: string },
+            }
+          - name: contactMessages
+            label: Contact form messages
+            widget: object
+            fields:
+              - { name: success, label: Success, widget: string }
+              - { name: error, label: Error, widget: string }
+          - name: defaultOgImage
+            label: Default share image
+            widget: string
+            required: false
+            hint: A JPG or PNG path under /og/, 1200×630.
+          - {
+              name: defaultOgImageAlt,
+              label: Default share image alt text,
+              widget: string,
+              required: false,
+            }
+          - { name: assetsHelpText, label: Assets page help text, widget: text, required: false }
+          - name: assetCategories
+            label: Asset categories
+            widget: select
+            multiple: true
+            options: [Brand, Mascot, Templates, Photo archive, Documents, Partner logos, Other]
+          - name: webTeam
+            label: Web team
+            widget: list
+            required: false
+            fields:
+              - { name: generation, label: Generation, widget: string }
+              - name: people
+                label: People
+                widget: relation
+                collection: people
+                value_field: '{{slug}}'
+                search_fields: [name]
+                display_fields: [name]
+                multiple: true
+              - { name: role, label: Role, widget: string }
+          - { name: researchIntro, label: Research intro, widget: text, required: false }
+          - {
+              name: researchSubmitUrl,
+              label: Research submission form URL,
+              widget: string,
+              required: false,
+            }
+          - {
+              name: researchVerifyHelp,
+              label: Research verification help,
+              widget: text,
+              required: false,
+            }
+
+  - name: departments
+    label: Departments
+    label_singular: Department
+    folder: src/content/departments
+    extension: yaml
+    format: yaml
+    create: true
+    slug: '{{name}}'
+    media_folder: /src/assets/departments
+    public_folder: ../../assets/departments
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: shortName, label: Short name, widget: string, required: false }
+      - { name: logo, label: Logo, widget: image, required: false }
+      - {
+          name: logoAlt,
+          label: Logo alt text,
+          widget: string,
+          required: false,
+          hint: Required when a logo is set.,
+        }
+      - { name: description, label: Description, widget: text, required: false }
+      - name: accent
+        label: Accent
+        widget: select
+        required: false
+        options: [neon-cyan, neon-ice, dabby-orange, dabby-amber]
+      - { name: order, label: Order, widget: number, value_type: int, default: 0 }
+      - name: active
+        label: Active
+        widget: boolean
+        default: true
+        hint: Off = retired; the page stays for past generations.
+
+  - name: people
+    label: People
+    label_singular: Person
+    folder: src/content/people
+    extension: yaml
+    format: yaml
+    create: true
+    slug: '{{name}}'
+    summary: '{{name}} · {{role}}'
+    media_folder: /src/assets/people
+    public_folder: ../../assets/people
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: role, label: Role, widget: string }
+      - name: department
+        label: Department
+        widget: relation
+        collection: departments
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        required: false
+      - { name: generation, label: Generation, widget: string, required: false }
+      - { name: period, label: Period, widget: string, required: false }
+      - name: history
+        label: History
+        widget: list
+        required: false
+        fields:
+          - { name: period, label: Period, widget: string }
+          - name: department
+            label: Department
+            widget: relation
+            collection: departments
+            value_field: '{{slug}}'
+            search_fields: [name]
+            display_fields: [name]
+            required: false
+          - { name: role, label: Role, widget: string }
+      - { name: photo, label: Photo, widget: image, required: false }
+      - {
+          name: photoAlt,
+          label: Photo alt text,
+          widget: string,
+          required: false,
+          hint: Required when a photo is set.,
+        }
+      - { name: bio, label: Bio, widget: text, required: false }
+      - {
+          name: status,
+          label: Status,
+          widget: select,
+          options: [current, alumni],
+          default: current,
+        }
+      - name: indexable
+        label: Show in search engines
+        widget: boolean
+        default: false
+        hint: Switch on only with a bio and the member's consent.
+      - { name: order, label: Order, widget: number, value_type: int, default: 0 }
+      # Sveltia 5.5 can't hide a field while a toggle is off (see DECISIONS.md D3),
+      # so each value field sits next to its toggle with a hint.
+      - name: contacts
+        label: Contacts
+        widget: object
+        collapsed: true
+        hint: Every contact is off by default. Turn one on only with the member's consent.
+        fields:
+          - name: instagram
+            label: Instagram
+            widget: object
+            fields:
+              - { name: enabled, label: Show Instagram, widget: boolean, default: false }
+              - name: handle
+                label: Handle
+                widget: string
+                required: false
+                pattern: ['^[A-Za-z0-9._]{1,30}$', 'Handle only, without @ or URL']
+                hint: Needed when Show Instagram is on.
+          - name: whatsapp
+            label: WhatsApp
+            widget: object
+            fields:
+              - { name: enabled, label: Show WhatsApp, widget: boolean, default: false }
+              - name: number
+                label: Number
+                widget: string
+                required: false
+                pattern: ['^\d{8,15}$', 'International format, digits only (e.g. 62812…)']
+                hint: Needed when Show WhatsApp is on.
+              - { name: message, label: Prefilled message, widget: string, required: false }
+          - name: line
+            label: LINE
+            widget: object
+            fields:
+              - { name: enabled, label: Show LINE, widget: boolean, default: false }
+              - {
+                  name: id,
+                  label: LINE ID,
+                  widget: string,
+                  required: false,
+                  hint: Needed when Show LINE is on.,
+                }
