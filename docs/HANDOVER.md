@@ -7,7 +7,7 @@ Use roles, not personal names. Sections marked *TODO* are filled in as the site 
 ## 1. Purpose and status
 
 - What: the Data Science Club BINUS website. See [PLAN.md](PLAN.md).
-- Live URL: *TODO* (prototype on `*.workers.dev` first; planned `dscbinus.com`).
+- Live URL: prototype at https://dscwebsite.dev-dscbinus.workers.dev (noindex); planned `dscbinus.com`.
 - Maintainers: Web Team lead (current generation), see `/about-site`.
 - Pinned versions: Node ≥ 22.23.4 (`.nvmrc`: 24), Astro 7.4.14, TypeScript 6.0.3, @astrojs/check 0.9.12, wrangler 4.166.0 (exact pins in `package.json`); Sveltia CMS 5.5.0 (exact pin in `public/admin/index.html`).
 - Status: scaffolded; nothing deployed yet.

@@ -19,7 +19,7 @@ Config lives in the repo: [`wrangler.jsonc`](../wrangler.jsonc) (Worker name, `d
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `dsc-binus-website` (must match `name` in `wrangler.jsonc`, or the build fails) |
+| Worker name | `dscwebsite` (must match `name` in `wrangler.jsonc`, or the build fails) |
 | Production branch | `main` |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
@@ -31,14 +31,14 @@ Config lives in the repo: [`wrangler.jsonc`](../wrangler.jsonc) (Worker name, `d
 
 1. Worker → Settings → Build → **Branch control** → tick **Enable Preview Builds** (all non-production branches).
 2. Non-production deploy command: keep the default `npx wrangler preview` (needs Wrangler ≥ 4.135.0; the repo pins 4.166.0).
-3. Open a test PR. Cloudflare comments the preview URL on it: `<branch>-dsc-binus-website.<subdomain>.workers.dev`.
+3. Open a test PR. Cloudflare comments the preview URL on it: `<branch>-dscwebsite.<subdomain>.workers.dev`.
 4. Check: the preview URL loads, and `curl -I <preview URL>` shows `X-Robots-Tag: noindex` (Cloudflare adds it to previews).
 
 Previews are visible to anyone with the link. Don't put unpublished content in a PR that shouldn't be seen (drafts are excluded from the build anyway).
 
 ## 3. Production `workers.dev` URL stays out of search
 
-`public/_headers` sends `X-Robots-Tag: noindex` on `https://dsc-binus-website.<subdomain>.workers.dev/*` and on `/admin/*`. The real domain is not affected. Check: `curl -I https://dsc-binus-website.<subdomain>.workers.dev/` shows the header.
+`public/_headers` sends `X-Robots-Tag: noindex` on `https://dscwebsite.<subdomain>.workers.dev/*` and on `/admin/*`. The real domain is not affected. Check: `curl -I https://dscwebsite.<subdomain>.workers.dev/` shows the header.
 
 ## 4. Deploy hook for the daily rebuild
 
@@ -48,7 +48,7 @@ Previews are visible to anyone with the link. Don't put unpublished content in a
 
 ## 5. Things to confirm and record in D27
 
-- [ ] The org repo connects and `main` deploys. Production URL: *TODO*.
+- [x] The org repo connects and `main` deploys. Production URL: https://dscwebsite.dev-dscbinus.workers.dev.
 - [ ] A PR gets a preview URL comment, with `noindex`.
 - [ ] Production `workers.dev` sends `noindex`; the 404 page works once one exists.
 - [ ] The deploy hook triggers a build.
