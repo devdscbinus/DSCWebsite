@@ -31,6 +31,14 @@ collections:
         fields:
           - { name: tagline, label: Tagline, widget: string }
           - { name: heroText, label: Home hero text, widget: text }
+          - {
+              name: founded,
+              label: Year founded,
+              widget: number,
+              value_type: int,
+              min: 2000,
+              max: 2100,
+            }
           - { name: vision, label: Vision, widget: text }
           - { name: mission, label: Mission, widget: list, field: { name: item, widget: text } }
           - {

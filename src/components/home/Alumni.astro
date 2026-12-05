@@ -1,0 +1,183 @@
+---
+// Alumni: where they went (a marquee of the organizations in their current roles)
+// and their testimonials as rows. Only published testimonials, quoted exactly
+// (CONTENT-MODEL.md). The marquee is decorative; the rows carry the same facts.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  label: string;
+  testimonials: CollectionEntry<'testimonials'>[];
+}
+
+const { label, testimonials } = Astro.props;
+// "Data Scientist @ Kalbe Consumer Health" → "Kalbe Consumer Health".
+const places = [
+  ...new Set(
+    testimonials
+      .map((t) => t.data.currentRole.split('@')[1]?.trim())
+      .filter((p): p is string => !!p),
+  ),
+];
+---
+
+<section id="alumni" class="alumni" data-section aria-labelledby="alumni-title">
+  <h2 id="alumni-title" class="dsc-label frame" data-reveal="scramble">
+    {label}
+  </h2>
+
+  {places.length > 0 && (
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        {[0, 1].map(() => (
+          <p class="set">
+            {places.map((p) => (
+              <>
+                <span class="item">{p}</span>
+                <span class="sq" />
+              </>
+            ))}
+          </p>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <ul class="rows frame">
+    {testimonials.map((t) => (
+      <li class="row" data-reveal="up">
+        <p class="name">{t.data.name}</p>
+        <p class="dsc-label">
+          {t.data.formerRole}, {t.data.period}
+        </p>
+        <p class="now">Now: {t.data.currentRole}</p>
+        <blockquote class="quote">
+          <p>“{t.data.quote}”</p>
+        </blockquote>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .alumni {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--line-strong);
+    overflow: hidden;
+  }
+
+  .marquee {
+    margin-block: var(--space-lg);
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .set {
+    display: flex;
+    align-items: center;
+    max-width: none;
+    font: var(--display-xl-mobile);
+    letter-spacing: var(--display-xl-mobile-tracking);
+    white-space: nowrap;
+  }
+
+  .item {
+    padding-inline: var(--space-md);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text-primary);
+  }
+
+  .item:nth-of-type(3n + 1) {
+    color: var(--text-primary);
+    -webkit-text-stroke: 0;
+    text-shadow: var(--glow-md);
+  }
+
+  .sq {
+    flex: none;
+    width: 0.16em;
+    height: 0.16em;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: rotate(45deg);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  :global(html.static) .track {
+    flex-wrap: wrap;
+    width: auto;
+    animation: none;
+  }
+
+  :global(html.static) .set:last-child {
+    display: none;
+  }
+
+  :global(html.static) .set {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .rows {
+    margin: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-xs) var(--space-lg);
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .row:last-child {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .name {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    color: var(--text-primary);
+  }
+
+  .now {
+    color: var(--text-primary);
+  }
+
+  .quote {
+    margin-top: var(--space-xs);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  @media (min-width: 1024px) {
+    .alumni {
+      padding-block: var(--space-3xl);
+    }
+
+    .set {
+      font: var(--display-xl);
+      letter-spacing: var(--display-xl-tracking);
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .quote {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

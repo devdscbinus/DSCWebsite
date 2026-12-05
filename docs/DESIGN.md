@@ -72,7 +72,7 @@ Rebuild as Astro components from the tokens (the design system bundle is React; 
 
 Site header and footer; page hero (section label like "(01) Research", letter-rise title, one lead line, optional cycling word); list row (hairline, hover glow, cursor-following preview card, arrow); filter chips; glass card; detail layout (narrow reading column + sticky side panel).
 
-Built in slice 7 (issue #8), in `src/components/shell/`: `SiteHeader`, `SiteFooter`, `PageHero`, `SplitTitle` (letter rise; screen readers get the plain text once), `ListRow` + `RowPreview`, `FilterGroup` (toggle buttons with `aria-pressed`), `GlassCard`, `Chip`, `StatusBadge`, `Button`, `DetailLayout`, `Dabby`. `src/layouts/PageShell.astro` wraps every page except Home with them plus the page wipe, custom cursor and ambient light; `src/scripts/motion.ts` is the single animation loop. Elements opt in with attributes: `data-reveal="up|chars|line|scramble"`, `.tilt`, `.magnet`, `data-cursor="Label"`, `data-label` (wipe text).
+Built in slice 7 (issue #8), in `src/components/shell/`: `SiteHeader`, `SiteFooter`, `PageHero`, `SplitTitle` (letter rise; screen readers get the plain text once), `ListRow` + `RowPreview`, `FilterGroup` (toggle buttons with `aria-pressed`), `GlassCard`, `Chip`, `StatusBadge`, `Button`, `DetailLayout`, `Dabby`. `src/layouts/PageShell.astro` wraps every page (Home too, since slice 8) with them plus the page wipe, custom cursor and ambient light; `src/scripts/motion.ts` is the single animation loop. Elements opt in with attributes: `data-reveal="up|chars|line|scramble"`, `.tilt`, `.magnet`, `data-cursor="Label"`, `data-label` (wipe text); a canvas sets the labelled cursor with `setCursor()`.
 
 - Header and footer link only to pages that exist (`src/lib/nav.ts`); each page slice adds its link. Below 640px the header keeps only the logo and "Join us" (mockup). "Join us" opens `site.joinUrl` until `/join` exists.
 - Reveals hide content only once JS runs (`html.js`, set inline in the head); reduced motion adds `html.static` before first paint.
@@ -120,6 +120,18 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 ## Home hero
 
 Giant neon D S C letters, spaced subtitle DATA SCIENCE CLUB · BINUS, a live data network behind, cycling line "We [learn | build | compete | connect | grow] with data." Headline may be "Build The Future With Data Science".
+
+Built in slice 8 (issue #9), in `src/components/home/` with `src/scripts/home.ts` (pure math in `src/lib/home.ts`, unit-tested). Home uses `PageShell` with `level="show"`.
+
+- **Loader:** D S C with a 000–100 counter, once per tab session (`sessionStorage` `dsc-loader`); not when arriving through the page wipe, never with reduced motion or without JS. `LoaderGate` decides in the head before first paint; a CSS timeout lifts it after 5s if the script never runs. The hero letters stay painted under it (LCP).
+- **Hero:** lead from `site.tagline` + `site.founded`, campuses from `site.campuses`. Network nodes are real content only: featured events, active Departments and Publications; only Publications link (their pages exist), with one keyboard link each. Labels on the canvas from 640px.
+- **Sections, in order:** (01) statement = `site.heroText`, pinned, words light up; (02) numbers derived from content (`site.founded`, published events, current board, campuses; a zero is left out), counting up; (03) featured events, pinned: up to four upcoming then recent published events (recruitment excluded), sliding sideways and stopping, prev/next and one bar per card; (04) why join = `site.benefits`; (05) open recruitment (`getOpenRecruitment()`; otherwise "No open recruitment right now" + Instagram); (06) alumni from published testimonials, with a marquee of where they went; (07) JOIN, pinned, scales up. Sections with no content (events, why join, alumni) are left out and the numbering follows. Event cards and benefit rows are not links until `/events` and `/join` exist; "Partner with us" is a `mailto:` until `/contact` exists.
+- **Section dots:** plain in-page links (work without JS), from 1024px.
+- **Dabby's journey:** from 1280px he flies between one right-edge waypoint per section with that section's line; below 1280px and with reduced motion he waits in the lower-right corner until the hero is passed. Pokes spin him and tell a fact (announced in a polite live region; the bubble itself is decorative). No dust or aura canvas (performance).
+- **Reduced motion:** no loader, pins, counting, flicker, cycling or flight; the network is drawn once; every word is lit.
+- **Pins** need a screen at least 520px tall (`html.pins`, set by `home.ts`); on a landscape phone the scenes flow normally so their controls are never clipped. While the loader shows, the page behind it is `inert`.
+- **Latest articles** (PLAN.md, Home row) is left out until there are published articles and an `/articles` page (slice 11). Socials are in the footer.
+- Left out of the mockup for now: click sparks in the hero, hover tooltips on benefits and alumni, the scroll-velocity marquee skew, letter proximity glow.
 
 ## Logo and mascot
 

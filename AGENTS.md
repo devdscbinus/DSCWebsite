@@ -2,7 +2,7 @@
 
 Website for the Data Science Club (DSC) BINUS University: a static, English-only site on its own domain (planned `dscbinus.com`), replacing the BINUS WordPress subpage, mainly for search visibility. Non-developers edit it through Sveltia CMS. Goal, audience and sitemap: [docs/PLAN.md](docs/PLAN.md).
 
-Status: shared page shell and the `/research` pilot built (Home is still a placeholder); next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Status: shared page shell, the `/research` pilot and Home (Show level) built; next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -28,10 +28,11 @@ Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`
 src/pages/                pages; src/pages/api/contact.ts (only on-demand route)
 src/content/              collections + site settings
 src/content.config.ts     zod schemas
-src/components/           shell/ (header, footer, hero, row, chips, cards, detail layout, Dabby), research/, event-modules/<Type>.astro, showpieces/
+src/components/           shell/ (header, footer, hero, row, chips, cards, detail layout, Dabby), home/, research/, event-modules/<Type>.astro, showpieces/
 src/layouts/BaseLayout.astro  <html>, head meta, fonts, skip link, header/footer slots
-src/layouts/PageShell.astro   every page but Home: header, footer, wipe, cursor, ambient, Dabby
+src/layouts/PageShell.astro   every page (level show/browse/read): header, footer, wipe, cursor, ambient, Dabby
 src/scripts/motion.ts     the one rAF loop: reveals, floating header, progress, wipe, cursor, tilt, magnet
+src/scripts/home.ts       Home scenes on that loop: loader, pins, count-up, section dots, Dabby's journey
 src/lib/                  content queries, nav, research labels, citations, filters (pure logic is unit-tested)
 src/styles/tokens.css     design tokens, generated from the design system (only source of colors, type, spacing, motion)
 src/styles/global.css     base styles (gradient ground, focus, reduced motion)

@@ -1,0 +1,90 @@
+---
+// Pinned scene (01): the statement. Its words light up one by one as you scroll
+// through the pin (src/scripts/home.ts). Screen readers get the sentence once; the
+// word spans are decorative. Reduced motion, no JS or a short screen (html.pins is
+// off): no pin, every word lit.
+interface Props {
+  label: string;
+  text: string;
+}
+
+const { label, text } = Astro.props;
+const words = text.split(/\s+/);
+---
+
+<section
+  id="who-we-are"
+  class="pin pin--statement"
+  data-section
+  data-pin="statement"
+  aria-labelledby="who-title"
+>
+  <div class="sticky frame">
+    <h2 id="who-title" class="dsc-label" data-reveal="scramble">
+      {label}
+    </h2>
+    <p class="words">
+      <span class="visually-hidden">{text}</span>
+      <span aria-hidden="true" data-words>
+        {words.map((w) => (
+          <span class="w">{w} </span>
+        ))}
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .pin {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-md);
+    padding-block: var(--space-3xl);
+  }
+
+  .words {
+    max-width: 80vw;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+    color: var(--text-primary);
+  }
+
+  .w {
+    transition: text-shadow var(--duration-slow) var(--ease-out);
+  }
+
+  .w[data-lit] {
+    text-shadow: var(--glow-md);
+  }
+
+  /* Live: a tall section with a sticky screen; the words start dim. */
+  :global(html.pins) .pin--statement {
+    height: 260vh;
+  }
+
+  :global(html.pins) .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  :global(html.pins) .w {
+    opacity: var(--o, 0.16);
+  }
+
+  @media (min-width: 640px) {
+    .words {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+      font-size: 4.9vw;
+    }
+  }
+</style>

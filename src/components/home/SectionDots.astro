@@ -1,0 +1,91 @@
+---
+// Square section dots at the right edge on wide screens (DESIGN.md, Header). Plain
+// in-page links, so they work without JS; src/scripts/home.ts marks the current one
+// (aria-current="location") and scrolls smoothly unless motion is reduced.
+interface Props {
+  sections: { id: string; label: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="dots" aria-label="Sections" data-dots>
+  <ul>
+    {sections.map((s, i) => (
+      <li>
+        <a href={`#${s.id}`} data-dot={s.id} aria-current={i === 0 ? 'location' : undefined}>
+          <span class="label">{s.label}</span>
+          <span class="mark" aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .dots {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .dots {
+      position: fixed;
+      top: 50%;
+      right: var(--space-md);
+      z-index: 40;
+      display: block;
+      transform: translateY(-50%);
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .label {
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    text-shadow: var(--legible-text);
+    opacity: 0;
+    transform: translateX(8px);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  a:hover .label,
+  a:focus-visible .label,
+  a[aria-current] .label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mark {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--text-primary);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  a[aria-current] .mark {
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: scale(1.35);
+  }
+</style>
