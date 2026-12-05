@@ -15,6 +15,7 @@ export default defineConfig(
       '.agents/',
       '.claude/',
       '.lighthouseci/',
+      '.wrangler/',
       'playwright-report/',
       'test-results/',
     ],

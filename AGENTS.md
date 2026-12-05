@@ -9,7 +9,7 @@ Status: Astro scaffold in place (placeholder home only); next steps are in [docs
 - Astro 7 (pinned in `package.json`), static output, plain HTML/CSS/JS. A UI framework island (React/Svelte) only with approval. Check docs.astro.build for current APIs; v7 uses the Rust compiler (unclosed tags and invalid nesting are errors).
 - Content: Markdown/MDX + YAML in `src/content`, Astro content collections with zod schemas.
 - Sveltia CMS (exact version pinned in `public/admin/index.html`) with the `sveltia-cms-auth` Worker for GitHub login. Use Sveltia's own docs for config, not community skills.
-- Cloudflare Pages (or Workers static assets, per the setup spike), Cloudflare Web Analytics.
+- Cloudflare Workers with static assets, built by Workers Builds (`wrangler.jsonc`), Cloudflare Web Analytics.
 - Contact form: one Astro API route (`prerender = false`, `@astrojs/cloudflare`) → Resend, with Turnstile.
 - Registration and recruitment: Google Forms and the official BINUS site, linked out.
 - Images in the repo through Astro `<Image>` / `<Picture>`.
@@ -114,3 +114,4 @@ Single-context: `GLOSSARY.md` (created lazily) plus `docs/DECISIONS.md` as the d
 - [docs/ROADMAP.md](docs/ROADMAP.md): ordered slices with acceptance criteria, open questions.
 - [docs/HANDOVER.md](docs/HANDOVER.md): maintainer handover (public parts).
 - [docs/CMS-SETUP.md](docs/CMS-SETUP.md): CMS login setup (Worker, GitHub App) and the spike test.
+- [docs/DEPLOY-SETUP.md](docs/DEPLOY-SETUP.md): Cloudflare Workers Builds setup, previews, deploy hook, rollback.

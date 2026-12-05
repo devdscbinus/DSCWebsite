@@ -1,0 +1,11 @@
+# Cloudflare static-asset headers (Workers static assets, D27). Not served as a file.
+# Applies only to static assets, not to responses from Worker code (the contact route).
+
+# Keep the production workers.dev host out of search engines: the site lives on its own
+# domain. Preview URLs already send noindex. Remove nothing here at launch.
+https://dsc-binus-website.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+# CMS admin: never index.
+/admin/*
+  X-Robots-Tag: noindex

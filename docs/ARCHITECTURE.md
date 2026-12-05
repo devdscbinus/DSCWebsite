@@ -21,7 +21,7 @@ GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (
 | CMS | Sveltia CMS 5.5.0, pinned exactly in `public/admin/index.html`; config in `public/admin/config.yml` | Semver since 5.0; read release notes before upgrading. Reads Decap-style config. Login via the `sveltia-cms-auth` Worker on Cloudflare ([CMS-SETUP.md](CMS-SETUP.md)). Editorial workflow is supported but not enabled (D26). No per-collection permissions: every editor needs GitHub write access. |
 | Styling | Plain CSS + custom properties in `src/styles/tokens.css` | See [DESIGN.md](DESIGN.md). |
 | Images | In the repo, through Astro `<Image>` / `<Picture>` | Compress before commit (~300–500 KB per photo). No raw video. OG images are the exception (served as uploaded). |
-| Hosting | Cloudflare Pages (free) or Workers with static assets | Use whichever the dashboard recommends at setup; record in DECISIONS. Free plan: 500 builds/month, unlimited seats. |
+| Hosting | Cloudflare Workers with static assets, built by Workers Builds (D27) | Config in `wrangler.jsonc` and `public/_headers`; setup in [DEPLOY-SETUP.md](DEPLOY-SETUP.md). Free plan: 3,000 build minutes/month, 1 concurrent build; static requests free and unlimited. |
 | Repo | One public repo in the club's GitHub org | Never commit secrets or personal contact data. |
 | Forms | Google Forms (registration, recruitment, research submission) linked out; URLs stored in the CMS, never in code | |
 | Contact | Astro API route via `@astrojs/cloudflare` + Resend | Free: 100 emails/day, 3,000/month. |
@@ -51,7 +51,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | (public) Turnstile site key | Client widget |
 | `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (on the `sveltia-cms-auth` Worker, not this project) | CMS login, see [CMS-SETUP.md](CMS-SETUP.md) |
-| Cloudflare deploy hook URL (GitHub Actions secret) | Daily rebuild |
+| `CF_DEPLOY_HOOK_URL` (GitHub Actions secret) | Daily rebuild via the Workers Builds deploy hook |
 
 ## Time-aware content
 
