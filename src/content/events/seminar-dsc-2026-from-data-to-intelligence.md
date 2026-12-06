@@ -11,7 +11,7 @@ partners:
   - BRAIN Club
 summary: Introduction to Data Science and Agentic AI.
 cover: ../../assets/events/pasted-image-1796568110867.png
-coverAlt: "Poster for Seminar DSC 2026, From Data to Intelligence: Friday 4 December 2026, 10.00–12.00 WIB, hybrid at M2CD BINUS Syahdan and Zoom, with speaker Mohamad Ridho Farhan."
+coverAlt: 'Poster for Seminar DSC 2026, From Data to Intelligence: Friday 4 December 2026, 10.00–12.00 WIB, hybrid at M2CD BINUS Syahdan and Zoom, with speaker Mohamad Ridho Farhan.'
 layout: standard
 modules:
   - type: hero
@@ -40,5 +40,5 @@ modules:
         photo: ../../assets/events/pasted-image-1796567748815.png
         photoAlt: Mohamad Ridho Farhan
         linkedin: https://id.linkedin.com/in/ridho-farhan-b50257166
-draft: true
+draft: false
 ---
