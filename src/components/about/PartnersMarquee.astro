@@ -1,0 +1,105 @@
+---
+// Partners as a marquee of names (site.partners). The moving track is decorative;
+// the list after it carries the same names for screen readers. Reduced motion: the
+// names wrap and stand still.
+interface Props {
+  partners: string[];
+}
+
+const { partners } = Astro.props;
+---
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    {[0, 1].map(() => (
+      <p class="set">
+        {partners.map((p) => (
+          <>
+            <span class="item">{p}</span>
+            <span class="sq" />
+          </>
+        ))}
+      </p>
+    ))}
+  </div>
+</div>
+<ul class="visually-hidden">
+  {partners.map((p) => (
+    <li>{p}</li>
+  ))}
+</ul>
+
+<style>
+  .marquee {
+    margin-block: var(--space-lg);
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+
+  .set {
+    display: flex;
+    align-items: center;
+    max-width: none;
+    font: var(--display-xl-mobile);
+    letter-spacing: var(--display-xl-mobile-tracking);
+    white-space: nowrap;
+  }
+
+  .item {
+    padding-inline: var(--space-md);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text-primary);
+  }
+
+  .item:nth-of-type(3n + 1) {
+    color: var(--text-primary);
+    -webkit-text-stroke: 0;
+    text-shadow: var(--glow-md);
+  }
+
+  .sq {
+    flex: none;
+    width: 0.16em;
+    height: 0.16em;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: rotate(45deg);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  :global(html.static) .track {
+    flex-wrap: wrap;
+    width: auto;
+    animation: none;
+  }
+
+  :global(html.static) .set:last-child {
+    display: none;
+  }
+
+  :global(html.static) .set {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  @media (min-width: 1024px) {
+    .set {
+      font: var(--display-xl);
+      letter-spacing: var(--display-xl-tracking);
+    }
+  }
+</style>
