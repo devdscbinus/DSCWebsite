@@ -54,10 +54,16 @@ test.describe('/events', () => {
 
   test('past events are rows grouped by year', async ({ page }) => {
     await page.goto('/events');
-    const year = page.locator('[data-year]');
-    await expect(year).toHaveCount(1);
+    // Real published events share the page with the fixtures, so check the shape, not the count.
+    const groups = page.locator('[data-year]');
+    const years = await groups.evaluateAll((els) =>
+      els.map((el) => Number(el.querySelector('h3')?.textContent?.match(/\d{4}/)?.[0])),
+    );
+    expect(years.length).toBeGreaterThan(0);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    const year = groups.filter({ has: page.locator('a[href="/events/sample-workshop-closed"]') });
     await expect(year.getByRole('heading', { level: 3 })).toHaveAccessibleName(
-      /^2026\s?, 1 event$/,
+      /^2026\s?, \d+ events?$/,
     );
     await expect(year.locator('a[href="/events/sample-workshop-closed"]')).toBeVisible();
   });
