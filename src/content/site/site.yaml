@@ -1,9 +1,6 @@
-# Site settings (single file). Copy from docs/CONTENT-INVENTORY.md; unknowns stay commented out as TODO.
 tagline: Build the Future with Data Science
-founded: 2022
 heroText: Learn, collaborate, and innovate through meaningful experiences, industry exposure, and a supportive community.
-
-# Current wording from the old site. The polished version needs board approval first.
+founded: 2022
 vision: Become a leading student organization on the data science field that has a positive impact on the industrial world through innovation and achievements.
 mission:
   - Facilitate learning through collaboration between members in the data science field.
@@ -11,9 +8,6 @@ mission:
   - Encourage members to take part and achieve achievements in competing various competitions in the field of data science.
   - Connecting members with industry to implement data science by collaboration activities with industry.
   - Educate the general public about the importance of data science through outreach and educational programs.
-# values: TODO
-values: []
-
 benefits:
   - title: Technical Skill Development
     description: Workshops and technical classes in Python, SQL, Machine Learning, Deep Learning and Statistics
@@ -31,8 +25,6 @@ benefits:
     description: Earned through PKM and community outreach
   - title: SAT Points
     description: Earned through active participation in DSC and university-recognized activities
-
-# The club's public contact address, as listed on the old site.
 email: publicrelation.dsc@gmail.com
 socials:
   instagram: https://www.instagram.com/dsclub.binus
@@ -42,15 +34,8 @@ socials:
 campuses:
   - Alam Sutera
   - Kemanggisan
-partners: []
-
-# Official BINUS registration. Confirm it is still the right link.
 joinUrl: https://student-activity.binus.ac.id/expo-ok/join/registration/286
 joinRedirect: false
-# joinSteps: TODO (text + optional screenshot per step)
-joinSteps: []
-# joinFaq: TODO (question, answer), written by the board
-joinFaq: []
 tiers:
   - name: Member
     requirement: Any BINUS student
@@ -62,7 +47,6 @@ tiers:
     requirement: Activists with at least one year as Activist
     applyMethod: Club Google Form, during Pengurus recruitment
 recruitmentOpen: false
-
 contactEnquiryTypes:
   - General
   - Partnership
@@ -72,9 +56,6 @@ contactEnquiryTypes:
 contactMessages:
   success: Thanks, your message is on its way. We reply by email.
   error: Your message could not be sent. Try again, or reach us on Instagram.
-# turnstileSiteKey: TODO (public site key from Cloudflare → Turnstile; until set, /contact shows the email instead of the form)
-
-# Share image for pages without their own (1200×630): the DSC atom logo on white.
 defaultOgImage: /og/default.jpg
 defaultOgImageAlt: Data Science Club BINUS University logo
 assetCategories:
@@ -85,9 +66,9 @@ assetCategories:
   - Documents
   - Partner logos
   - Other
-# webTeam: TODO (generation, people, role) for /about-site
-webTeam: []
-# researchIntro, researchSubmitUrl, researchVerifyHelp: TODO
-
-# Public source code; /about-site links it and its issue tracker.
+webTeam:
+  - generation: '1'
+    people:
+      - orlando-diamond-prasetyo
+    role: Web Team Lead
 repoUrl: https://github.com/devdscbinus/DSCWebsite
