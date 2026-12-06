@@ -3,10 +3,22 @@ title: "Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Oppo
 date: 2026-10-21
 endDate: 2026-10-22
 type: competition
+cover: ../../assets/events/rumpun-day-of-penalaran-2026/01.webp
+coverAlt: "Photo from Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence"
 summary: A national-level event run by 15 BINUS student organizations, with a Data Science Competition among its three competitions. Finals were held on 21–22 October 2026.
 seoDescription: "Rumpun Day of Penalaran 2026 (EVOLVE): a national event by 15 BINUS student organizations; competition finals on 21–22 October 2026."
 layout: standard
 oldPath: /2026/12/01/rumpun-day-of-penalaran-2026/
+modules:
+  - type: gallery
+    layout: grid
+    images:
+      - file: ../../assets/events/rumpun-day-of-penalaran-2026/01.webp
+        alt: "Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence, photo 1 of 3"
+      - file: ../../assets/events/rumpun-day-of-penalaran-2026/02.webp
+        alt: "Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence, photo 2 of 3"
+      - file: ../../assets/events/rumpun-day-of-penalaran-2026/03.webp
+        alt: "Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence, photo 3 of 3"
 draft: false
 ---
 

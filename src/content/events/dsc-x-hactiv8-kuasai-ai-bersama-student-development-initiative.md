@@ -6,10 +6,22 @@ campus: Kemanggisan
 type: workshop
 partners:
   - Hacktiv8
+cover: ../../assets/events/dsc-x-hactiv8-kuasai-ai-bersama-student-development-initiative/01.webp
+coverAlt: "Photo from DSC x Hacktiv8: Kuasai AI bersama Student Development Initiative"
 summary: A one-day beginner workshop on AI and machine learning with Hacktiv8, led by data scientist Aldo Lionel, on 23 May 2025.
 seoDescription: "DSC x Hacktiv8: a one-day beginner workshop on AI, machine learning and Python with data scientist Aldo Lionel, 23 May 2025."
 layout: standard
 oldPath: /2025/05/27/dsc-x-hactiv8-kuasai-ai-bersama-student-development-initiative/
+modules:
+  - type: gallery
+    layout: grid
+    images:
+      - file: ../../assets/events/dsc-x-hactiv8-kuasai-ai-bersama-student-development-initiative/01.webp
+        alt: "DSC x Hacktiv8: Kuasai AI bersama Student Development Initiative, photo 1 of 3"
+      - file: ../../assets/events/dsc-x-hactiv8-kuasai-ai-bersama-student-development-initiative/02.webp
+        alt: "DSC x Hacktiv8: Kuasai AI bersama Student Development Initiative, photo 2 of 3"
+      - file: ../../assets/events/dsc-x-hactiv8-kuasai-ai-bersama-student-development-initiative/03.webp
+        alt: "DSC x Hacktiv8: Kuasai AI bersama Student Development Initiative, photo 3 of 3"
 draft: false
 ---
 
