@@ -1,0 +1,86 @@
+---
+// (12) Competition timeline: stages on a line; past stages are marked in words.
+import Section from './Section.astro';
+import { formatEventDate } from '../../lib/events';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'timeline'>;
+const { module, id } = Astro.props;
+const now = Date.now();
+---
+
+<Section id={id} label={MODULE_LABELS['timeline']} heading="Key dates">
+  <ol class="mod-list stages">
+    {module.stages.map((s) => {
+      const done = s.date.getTime() < now;
+      return (
+        <li class:list={['stage', { done }]} data-reveal="up">
+          <span class="dot" aria-hidden="true" />
+          <time class="dsc-label" datetime={s.date.toISOString()}>
+            {formatEventDate(s.date)}
+            {done && ' · Done'}
+          </time>
+          <h3 class="name">{s.name}</h3>
+          {s.description && <p class="desc">{s.description}</p>}
+        </li>
+      );
+    })}
+  </ol>
+</Section>
+
+<style>
+  .stages {
+    display: grid;
+    gap: var(--space-lg);
+    border-left: 1px solid var(--line-strong);
+    padding-left: var(--space-md);
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .dot {
+    position: absolute;
+    left: calc(var(--space-md) * -1 - var(--status-block-size) / 2);
+    top: 0.3em;
+    width: var(--status-block-size);
+    height: var(--status-block-size);
+    background: var(--surface-deep);
+    border: 1px solid var(--text-primary);
+    box-shadow: var(--glow-sm);
+  }
+
+  .done .dot {
+    background: var(--text-primary);
+    box-shadow: none;
+  }
+
+  .name {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .desc {
+    max-width: var(--prose-max-width);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  @media (min-width: 1024px) {
+    .stages {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      border-left: 0;
+      border-top: 1px solid var(--line-strong);
+      padding: var(--space-md) 0 0;
+    }
+
+    .dot {
+      left: 0;
+      top: calc(var(--space-md) * -1 - var(--status-block-size) / 2);
+    }
+  }
+</style>

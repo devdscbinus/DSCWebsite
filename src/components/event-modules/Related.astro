@@ -1,0 +1,60 @@
+---
+// (25) Related events and articles. Drafts are left out (no page to link to).
+// Articles are plain text until /articles exists (slice 11).
+import Section from './Section.astro';
+import ListRow from '../shell/ListRow.astro';
+import { getPublished } from '../../lib/content';
+import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'related'>;
+const { module, id } = Astro.props;
+const wanted = new Set(module.events.map((e) => e.id));
+const events = (await getPublished('events')).filter((e) => wanted.has(e.id));
+const wantedArticles = new Set(module.articles.map((a) => a.id));
+const articles = (await getPublished('articles')).filter((a) => wantedArticles.has(a.id));
+---
+
+{(events.length > 0 || articles.length > 0) && (
+  <Section id={id} label={MODULE_LABELS['related']} heading="Around this">
+    <ul class="mod-list">
+      {events.map((e) => (
+        <ListRow
+          href={`/events/${e.id}`}
+          meta={[
+            formatEventDate(e.data.date),
+            e.data.type ? EVENT_TYPE_LABELS[e.data.type] : 'Event',
+          ]}
+          title={e.data.title}
+          preview={{ kicker: 'Event', text: e.data.summary }}
+          cursor="View"
+        />
+      ))}
+    </ul>
+    {articles.length > 0 && (
+      <ul class="mod-list articles">
+        {articles.map((a) => (
+          <li class="article">
+            <span class="dsc-label">Article</span>
+            <span class="t">{a.data.title}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Section>
+)}
+
+<style>
+  .article {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .t {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+</style>

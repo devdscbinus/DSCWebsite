@@ -1,0 +1,267 @@
+---
+// /events (Browse level): upcoming events in a sideways card strip, past events as
+// rows grouped by year. Signature: the running "Registration closes" chip. The strip
+// needs no tabindex: its cards are links, so Tab scrolls it card by card.
+// docs/DESIGN.md#signature-interactions
+import PageShell from '../../layouts/PageShell.astro';
+import PageHero from '../../components/shell/PageHero.astro';
+import ListRow from '../../components/shell/ListRow.astro';
+import ScanLine from '../../components/shell/ScanLine.astro';
+import EventCard from '../../components/events/EventCard.astro';
+import { getPublished, getSite } from '../../lib/content';
+import { EVENT_TYPE_LABELS, formatEventDate, groupByYear, splitEvents } from '../../lib/events';
+
+const site = await getSite();
+const { upcoming, past } = splitEvents(await getPublished('events'));
+const years = groupByYear(past);
+const instagram = site.socials.instagram;
+const countLabel = (n: number) => `, ${n} ${n === 1 ? 'event' : 'events'}`;
+---
+
+<PageShell
+  title="Events"
+  description="Workshops, seminars, competitions and company visits by the Data Science Club BINUS University: what's coming up, and everything we've run."
+  level="browse"
+  dabby={{
+    appear: 'after-hero',
+    lines: [
+      upcoming.length ? 'Something is coming up. Mark the date.' : 'Nothing scheduled yet. Soon.',
+      'Every event we ran is in the archive.',
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <PageHero
+    label="(01) Events"
+    title={[{ text: 'Every event,' }, { text: 'in one place.', neon: true, break: true }]}
+    lead="Workshops, seminars, competitions and company visits: what's coming up, and everything we've run."
+  />
+
+  <section class="section upcoming" aria-labelledby="upcoming-title">
+    <div class="frame head">
+      <ScanLine />
+      <p class="dsc-label">(02) Upcoming</p>
+      <div class="head-row">
+        <h2 class="section-title" id="upcoming-title">
+          Coming <em>up.</em>
+        </h2>
+        {upcoming.length > 1 && (
+          <div class="steps" data-strip-ctrl>
+            <button type="button" class="step" data-strip-prev aria-label="Previous events">
+              ←
+            </button>
+            <button type="button" class="step" data-strip-next aria-label="Next events">
+              →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+    {upcoming.length > 0 ? (
+      <ol class="strip" data-strip aria-label="Upcoming events, scroll sideways">
+        {upcoming.map((e, i) => (
+          <li data-reveal="up">
+            <EventCard event={e} index={i} />
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="frame empty">
+        <p class="empty-t">Nothing scheduled right now.</p>
+        {instagram && (
+          <a class="text-link" href={instagram} target="_blank" rel="noopener noreferrer">
+            Follow us on Instagram for the next one
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="archive-title">
+    <ScanLine />
+    <p class="dsc-label">(03) Archive</p>
+    <h2 class="section-title" id="archive-title">
+      What we've <em>run.</em>
+    </h2>
+    {years.length > 0 ? (
+      years.map((g) => (
+        <div class="year" data-year>
+          <h3 class="year-h" data-reveal="up">
+            {g.year}
+            <span class="visually-hidden">{countLabel(g.events.length)}</span>
+          </h3>
+          <ul class="rows">
+            {g.events.map((e) => (
+              <ListRow
+                href={`/events/${e.id}`}
+                meta={[
+                  formatEventDate(e.data.date),
+                  e.data.type ? EVENT_TYPE_LABELS[e.data.type] : 'Event',
+                ]}
+                title={e.data.title}
+                lines={[[e.data.venue, e.data.campus].filter(Boolean).join(' · ')].filter(Boolean)}
+                preview={{
+                  kicker: e.data.type ? EVENT_TYPE_LABELS[e.data.type] : 'Event',
+                  text: e.data.summary,
+                }}
+                cursor="View"
+              />
+            ))}
+          </ul>
+        </div>
+      ))
+    ) : (
+      <p class="empty-t">No past events here yet. The archive fills in as recaps are written.</p>
+    )}
+  </section>
+</PageShell>
+
+<script>
+  // Prev/next scroll the strip one card at a time; disabled at the ends.
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-strip-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-strip-next]');
+  if (strip && prev && next) {
+    const step = () => (strip.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
+    const behavior = (): ScrollBehavior =>
+      document.documentElement.classList.contains('static') ? 'auto' : 'smooth';
+    const update = () => {
+      prev.disabled = strip.scrollLeft <= 4;
+      next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+    };
+    prev.addEventListener('click', () => strip.scrollBy({ left: -step(), behavior: behavior() }));
+    next.addEventListener('click', () => strip.scrollBy({ left: step(), behavior: behavior() }));
+    strip.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
+
+<script>
+  import '../../scripts/events';
+</script>
+
+<style>
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .steps {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-lg);
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    background: transparent;
+    border: 1px solid var(--line-control);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .step:hover {
+    background: var(--surface-hover);
+    box-shadow: var(--glow-md);
+  }
+
+  .step:disabled {
+    border-color: var(--line-subtle);
+    color: var(--text-muted);
+    cursor: default;
+    box-shadow: none;
+  }
+
+  /* The sideways strip: one row, snaps to cards, scrolls by touch, wheel or keys. */
+  .strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80vw, 24rem);
+    gap: var(--space-lg);
+    margin: 0;
+    padding: var(--space-xs) var(--margin-mobile) var(--space-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin-mobile);
+    scrollbar-color: var(--line-control) transparent;
+    list-style: none;
+  }
+
+  .strip > li {
+    scroll-snap-align: start;
+  }
+
+  .empty-t {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-sm);
+  }
+
+  .year + .year {
+    margin-top: var(--space-xl);
+  }
+
+  /* Outlined year that fills with neon as it comes into view. */
+  .year-h {
+    font: var(--display-xl-mobile);
+    letter-spacing: var(--display-xl-mobile-tracking);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--line-control);
+    transition:
+      color var(--duration-slow) var(--ease-out),
+      text-shadow var(--duration-slow) var(--ease-out);
+  }
+
+  .year-h[data-in],
+  :global(html.static) .year-h,
+  :global(html:not(.js)) .year-h {
+    color: var(--text-primary);
+    -webkit-text-stroke: 0;
+    text-shadow: var(--neon-text);
+  }
+
+  .rows {
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .strip {
+      grid-auto-columns: min(60vw, 26rem);
+      padding-inline: var(--margin-tablet);
+      scroll-padding-inline: var(--margin-tablet);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .strip {
+      grid-auto-columns: calc((100vw - 2 * var(--margin) - 2 * var(--space-lg)) / 3.2);
+      padding-inline: var(--margin);
+      scroll-padding-inline: var(--margin);
+    }
+
+    .year-h {
+      font: var(--display-xl);
+      letter-spacing: var(--display-xl-tracking);
+    }
+  }
+</style>

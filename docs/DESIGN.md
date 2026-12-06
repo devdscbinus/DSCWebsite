@@ -35,7 +35,7 @@ No success/warning colors: write states in words ("Registration open", "Closing 
 
 Reading pages sit on `surface-deep` or `surface-deeper`; on `surface-ocean`, `text-secondary` is only 5.0:1 and `text-muted` 4.5:1.
 
-Flagship event themes swap surface and neon values only (name + values), keep the text contrast pairs, and leave orange to Dabby. None defined yet.
+Flagship event themes keep every text color and surface; the theme's `accent` (a token name: `neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber`) becomes `--accent` on the event page and only feeds decoration: hero glow, section hairlines, side-panel glow, the background pattern (grid / scanlines / dots) and scan lines. Orange accents are therefore never text (D33). `fonts: mono-display` sets headings in JetBrains Mono.
 
 ## Typography
 
@@ -109,7 +109,8 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 | `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; "How we verify" as two labelled cards (Verified, Unreviewed); outlined PUBLISH with four submit steps + form button | Network nodes: hover shows title, click opens |
 | `/research/<slug>` | Abstract column on `surface-deep`; sticky panel with PDF/DOI, keywords, badge; Cite box (APA/BibTeX tabs, copy → "Copied"); related rows | — |
 | `/projects` | Same pattern; covers unclip upward; stack chips. Detail: problem, data, approach, result | Scan line draws between case-study sections |
-| `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |
+| `/events` | Upcoming in a sideways card strip (scroll-snap, prev/next; not pinned, since Browse has no long pins); past as rows grouped by year, the outlined year filling with neon as it scrolls in | Running chip + countdown for "Registration closes" |
+| `/events/<slug>` | Hero (from the `hero` module or a default), body and modules in the reading column, numbered (01)…; sticky panel with facts, the running chip and a Register button | — |
 | `/articles` | Featured article + rows; detail is the calmest page | Reading progress bar |
 | `/team`, `/team/<dept>` | Departments as glass cards; head, members, past generations | Portrait cards tilt; department names light up on scroll |
 | `/people/<slug>` | Photo, role history rows, publications, contacts | Reveals only |

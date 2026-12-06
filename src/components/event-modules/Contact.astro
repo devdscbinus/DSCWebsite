@@ -1,0 +1,74 @@
+---
+// (23) Contact person for the event: email / Instagram / WhatsApp as set by editors.
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'contact'>;
+const { module, id } = Astro.props;
+const handle = module.instagram?.replace(/^@/, '');
+const links = [
+  module.email && {
+    label: 'Email',
+    value: module.email,
+    href: `mailto:${module.email}`,
+    ext: false,
+  },
+  handle && {
+    label: 'Instagram',
+    value: `@${handle}`,
+    href: `https://instagram.com/${handle}`,
+    ext: true,
+  },
+  module.whatsapp && {
+    label: 'WhatsApp',
+    value: `+${module.whatsapp}`,
+    href: `https://wa.me/${module.whatsapp}`,
+    ext: true,
+  },
+].filter((l): l is { label: string; value: string; href: string; ext: boolean } => !!l);
+---
+
+<Section id={id} label={MODULE_LABELS['contact']} heading="Questions? Ask">
+  <div class="contact">
+    <p class="name">{module.name}</p>
+    {module.role && <p class="role">{module.role}</p>}
+    {links.length > 0 && (
+      <ul class="mod-list links">
+        {links.map((l) => (
+          <li>
+            <a
+              class="text-link"
+              href={l.href}
+              target={l.ext ? '_blank' : undefined}
+              rel={l.ext ? 'noopener noreferrer' : undefined}
+            >
+              {l.label}: {l.value}
+              {l.ext && <span class="visually-hidden"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Section>
+
+<style>
+  .name {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .role {
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  .links {
+    margin-top: var(--space-sm);
+  }
+
+  .links .text-link {
+    text-transform: none;
+  }
+</style>
