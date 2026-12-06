@@ -1,12 +1,11 @@
 ---
-title: 'Outventure DSC 2026: Thrive as One'
-date: 2026-05-03
-endDate: 2026-05-05T19:51:00+07:00
+title: "Outventure DSC 2026: Thrive as One"
+date: 2026-04-26
 venue: Rivera
 type: outing
-summary: Outventure is the annual outdoor team-building and bonding program organized by the Data Science Club (DSC) at BINUS University. Rather than focusing on technical coding or data science workshops, it is designed to strengthen internal camaraderie, communication, and collaboration among club members outside the classroom
 cover: ../../assets/events/pasted-image-1796561529666.png
 coverAlt: Outventure Group Photo
+summary: Outventure is the annual outdoor team-building and bonding program organized by the Data Science Club (DSC) at BINUS University. Rather than focusing on technical coding or data science workshops, it is designed to strengthen internal camaraderie, communication, and collaboration among club members outside the classroom
 seoDescription: outventure dsc events 2026
 layout: standard
 oldPath: /2026/05/03/outventure-dsc-2026-thrive-as-one/
