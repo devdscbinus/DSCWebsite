@@ -1,0 +1,9 @@
+# Internal link check for the built site (see .github/workflows/ci.yml).
+
+# Links like /team#department-x point at a directory, and lychee 0.24 then fails to find
+# the fragment even though dist/client/team/index.html has it. Point those links (with or
+# without a ?query) at the index file. The ids are real: check them with grep on dist/.
+remap = ['file://(.*/dist/client(?:/[^/#?.]+)+)(?:\?[^#]*)?#(.*) file://$1/index.html#$2']
+
+# /api/contact is the one on-demand route (Cloudflare Worker), so it is not a built file.
+exclude = ['/dist/client/api/contact$']
