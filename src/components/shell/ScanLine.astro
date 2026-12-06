@@ -1,0 +1,12 @@
+---
+// Scan line: a 1px glowing rule that draws from the left as it scrolls in
+// (data-reveal="line"). Marks the start of a section. Decorative. Styles live in
+// src/styles/global.css (.scan) so scripts can add one to rendered Markdown too.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['scan', className]} data-reveal="line" aria-hidden="true"></span>

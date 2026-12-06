@@ -276,6 +276,39 @@ html.js:not(.static) [data-reveal='line']:not([data-in]) {
   transform: scaleX(0);
 }
 
+/* Photo unclip (data-reveal="photo"): the frame clips, its child rises from below
+   while the grandchild (the image) counter-moves, so the picture stays put and is
+   uncovered from the bottom up. Transform only. */
+[data-reveal='photo'] {
+  overflow: hidden;
+}
+
+html.js:not(.static) [data-reveal='photo']:not([data-in]) {
+  opacity: 1;
+}
+
+html.js:not(.static) [data-reveal='photo'] > *,
+html.js:not(.static) [data-reveal='photo'] > * > * {
+  transition: transform var(--duration-slower) var(--ease-in-out);
+}
+
+html.js:not(.static) [data-reveal='photo']:not([data-in]) > * {
+  transform: translateY(100%);
+}
+
+html.js:not(.static) [data-reveal='photo']:not([data-in]) > * > * {
+  transform: translateY(-100%);
+}
+
+/* Scan line (components/shell/ScanLine.astro). */
+.scan {
+  display: block;
+  height: 1px;
+  margin-bottom: var(--space-lg);
+  background: linear-gradient(to right, transparent, var(--text-primary) 50%, transparent);
+  box-shadow: var(--glow-sm);
+}
+
 .ch-word {
   display: inline-block;
   white-space: nowrap;

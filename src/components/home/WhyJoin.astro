@@ -2,6 +2,7 @@
 // (04) Why join: the benefits from `site` settings as numbered rows. Each row lights
 // up on hover; the description is always there (no hover-only content). Rows are not
 // links until /join exists (slice 13).
+import ScanLine from '../shell/ScanLine.astro';
 import { countWord } from '../../lib/home';
 
 interface Props {
@@ -13,7 +14,7 @@ const { label, benefits } = Astro.props;
 ---
 
 <section id="why-join" class="why frame" data-section aria-labelledby="why-title">
-  <span class="scan" data-reveal="line" aria-hidden="true"></span>
+  <ScanLine />
   <p class="dsc-label" data-reveal="scramble">
     {label}
   </p>
@@ -42,14 +43,6 @@ const { label, benefits } = Astro.props;
     position: relative;
     z-index: 1;
     padding-block: var(--space-2xl);
-  }
-
-  .scan {
-    display: block;
-    height: 1px;
-    margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, transparent, var(--text-primary) 50%, transparent);
-    box-shadow: var(--glow-sm);
   }
 
   .title {

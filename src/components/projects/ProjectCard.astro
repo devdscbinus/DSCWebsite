@@ -1,0 +1,133 @@
+---
+// Project card for the /projects grid: 16:10 cover that unclips upward, eyebrow
+// (type · year · result), title, summary and stack tags. The whole card is one link.
+// Extra attributes (data-* for the filters) go on the card's list item.
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import { eyebrowOf, type Project } from '../../lib/projects';
+
+interface Props extends HTMLAttributes<'li'> {
+  project: Project;
+}
+
+const { project, ...attrs } = Astro.props;
+const { data } = project;
+---
+
+<li class="item" data-reveal="up" {...attrs}>
+  <a class="card tilt" href={`/projects/${project.id}`} data-label="Project" data-cursor="View">
+    <div class="cover" data-reveal="photo">
+      <div class="cover-in">
+        {data.cover && data.coverAlt ? (
+          <Image src={data.cover} alt={data.coverAlt} width={720} />
+        ) : (
+          <span class="placeholder dsc-label">Project cover</span>
+        )}
+      </div>
+    </div>
+    <div class="body">
+      <p class="dsc-label">{eyebrowOf(project)}</p>
+      <h3 class="title">{data.title}</h3>
+      <p class="summary">{data.summary}</p>
+      {data.tags.length > 0 && (
+        <ul class="tags" aria-label="Stack">
+          {data.tags.map((t) => (
+            <li class="tag">{t}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </a>
+</li>
+
+<style>
+  .item {
+    display: flex;
+  }
+
+  /* The filters hide cards with the attribute; keep it stronger than display: flex. */
+  .item[hidden] {
+    display: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--surface-glass);
+    border: 1px solid var(--line-strong);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .card:hover {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .cover {
+    aspect-ratio: 16 / 10;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .cover-in {
+    height: 100%;
+  }
+
+  .cover-in > :global(*) {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover :global(img) {
+    object-fit: cover;
+  }
+
+  .placeholder {
+    align-items: flex-end;
+    padding: var(--space-md);
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding: var(--space-md);
+  }
+
+  .title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .card:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .summary {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    padding: calc(var(--space-xs) / 2) var(--space-xs);
+    border: 1px solid var(--line-strong);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+</style>

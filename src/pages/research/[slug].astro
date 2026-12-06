@@ -28,6 +28,7 @@ import {
   checkedByLine,
   verifyHelpHref,
 } from '../../lib/research';
+import { getProjects } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
   const pubs = await getPublications();
@@ -45,6 +46,10 @@ const bibtex = toBibtex(citation);
 const related = relatedTo(pub, pubs);
 const relatedAuthors = await Promise.all(related.map((p) => authorsOf(p)));
 const verifyHref = verifyHelpHref(site);
+// The related project, when it is published (a draft has no page to link to).
+const project = data.relatedProject
+  ? (await getProjects()).find((p) => p.id === data.relatedProject!.id)
+  : undefined;
 const { verification } = data;
 const typeLabel = TYPE_LABELS[data.type];
 const paragraphs = data.abstract
@@ -280,6 +285,16 @@ const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` 
             <dt class="dsc-label">Type</dt>
             <dd>{typeLabel}</dd>
           </div>
+          {project && (
+            <div>
+              <dt class="dsc-label">Project</dt>
+              <dd>
+                <a href={`/projects/${project.id}`} data-label="Project">
+                  {project.data.title}
+                </a>
+              </dd>
+            </div>
+          )}
           {data.doi && (
             <div>
               <dt class="dsc-label">DOI</dt>
