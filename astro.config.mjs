@@ -47,8 +47,11 @@ const LATIN_EXT = [
 ];
 
 export default defineConfig({
-  // TODO: set `site` to the production URL once the domain is decided (docs/ROADMAP.md).
-  // It drives canonical URLs, absolute OG image URLs and the sitemap.
+  // Production URL from the SITE_URL build variable (Workers Builds; docs/DEPLOY-SETUP.md):
+  // the workers.dev URL until launch, then the club domain, with no code change.
+  // It drives canonical URLs, absolute OG image URLs, JSON-LD, robots.txt and the sitemap.
+  // Unset (local and CI builds) → a placeholder, so those tags still render.
+  site: process.env.SITE_URL || 'https://example.com',
   // Static pages; only routes with `prerender = false` (src/pages/api/contact.ts) run as Worker code.
   output: 'static',
   adapter: cloudflare({

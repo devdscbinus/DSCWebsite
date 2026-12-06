@@ -29,6 +29,8 @@ import {
   verifyHelpHref,
 } from '../../lib/research';
 import { getProjects } from '../../lib/projects';
+import { entryOgImage } from '../../lib/og';
+import { absoluteUrl, jsonLdHtml } from '../../lib/seo';
 import { profileHref } from '../../lib/team';
 
 export const getStaticPaths = (async () => {
@@ -80,8 +82,8 @@ const officialFacts = (
   ] as [string, string | undefined][]
 ).filter((f): f is [string, string] => !!f[1]);
 
-// ---- Head: Google Scholar meta and JSON-LD (absolute URLs once `site` is set).
-const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+// ---- Head: Google Scholar meta and JSON-LD (absolute URLs from `site`).
+const abs = (path: string) => absoluteUrl(path, Astro.site!);
 const ymd = data.date.toISOString().slice(0, 10);
 const [firstPage, lastPage] = (official?.pages ?? '').split(/\s*[-–]\s*/);
 const citationMeta: [string, string | undefined][] = [
@@ -124,7 +126,7 @@ const jsonLd = {
   }),
   ...(LICENSE_URLS[data.license] && { license: LICENSE_URLS[data.license] }),
 };
-const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const og = await entryOgImage(data);
 // Meta description: the abstract on one line, cut at 155 characters.
 const oneLine = data.abstract.replace(/\s+/g, ' ').trim();
 const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` : oneLine;
@@ -134,6 +136,8 @@ const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` 
   title={data.title}
   description={description}
   level="read"
+  ogType="article"
+  ogImage={og}
   dabby={{
     appear: 0.7,
     lines: [
@@ -144,7 +148,7 @@ const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` 
 >
   <Fragment slot="head">
     {citationMeta.map(([name, content]) => content && <meta name={name} content={content} />)}
-    <script type="application/ld+json" set:html={jsonLdHtml} />
+    <script type="application/ld+json" set:html={jsonLdHtml(jsonLd)} />
   </Fragment>
 
   <section class="p-hero frame" data-hero>

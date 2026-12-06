@@ -160,10 +160,10 @@ test.describe('/events/<slug>', () => {
 
   test('Event JSON-LD and Open Graph meta', async ({ page }) => {
     await page.goto('/events/sample-flagship');
-    const ld = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
-    );
-    expect(ld['@type']).toBe('Event');
+    // Organization JSON-LD is on every page; pick the Event block.
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const ld = blocks.map((b) => JSON.parse(b)).find((b) => b['@type'] === 'Event');
+    expect(ld).toBeDefined();
     expect(ld.name).toBe('Sample Flagship Summit');
     expect(ld.startDate).toBe('2030-03-20T02:00:00.000Z');
     expect(ld.location.name).toBe('Sample Hall, BINUS University Alam Sutera');

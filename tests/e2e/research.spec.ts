@@ -140,10 +140,10 @@ test.describe('/research/<slug>', () => {
       'content',
       '10.5555/sample-journal',
     );
-    const jsonLd = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
-    );
-    expect(jsonLd['@type']).toBe('ScholarlyArticle');
+    // Organization JSON-LD is on every page; pick the ScholarlyArticle block.
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const jsonLd = blocks.map((b) => JSON.parse(b)).find((b) => b['@type'] === 'ScholarlyArticle');
+    expect(jsonLd).toBeDefined();
     expect(jsonLd.author).toHaveLength(2);
     expect(await noHorizontalScroll(page)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);

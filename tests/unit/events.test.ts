@@ -8,13 +8,12 @@ import {
   formatEventDateTime,
   formatEventRange,
   groupByYear,
-  jsonLdHtml,
-  pickOgImage,
   registrationChip,
   splitEvents,
   themeStyle,
   visibleModules,
 } from '../../src/lib/events.ts';
+import { jsonLdHtml, pickOgImage } from '../../src/lib/seo.ts';
 import { renderInline, renderMarkdown } from '../../src/lib/markdown.ts';
 
 const at = (iso: string) => new Date(iso);

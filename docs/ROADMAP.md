@@ -26,7 +26,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 | 13 | About, Join (built, #14) | Tiers, open recruitment block, BINUS button, `joinRedirect` |
 | 14 | Contact, Assets, About this site (built, #15) | Contact route live; `/assets` `noindex` and excluded from sitemap |
 | 14b | CMS collections (built, #40) | All nine collections editable in Sveltia, saves commit to `main`; config checked against the schemas by a unit test |
-| 15 | SEO | Sitemap, canonical, OG tags, Organization/Event/ScholarlyArticle JSON-LD |
+| 15 | SEO (built, #16) | Sitemap, canonical, OG tags, Organization/Event/ScholarlyArticle JSON-LD |
 | 16 | Analytics | Cloudflare Web Analytics |
 | 17 | CMS editor trial | A non-developer duplicates a preset and publishes an event end to end |
 | 18 | Migrate remaining content | Old slugs kept; redirect map written |

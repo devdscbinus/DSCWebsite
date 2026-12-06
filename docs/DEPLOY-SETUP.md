@@ -25,7 +25,8 @@ Config lives in the repo: [`wrangler.jsonc`](../wrangler.jsonc) (Worker name, `d
 | Deploy command | `npx wrangler deploy` |
 | Root directory | `/` |
 
-5. Deploy. Check the build log uses Node ≥ 22.23.4 (the repo's `.nvmrc` says 24). *TODO: record the Node version the build used; if it is too old, record the fix here.*
+5. Worker → Settings → Build → **Variables and secrets** (build variables, not runtime ones): add `SITE_URL` = `https://dscwebsite.<subdomain>.workers.dev` (no trailing slash). At launch, change it to the club domain and rebuild; nothing in the code changes. Check: the production page source has `<link rel="canonical" href="<SITE_URL>/">` and `/sitemap.xml` lists URLs on that host.
+6. Deploy. Check the build log uses Node ≥ 22.23.4 (the repo's `.nvmrc` says 24). *TODO: record the Node version the build used; if it is too old, record the fix here.*
 
 ## 2. Preview per pull request
 

@@ -9,11 +9,9 @@ import SplitTitle from '../../components/shell/SplitTitle.astro';
 import Chip from '../../components/shell/Chip.astro';
 import ListRow from '../../components/shell/ListRow.astro';
 import ScanLine from '../../components/shell/ScanLine.astro';
-import OgMeta from '../../components/shell/OgMeta.astro';
 import PersonGrid from '../../components/team/PersonGrid.astro';
 import { getDepartments, getPeople, eventsRunBy } from '../../lib/people';
-import { getSite } from '../../lib/content';
-import { EVENT_TYPE_LABELS, formatEventRange, pickOgImage } from '../../lib/events';
+import { EVENT_TYPE_LABELS, formatEventRange } from '../../lib/events';
 import { currentMembers, departmentHead, pastGenerations } from '../../lib/team';
 
 export const getStaticPaths = (async () => {
@@ -28,11 +26,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { department } = Astro.props;
 const { data } = department;
 
-const [people, events, site] = await Promise.all([
-  getPeople(),
-  eventsRunBy(department.id),
-  getSite(),
-]);
+const [people, events] = await Promise.all([getPeople(), eventsRunBy(department.id)]);
 const head = departmentHead(people, department.id);
 const members = currentMembers(people, department.id);
 const rest = members.filter((p) => p.id !== head?.id);
@@ -48,10 +42,6 @@ const eventsNum = num();
 
 const description =
   data.description ?? `${data.name} at the Data Science Club BINUS University: people and events.`;
-const og = pickOgImage({
-  siteDefault: site.defaultOgImage,
-  siteDefaultAlt: site.defaultOgImageAlt,
-});
 ---
 
 <PageShell
@@ -63,10 +53,6 @@ const og = pickOgImage({
     lines: ["Click a portrait to see someone's profile.", 'More on /team.'],
   }}
 >
-  <Fragment slot="head">
-    <OgMeta title={`${data.name} · Team`} description={description} image={og} />
-  </Fragment>
-
   <section class="d-hero frame" data-hero>
     <nav aria-label="Breadcrumb">
       <ol class="crumbs dsc-label">

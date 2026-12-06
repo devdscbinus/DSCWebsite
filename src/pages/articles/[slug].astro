@@ -16,6 +16,8 @@ import ArticleCard from '../../components/articles/ArticleCard.astro';
 import { profileHref } from '../../lib/team';
 import { authorOf, formatDate, getArticles, relatedEventOf } from '../../lib/articles';
 import { keepReading, readingMinutes } from '../../lib/article-filter';
+import { entryOgImage } from '../../lib/og';
+import { absoluteUrl } from '../../lib/seo';
 
 export const getStaticPaths = (async () => {
   const articles = await getArticles();
@@ -36,9 +38,10 @@ const more = keepReading(article, articles);
 const minutes = readingMinutes(article.body ?? '');
 const isoDate = data.date.toISOString().slice(0, 10);
 
-// Share links point at the canonical URL once `site` is set; the script below swaps in
-// the page's own address in the browser either way.
-const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+// Share links point at the canonical URL; the script below swaps in the page's own
+// address in the browser (previews, the placeholder `site` of local builds).
+const url = absoluteUrl(Astro.url.pathname, Astro.site!);
+const og = await entryOgImage(data);
 const share = {
   linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
   whatsapp: `https://wa.me/?text=${encodeURIComponent(`${data.title} ${url}`)}`,
@@ -58,6 +61,8 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
   title={data.title}
   description={data.summary}
   level="read"
+  ogType="article"
+  ogImage={og}
   dabby={{
     appear: 0.7,
     lines: [
