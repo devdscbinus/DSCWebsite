@@ -23,7 +23,7 @@ modules:
       - file: ../../assets/events/expo-dsc-2026/05.webp
         alt: EXPO DSC 2026, photo 5 of 5
 oldPath: /2026/08/21/expo-dsc-2026/
-draft: true
+draft: false
 ---
 
 TODO: copy the recap from the old article.
