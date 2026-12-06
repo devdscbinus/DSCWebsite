@@ -1,0 +1,35 @@
+---
+// Open Graph / Twitter meta for a detail page; goes in PageShell's `head` slot.
+// The image URL must be absolute, so image tags appear only once `site` is set in
+// astro.config.mjs (docs/CONTENT-MODEL.md#og-images). Pick the image with pickOgImage().
+import type { OgImage } from '../../lib/events';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  image?: OgImage;
+}
+
+const { title, description, type = 'website', image } = Astro.props;
+const site = Astro.site;
+const url = site ? new URL(Astro.url.pathname, site).href : undefined;
+const imageUrl = site && image ? new URL(image.src, site).href : undefined;
+---
+
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content="DSC BINUS" />
+{url && <meta property="og:url" content={url} />}
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+{imageUrl && image && (
+  <>
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={image.alt} />
+  </>
+)}

@@ -1,0 +1,102 @@
+---
+// (10) Partners & sponsors: logo tiles, grouped by tier when tiers are set.
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'partners'>;
+const { module, id } = Astro.props;
+const tiers = new Map<string, typeof module.partners>();
+for (const p of module.partners) {
+  const key = p.tier ?? '';
+  tiers.set(key, [...(tiers.get(key) ?? []), p]);
+}
+---
+
+<Section id={id} label={MODULE_LABELS['partners']} heading="With thanks to">
+  {[...tiers].map(([tier, partners]) => (
+    <div class="tier">
+      {tier && <h3 class="dsc-label tier-h">{tier}</h3>}
+      <ul class="mod-list logos">
+        {partners.map((p) => {
+          const inner =
+            p.logo && p.logoAlt ? (
+              <Image src={p.logo} alt={p.logoAlt} height={64} />
+            ) : (
+              <span class="pname">{p.name}</span>
+            );
+          return (
+            <li class="logo" data-reveal="up">
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  {inner}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                inner
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</Section>
+
+<style>
+  .tier + .tier {
+    margin-top: var(--space-lg);
+  }
+
+  .tier-h {
+    margin-bottom: var(--space-sm);
+  }
+
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-sm);
+  }
+
+  .logo,
+  .logo a {
+    display: grid;
+    place-items: center;
+    min-height: 7rem;
+  }
+
+  .logo {
+    background: var(--surface-glass);
+    border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .logo:hover {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .logo a {
+    width: 100%;
+    padding: var(--space-sm);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .logo :global(img) {
+    max-width: 100%;
+    height: auto;
+    max-height: 4rem;
+    object-fit: contain;
+  }
+
+  .pname {
+    padding: var(--space-sm);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    text-align: center;
+    color: var(--text-primary);
+  }
+</style>

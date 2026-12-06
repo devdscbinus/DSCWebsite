@@ -1,0 +1,23 @@
+---
+// (26) Interactive showpiece: a developer-built component from src/components/showpieces/,
+// looked up in the showpiece registry. An unknown name fails the build.
+import { showpieceFor } from '../showpieces';
+import type { ModuleProps } from './types';
+
+type Props = ModuleProps<'showpiece'>;
+const { module, event, id } = Astro.props;
+const Component = showpieceFor(module.component, event.id);
+const props = Object.fromEntries(module.props.map((p) => [p.key, p.value]));
+---
+
+<section id={id} class="showpiece" aria-label={`Showpiece: ${module.component}`}>
+  <Component {...props} />
+</section>
+
+<style>
+  .showpiece {
+    counter-increment: module;
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--line-strong);
+  }
+</style>

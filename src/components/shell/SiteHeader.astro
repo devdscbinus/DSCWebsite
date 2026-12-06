@@ -1,13 +1,10 @@
 ---
-// Site header: over the hero it shows the logo, nav and a small "Join us" button;
+// Site header: over the hero it shows the logo, nav and a small "Join us" link (/join);
 // after the hero it floats as text only with legible-text shadows (motion.ts sets
 // `data-floating`). The progress bar sits on top.
 import { Image } from 'astro:assets';
 import logo from '../../assets/brand/dsc-logo-dark.png';
 import { MAIN_NAV, isCurrent } from '../../lib/nav';
-import { getSite } from '../../lib/content';
-
-const site = await getSite();
 const path = Astro.url.pathname;
 ---
 
@@ -31,8 +28,13 @@ const path = Astro.url.pathname;
         </li>
       ))}
       <li>
-        <a class="join" href={site.joinUrl} rel="noopener noreferrer" target="_blank">
-          Join us <span class="visually-hidden">(opens the BINUS registration site)</span>
+        <a
+          class="join"
+          href="/join"
+          aria-current={isCurrent('/join', path) ? 'page' : undefined}
+          data-label="Join"
+        >
+          Join us
         </a>
       </li>
     </ul>

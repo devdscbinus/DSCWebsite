@@ -1,0 +1,30 @@
+---
+// (14) Rules & guidebook: rich text and PDF downloads under /files/.
+import Section from './Section.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'rules'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['rules']} heading="The rules" prose>
+  <div class="rich" set:html={renderMarkdown(module.body)} />
+  {module.files.length > 0 && (
+    <ul class="mod-list files">
+      {module.files.map((f) => (
+        <li>
+          <a class="text-link" href={f.file} download>
+            {f.label} (PDF)
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Section>
+
+<style>
+  .files {
+    margin-top: var(--space-md);
+  }
+</style>

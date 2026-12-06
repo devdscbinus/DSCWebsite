@@ -29,16 +29,18 @@ General rules:
 | `body` | markdown | |
 | `ogImage?` + `ogImageAlt` | path under `/og/` | See OG images below |
 | `layout` | select | `standard` (default) / `flagship` |
-| `theme?` | group, flagship only | `accent` (`neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber`), `heroVariant` (image / video / gradient / interactive), `pattern` (none / grid / scanlines / dots), `fonts` (default / mono-display); maps to CSS custom properties in slice 10. Refused on `standard` |
+| `theme?` | group, flagship only | `accent` (`neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber`), `heroVariant` (image / video / gradient / interactive), `pattern` (none / grid / scanlines / dots), `fonts` (default / mono-display); `accent` maps to `--accent` (decoration only, see DESIGN.md). Refused on `standard` |
 | `modules[]` | typed list | See Event modules |
 | `oldPath?` | text | Old article path, for the redirect map |
 | `draft` | toggle | Default off |
 
-Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_template-seminar`, `_template-flagship`.
+Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_template-seminar`, `_template-flagship` (in `src/content/events/`, `draft: true`, unknowns `TODO`; validated like any entry, never built).
+
+Pages: `/events` and `/events/<slug>` (published only). A developer can replace one event's page with `src/components/event-pages/<slug>.astro` (gets `event` and `site`).
 
 ### Event modules
 
-`modules` is a Sveltia list with variable `types` (the `type` key); each item has a `hidden` toggle (default off). One component per type in `src/components/event-modules/<Type>.astro`, joined by a registry map; validated by a zod discriminated union so a malformed or unknown module fails the build. Every image in a module needs its alt text.
+`modules` is a Sveltia list with variable `types` (the `type` key); each item has a `hidden` toggle (default off). One component per type in `src/components/event-modules/<Type>.astro`, joined by a registry map (`event-modules/index.ts`; `astro check` fails when a type has no component); validated by a zod discriminated union so a malformed or unknown module fails the build. Every image in a module needs its alt text.
 
 | # | Type | `type` key | Main fields | Phase |
 | --- | --- | --- | --- | --- |
@@ -67,8 +69,10 @@ Preset drafts to duplicate: `_template-workshop`, `_template-competition`, `_tem
 | 23 | Contact person | `contact` | name, role, email / instagram / whatsapp | Before |
 | 24 | Social embed | `social-embed` | post url (Instagram / TikTok) | All |
 | 25 | Related | `related` | events[], articles[] (relations) | After |
-| 26 | Interactive showpiece | `showpiece` | component (PascalCase name in `src/components/showpieces/`), props[] (key, value) | All |
+| 26 | Interactive showpiece | `showpiece` | component (PascalCase name registered in `src/components/showpieces/index.ts`; an unknown name fails the build), props[] (key, value) | All |
 | 27 | Custom section | `custom` | heading, body (rich text), image + imageAlt, alignment (left / right / center) | All |
+
+Rendering notes: rich-text fields in modules use a small safe Markdown subset (`src/lib/markdown.ts`: paragraphs, lists, `###` headings, bold, italic, code, links). Hero `video` and `interactive` variants draw the gradient until the hero gets a source field. Video and Social embed render as outbound links, not players or embeds (no third-party scripts). Highlights' `icon` is not shown until an icon set is chosen. Committee names are plain text until Profiles exist; Related articles are plain text until `/articles` exists.
 
 ### OG images (events, articles, projects, publications)
 
@@ -173,7 +177,7 @@ Badge text: "Verified by DSC Research" linking to `site.researchVerifyHelp` (a U
 
 ## site (single file)
 
-`src/content/site/site.yaml`, read with `getSite()`: tagline, `heroText` (Home hero subtext and statement), `founded` (year, e.g. 2022), vision, mission[], values[], benefits[] (title, description), email, socials{instagram, tiktok, youtube, linkedin}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text; optional screenshot later), `tiers[]` (exactly Member, Activist, Pengurus: name, requirement, applyMethod), `recruitmentOpen`, `contactEnquiryTypes[]`, `contactMessages` (success, error), `defaultOgImage?` + `defaultOgImageAlt`, `assetsHelpText?`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro?`, `researchSubmitUrl?`, `researchVerifyHelp?`.
+`src/content/site/site.yaml`, read with `getSite()`: tagline, `heroText` (Home hero subtext and statement), `founded` (year, e.g. 2022), vision, mission[], values[], benefits[] (title, description), email, socials{instagram, tiktok, youtube, linkedin}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text; optional screenshot later), `joinFaq[]` (question, answer; `/join` leaves the FAQ out while empty), `tiers[]` (exactly Member, Activist, Pengurus: name, requirement, applyMethod), `recruitmentOpen`, `contactEnquiryTypes[]`, `contactMessages` (success, error), `defaultOgImage?` + `defaultOgImageAlt`, `assetsHelpText?`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro?`, `researchSubmitUrl?`, `researchVerifyHelp?`.
 
 ## Membership tiers
 

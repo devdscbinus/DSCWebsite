@@ -35,7 +35,7 @@ No success/warning colors: write states in words ("Registration open", "Closing 
 
 Reading pages sit on `surface-deep` or `surface-deeper`; on `surface-ocean`, `text-secondary` is only 5.0:1 and `text-muted` 4.5:1.
 
-Flagship event themes swap surface and neon values only (name + values), keep the text contrast pairs, and leave orange to Dabby. None defined yet.
+Flagship event themes keep every text color and surface; the theme's `accent` (a token name: `neon-cyan`, `neon-ice`, `dabby-orange`, `dabby-amber`) becomes `--accent` on the event page and only feeds decoration: hero glow, section hairlines, side-panel glow, the background pattern (grid / scanlines / dots) and scan lines. Orange accents are therefore never text (D33). `fonts: mono-display` sets headings in JetBrains Mono.
 
 ## Typography
 
@@ -74,7 +74,7 @@ Site header and footer; page hero (section label like "(01) Research", letter-ri
 
 Built in slice 7 (issue #8), in `src/components/shell/`: `SiteHeader`, `SiteFooter`, `PageHero`, `SplitTitle` (letter rise; screen readers get the plain text once), `ListRow` + `RowPreview`, `FilterGroup` (toggle buttons with `aria-pressed`), `GlassCard`, `Chip`, `StatusBadge`, `Button`, `DetailLayout`, `ScanLine` (slice 9; the glowing rule that opens a section), `Dabby`. `src/layouts/PageShell.astro` wraps every page (Home too, since slice 8) with them plus the page wipe, custom cursor and ambient light; `src/scripts/motion.ts` is the single animation loop. Elements opt in with attributes: `data-reveal="up|chars|line|scramble|photo"` (`photo`: the frame clips, its child and the image counter-move so the picture is uncovered from the bottom; transform only), `.tilt`, `.magnet`, `data-cursor="Label"`, `data-label` (wipe text); a canvas sets the labelled cursor with `setCursor()`.
 
-- Header and footer link only to pages that exist (`src/lib/nav.ts`); each page slice adds its link. Below 640px the header keeps only the logo and "Join us" (mockup). "Join us" opens `site.joinUrl` until `/join` exists.
+- Header and footer link only to pages that exist (`src/lib/nav.ts`); each page slice adds its link. Below 640px the header keeps only the logo and "Join us" (mockup). "Join us" links to `/join` (slice 13); the register buttons there open `site.joinUrl`.
 - Reveals hide content only once JS runs (`html.js`, set inline in the head); reduced motion adds `html.static` before first paint.
 - Dabby on inner pages: 64px, lower right, appears once the hero is scrolled past (Browse) or at 70% (Read), greets once, cycles lines on poke. The footer leaves room so he never covers its base row.
 
@@ -109,13 +109,22 @@ All levels keep the floating header, page wipe, custom cursor, progress bar, foo
 | `/research` (pilot) | Hero: small data network, one node per publication (filled = verified, ring = unreviewed); featured glass card; filter chips (year, type, keyword, status) over rows with abstract preview; "How we verify" as two labelled cards (Verified, Unreviewed); outlined PUBLISH with four submit steps + form button | Network nodes: hover shows title, click opens |
 | `/research/<slug>` | Abstract column on `surface-deep`; sticky panel with PDF/DOI, keywords, badge; Cite box (APA/BibTeX tabs, copy → "Copied"); related rows | — |
 | `/projects` | Same pattern; covers unclip upward; stack chips. Detail: problem, data, approach, result | Scan line draws between case-study sections |
-| `/events` | Upcoming in Home's sideways card strip; past as rows grouped by year | Running chip + countdown for "Registration closes" |
+| `/events` | Upcoming in a sideways card strip (scroll-snap, prev/next; not pinned, since Browse has no long pins); past as rows grouped by year, the outlined year filling with neon as it scrolls in | Running chip + countdown for "Registration closes" |
+| `/events/<slug>` | Hero (from the `hero` module or a default), body and modules in the reading column, numbered (01)…; sticky panel with facts, the running chip and a Register button | — |
 | `/articles` | Featured article + rows; detail is the calmest page | Reading progress bar |
 | `/team`, `/team/<dept>` | Departments as glass cards; head, members, past generations | Portrait cards tilt; department names light up on scroll |
 | `/people/<slug>` | Photo, role history rows, publications, contacts | Reveals only |
 | `/about` | Pinned vision with words lighting up, numbered missions, values as glass cards | Partners marquee |
 | `/join` | Most energetic inner page: cycling line, three tier cards, registration steps lighting in order | Pinned JOIN at the end; Dabby's biggest appearance |
 | `/contact`, `/assets`, `/about-site` | Underline inputs that glow on focus, file rows | None |
+
+### About and Join (slice 13, issue #14)
+
+Both are Browse pages; `src/scripts/scenes.ts` runs their one pinned scene each and the cycling line on the shared loop (same `html.pins` rule as Home: screens ≥ 520px tall, no reduced motion).
+
+- `/about`: hero with figures (founded, missions, campuses), who we are, pinned vision (`site.vision`, words light up), numbered missions, values as glass cards, campus cards, partners marquee (names from `site.partners`, a plain list for screen readers, pauses on hover, still with reduced motion), call to `/join`.
+- `/join`: cycling line and "Register on BINUS", why join (`site.benefits` as glass cards), three Tier cards (Member gets the BINUS button; Activist and Pengurus show their open Recruitment or "No open recruitment right now" + Instagram), how to register (`site.joinSteps`, then "Go to the BINUS site"), alumni quotes (published testimonials), FAQ (`site.joinFaq`, native `<details>`), pinned JOIN scaling up with Dabby at 96px beside it.
+- Sections without content (values, partners, benefits, steps, alumni, FAQ) are left out and the numbering follows (`sectionNumbers()` in `src/lib/join.ts`).
 
 ## Home hero
 

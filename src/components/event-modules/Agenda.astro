@@ -1,0 +1,75 @@
+---
+// (8) Agenda: rows grouped by day (items without a day form one group).
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'agenda'>;
+const { module, id } = Astro.props;
+const days = new Map<string, typeof module.items>();
+for (const item of module.items) {
+  const key = item.day ?? '';
+  days.set(key, [...(days.get(key) ?? []), item]);
+}
+---
+
+<Section id={id} label={MODULE_LABELS['agenda']} heading="The schedule">
+  {[...days].map(([day, items]) => (
+    <div class="day">
+      {day && <h3 class="day-h">{day}</h3>}
+      <ol class="mod-list">
+        {items.map((item) => (
+          <li class="slot" data-reveal="up">
+            <span class="time dsc-label">{item.time ?? ''}</span>
+            <span class="what">
+              <span class="title">{item.title}</span>
+              {(item.speaker || item.location) && (
+                <span class="sub">{[item.speaker, item.location].filter(Boolean).join(' · ')}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</Section>
+
+<style>
+  .day + .day {
+    margin-top: var(--space-lg);
+  }
+
+  .day-h {
+    margin-bottom: var(--space-sm);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .slot {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .time {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .what {
+    display: grid;
+    gap: 2px;
+  }
+
+  .title {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .sub {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+</style>

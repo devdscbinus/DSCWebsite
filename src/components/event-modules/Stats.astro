@@ -1,0 +1,44 @@
+---
+// (16) Recap stats: figures as written by editors (text, so "100+" works).
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'stats'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['stats']} heading="In numbers">
+  <!-- Label first for screen readers; the figure shows on top. -->
+  <dl class="stats">
+    {module.stats.map((s) => (
+      <div data-reveal="up">
+        <dt class="dsc-label">{s.label}</dt>
+        <dd class="v dsc-neon">{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+</Section>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-lg);
+    margin: 0;
+  }
+
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-xs);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .v {
+    margin: 0;
+    font: var(--figure-xl);
+    letter-spacing: var(--figure-xl-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

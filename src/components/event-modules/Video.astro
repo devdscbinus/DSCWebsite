@@ -1,0 +1,83 @@
+---
+// (18) Video: poster and an outbound link. No embedded player (no third-party
+// scripts or trackers on the public site, AGENTS.md).
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'video'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['video']} heading={module.title}>
+  <a class="video" href={module.url} target="_blank" rel="noopener noreferrer" data-cursor="Play">
+    <span class="poster">
+      {module.poster && module.posterAlt ? (
+        <Image
+          src={module.poster}
+          alt={module.posterAlt!}
+          widths={[640, 1280]}
+          sizes="(min-width: 1024px) 60vw, 100vw"
+        />
+      ) : (
+        <span class="dsc-label">Video</span>
+      )}
+      <span class="play" aria-hidden="true">
+        ▶
+      </span>
+    </span>
+    <span class="watch text-link">
+      Watch the video<span class="visually-hidden"> (opens in a new tab)</span>
+    </span>
+  </a>
+</Section>
+
+<style>
+  .video {
+    display: block;
+    max-width: 52rem;
+  }
+
+  .poster {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+    border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .poster :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video:hover .poster,
+  .video:focus-visible .poster {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: var(--text-primary);
+    color: var(--on-light);
+    font: var(--headline-sm);
+    box-shadow: var(--glow-lg);
+  }
+
+  .watch {
+    margin-top: var(--space-md);
+  }
+</style>

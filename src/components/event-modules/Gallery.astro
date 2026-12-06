@@ -1,0 +1,98 @@
+---
+// (17) Photo gallery: grid, masonry (CSS columns) or carousel (scroll-snap strip).
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'gallery'>;
+const { module, id } = Astro.props;
+const carousel = module.layout === 'carousel';
+---
+
+<Section id={id} label={MODULE_LABELS['gallery']} heading="Moments">
+  <ul
+    class:list={['mod-list', 'gallery', module.layout]}
+    aria-label={carousel ? 'Photos, scroll sideways' : undefined}
+  >
+    {module.images.map((img) => (
+      <li>
+        <figure>
+          <div class="frame-photo" data-reveal="photo">
+            <div>
+              <Image
+                src={img.file}
+                alt={img.alt}
+                widths={[480, 960]}
+                sizes="(min-width: 1024px) 33vw, 100vw"
+              />
+            </div>
+          </div>
+          {img.caption && <figcaption class="dsc-label">{img.caption}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  .frame-photo {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+  }
+
+  .frame-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--space-xs);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-md);
+  }
+
+  .grid .frame-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .grid .frame-photo > div,
+  .grid .frame-photo :global(img) {
+    height: 100%;
+  }
+
+  .grid .frame-photo :global(img) {
+    object-fit: cover;
+  }
+
+  .masonry {
+    columns: 18rem;
+    column-gap: var(--space-md);
+  }
+
+  .masonry li {
+    break-inside: avoid;
+    margin-bottom: var(--space-md);
+  }
+
+  .carousel {
+    display: flex;
+    gap: var(--space-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-sm);
+  }
+
+  .carousel li {
+    flex: 0 0 min(80%, 28rem);
+    scroll-snap-align: start;
+  }
+</style>

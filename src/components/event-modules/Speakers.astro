@@ -1,0 +1,94 @@
+---
+// (9) Speakers & mentors: portrait cards; a placeholder until a photo exists.
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'speakers'>;
+const { module, id } = Astro.props;
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+---
+
+<Section id={id} label={MODULE_LABELS['speakers']} heading="Who you’ll hear">
+  <ul class="mod-list people">
+    {module.people.map((p) => (
+      <li class="person" data-reveal="up">
+        <div class="photo tilt">
+          {p.photo && p.photoAlt ? (
+            <Image src={p.photo} alt={p.photoAlt} width={480} />
+          ) : (
+            <span class="avatar" aria-hidden="true">
+              {initials(p.name)}
+            </span>
+          )}
+        </div>
+        <h3 class="name">{p.name}</h3>
+        {(p.title || p.organization) && (
+          <p class="role">{[p.title, p.organization].filter(Boolean).join(', ')}</p>
+        )}
+        {p.bio && <p class="bio">{p.bio}</p>}
+        {p.linkedin && (
+          <a class="text-link" href={p.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn<span class="visually-hidden"> of {p.name} (opens in a new tab)</span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-lg) var(--space-md);
+  }
+
+  .person {
+    max-width: 20rem;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+
+  .photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    margin-bottom: var(--space-xs);
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+    border: 1px solid var(--line-strong);
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatar {
+    font: var(--figure-xl);
+    color: var(--text-primary);
+  }
+
+  .name {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .role,
+  .bio {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  .role {
+    color: var(--text-primary);
+  }
+</style>
