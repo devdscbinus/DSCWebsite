@@ -10,6 +10,18 @@ coverAlt: Outventure Group Photo
 seoDescription: outventure dsc events 2026
 layout: standard
 oldPath: /2026/05/03/outventure-dsc-2026-thrive-as-one/
+modules:
+  - type: gallery
+    layout: grid
+    images:
+      - file: ../../assets/events/outventure-dsc-2026-thrive-as-one/01.webp
+        alt: "Outventure DSC 2026: Thrive as One, photo 1 of 4"
+      - file: ../../assets/events/outventure-dsc-2026-thrive-as-one/02.webp
+        alt: "Outventure DSC 2026: Thrive as One, photo 2 of 4"
+      - file: ../../assets/events/outventure-dsc-2026-thrive-as-one/03.webp
+        alt: "Outventure DSC 2026: Thrive as One, photo 3 of 4"
+      - file: ../../assets/events/outventure-dsc-2026-thrive-as-one/04.webp
+        alt: "Outventure DSC 2026: Thrive as One, photo 4 of 4"
 draft: false
 ---
 
