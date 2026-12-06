@@ -8,6 +8,7 @@ import SiteHeader from '../components/shell/SiteHeader.astro';
 import SiteFooter from '../components/shell/SiteFooter.astro';
 import RowPreview from '../components/shell/RowPreview.astro';
 import Dabby from '../components/shell/Dabby.astro';
+import type { OgImage } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -16,12 +17,21 @@ interface Props {
   /** Show: Home only. Browse: background reads as ocean. Read: deeper reading ground. */
   level: 'show' | 'browse' | 'read';
   dabby?: { lines: string[]; appear: 'after-hero' | number };
+  /** Open Graph type and image, passed to BaseLayout (OgMeta). */
+  ogType?: 'website' | 'article';
+  ogImage?: OgImage;
 }
 
-const { title, description, noindex, level, dabby } = Astro.props;
+const { title, description, noindex, level, dabby, ogType, ogImage } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex}>
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={noindex}
+  ogType={ogType}
+  ogImage={ogImage}
+>
   <slot name="head" slot="head" />
   <Fragment slot="header">
     <div class="ambient" aria-hidden="true">

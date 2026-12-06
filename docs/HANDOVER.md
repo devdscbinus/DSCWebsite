@@ -46,11 +46,32 @@ Pushes to `main` deploy; every PR branch gets a preview URL; rollback and the de
 
 ## 8. Domain, DNS and email
 
-*TODO:* every DNS record and its purpose (site, Resend SPF/DKIM). If the domain lapses the site and contact email stop. Registrar and renewal details: restricted note.
+If the domain lapses the site and contact email stop. Registrar and renewal details: restricted note. The domain is not bought yet (#23); fill in the values below at launch (#24), copied from the Cloudflare and Resend dashboards, never guessed.
+
+| Record | Type | Name | Purpose | Added by |
+| --- | --- | --- | --- | --- |
+| Site | *TODO* (created by Cloudflare) | `@` (and `www` if used) | Serves the site: Worker → Settings → Domains & Routes → **Add custom domain** | Cloudflare |
+| Resend SPF | *TODO* (as Resend shows) | *TODO* | Lets Resend send as the domain | Copy from Resend → Domains |
+| Resend DKIM | TXT | *TODO* | Signs contact-form email | Copy from Resend → Domains |
+| DMARC | TXT | `_dmarc` | *TODO* (policy, optional at first) | Web team |
+| Search Console | TXT | `@` | Domain property verification (§9) | Copy from Search Console |
+
+Settings that change at launch, all outside the code:
+
+- `SITE_URL` (Workers Builds build variable) → `https://<domain>`, then rebuild ([DEPLOY-SETUP.md](DEPLOY-SETUP.md#1-connect-the-repo)).
+- `CONTACT_FROM` (Worker runtime secret) → an address on the verified domain instead of `onboarding@resend.dev`, once Resend shows the domain as verified.
+- `ALLOWED_DOMAINS` on the `sveltia-cms-auth` Worker → add the domain ([CMS-SETUP.md](CMS-SETUP.md)).
+- Turnstile → add the domain to the widget's hostnames.
 
 ## 9. SEO and analytics
 
-*TODO:* Search Console property, sitemap, old-URL redirect map, Cloudflare Web Analytics limits, how to check indexing.
+How it is built: [ARCHITECTURE.md](ARCHITECTURE.md#seo). The sitemap is `/sitemap.xml` and updates on every build; `/robots.txt` points at it.
+
+- **Search Console:** a *Domain* property for the club domain, owned by the club Google account, verified with the DNS TXT record in §8. Submit `https://<domain>/sitemap.xml` under Sitemaps. The `workers.dev` URL is `noindex` and gets no property.
+- **Check indexing:** Search Console → URL Inspection for one page (Request indexing after a big change); Pages report for what is excluded and why. `/assets` and Profiles whose `indexable` is off are excluded on purpose (`noindex`). A quick look: search `site:<domain>`.
+- **Is a page in the sitemap?** Open `/sitemap.xml`. A Profile appears only with "Show in search engines" on; drafts never appear.
+- **Old-URL redirect map:** *TODO* (#19); sent to the BINUS student-activity admins with the 301 request (#24).
+- **Cloudflare Web Analytics:** *TODO* (#17).
 
 ## 10. Design system
 

@@ -6,12 +6,10 @@
 // Event JSON-LD and OG meta in the head. docs/CONTENT-MODEL.md#events
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
-import { getImage } from 'astro:assets';
 import PageShell from '../../layouts/PageShell.astro';
 import DetailLayout from '../../components/shell/DetailLayout.astro';
 import GlassCard from '../../components/shell/GlassCard.astro';
 import Button from '../../components/shell/Button.astro';
-import OgMeta from '../../components/shell/OgMeta.astro';
 import RegistrationChip from '../../components/events/RegistrationChip.astro';
 import Hero from '../../components/event-modules/Hero.astro';
 import { moduleComponent, sectionIds } from '../../components/event-modules';
@@ -21,11 +19,11 @@ import {
   EVENT_TYPE_LABELS,
   eventJsonLd,
   formatEventDateTime,
-  jsonLdHtml,
-  pickOgImage,
   themeStyle,
   visibleModules,
 } from '../../lib/events';
+import { entryOgImage } from '../../lib/og';
+import { absoluteUrl, jsonLdHtml, ORGANIZATION_NAME } from '../../lib/seo';
 
 export const getStaticPaths = (async () => {
   const events = await getPublished('events');
@@ -74,17 +72,8 @@ const description = data.seoDescription ?? data.summary;
 const place = [data.venue, data.campus && `${data.campus} campus`].filter(Boolean).join(', ');
 
 // OG image: ogImage → cover (cropped to 1200×630 JPG) → site default.
-const coverOg = data.cover
-  ? await getImage({ src: data.cover, width: 1200, height: 630, format: 'jpg', fit: 'cover' })
-  : undefined;
-const og = pickOgImage({
-  ogImage: data.ogImage,
-  ogImageAlt: data.ogImageAlt,
-  cover: coverOg ? { src: coverOg.src, alt: data.coverAlt } : undefined,
-  siteDefault: site.defaultOgImage,
-  siteDefaultAlt: site.defaultOgImageAlt,
-});
-const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const og = await entryOgImage(data);
+const abs = (path: string) => absoluteUrl(path, Astro.site!);
 const jsonLd = eventJsonLd({
   title: data.title,
   description,
@@ -100,7 +89,7 @@ const jsonLd = eventJsonLd({
     deadline: registration.deadline,
     feeText: registration.feeText,
   },
-  organizer: { name: 'Data Science Club BINUS University', url: abs('/') },
+  organizer: { name: ORGANIZATION_NAME, url: abs('/') },
 });
 ---
 
@@ -111,6 +100,7 @@ const jsonLd = eventJsonLd({
     title={data.title}
     description={description}
     level="read"
+    ogImage={og}
     dabby={{
       appear: 0.7,
       lines: [
@@ -120,7 +110,6 @@ const jsonLd = eventJsonLd({
     }}
   >
     <Fragment slot="head">
-      <OgMeta title={data.title} description={description} image={og} />
       <script type="application/ld+json" set:html={jsonLdHtml(jsonLd)} />
     </Fragment>
 

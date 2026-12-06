@@ -155,35 +155,6 @@ export function themeStyle(theme: EventTheme | undefined) {
 }
 
 // ---------------------------------------------------------------------------
-// Open Graph image: ogImage → cover → site default (docs/CONTENT-MODEL.md)
-// ---------------------------------------------------------------------------
-
-export interface OgImage {
-  /** Site path (`/og/...` or a built asset path); made absolute by the page. */
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-}
-
-export function pickOgImage(candidates: {
-  ogImage?: string;
-  ogImageAlt?: string;
-  cover?: { src: string; alt?: string };
-  siteDefault?: string;
-  siteDefaultAlt?: string;
-}): OgImage | undefined {
-  const size = { width: 1200, height: 630 };
-  if (candidates.ogImage)
-    return { src: candidates.ogImage, alt: candidates.ogImageAlt ?? '', ...size };
-  if (candidates.cover)
-    return { src: candidates.cover.src, alt: candidates.cover.alt ?? '', ...size };
-  if (candidates.siteDefault)
-    return { src: candidates.siteDefault, alt: candidates.siteDefaultAlt ?? '', ...size };
-  return undefined;
-}
-
-// ---------------------------------------------------------------------------
 // Event JSON-LD (schema.org/Event), from filled fields only
 // ---------------------------------------------------------------------------
 
@@ -229,6 +200,3 @@ export function eventJsonLd(e: EventLdInput): Record<string, unknown> {
   }
   return ld;
 }
-
-/** JSON for a `<script type="application/ld+json">`, safe against `</script>`. */
-export const jsonLdHtml = (ld: unknown) => JSON.stringify(ld).replaceAll('<', '\\u003c');

@@ -122,6 +122,9 @@ Format: **Decision** — date · status. Reason. Rejected alternatives.
 
 2026-12-06 · accepted. All 27 old events are published with the summary, recap, date and venue taken from their old article (dates are the event dates in the article text, not the post dates), and the gallery photos from the old gallery. The WordPress REST API (`/wp-json/wp/v2/posts`) lists every old post, which is how the five events the seed thought had no article were found. Satria Data 2026 and Waktu DSC Berbuka state no event date, so they keep the post date. Gallery alt text is generic until someone describes the photos. The `/events` e2e test checks the shape of the year groups, not their count, because real events now share the page with the fixtures.
 
+### D39. Own sitemap endpoint; `site` from `SITE_URL` (slice 15, issue #16)
+2026-12-06 · accepted. `/sitemap.xml` and `/robots.txt` are small prerendered endpoints (`src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts`) built from the same content queries as the pages, with the logic in `src/lib/seo.ts` (unit-tested). They read `indexable` directly, so `noindex` Profiles stay out without the config reading content files; no new dependency. `site` is read from the `SITE_URL` build variable: the `workers.dev` URL until launch, then the club domain, so the move is a setting, not a PR (#24). Local and CI builds fall back to `https://example.com`. Organization JSON-LD is on every page. Rejected: `@astrojs/sitemap` (its filter sees URLs only; another dependency), hard-coding the `workers.dev` URL or the unbought domain.
+
 ## Agent skills installed
 
 | Skill | Source | Installed | Notes |

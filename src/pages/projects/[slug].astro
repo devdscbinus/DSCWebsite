@@ -18,6 +18,7 @@ import StatusBadge from '../../components/shell/StatusBadge.astro';
 import { PROJECT_TYPE_LABELS, getProjects, membersOf, publicationsAbout } from '../../lib/projects';
 import { profileHref } from '../../lib/team';
 import { TYPE_LABELS, formatDate, getPublications, statusOf } from '../../lib/research';
+import { entryOgImage } from '../../lib/og';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -33,6 +34,7 @@ const sections = headings.filter((h) => h.depth === 2);
 const members = await membersOf(project);
 const related = publicationsAbout(project, pubs);
 const typeLabel = PROJECT_TYPE_LABELS[data.type];
+const og = await entryOgImage(data);
 const links = [
   data.demoUrl && { label: 'Demo', text: 'Open the demo', href: data.demoUrl },
   data.repoUrl && { label: 'Repo', text: 'View the code', href: data.repoUrl },
@@ -50,6 +52,8 @@ const initials = (name: string) =>
   title={data.title}
   description={data.summary}
   level="read"
+  ogType="article"
+  ogImage={og}
   dabby={{
     appear: 0.7,
     lines: [

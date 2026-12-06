@@ -10,12 +10,9 @@ import GlassCard from '../../components/shell/GlassCard.astro';
 import Button from '../../components/shell/Button.astro';
 import FilterGroup from '../../components/shell/FilterGroup.astro';
 import ScanLine from '../../components/shell/ScanLine.astro';
-import OgMeta from '../../components/shell/OgMeta.astro';
 import LitName from '../../components/team/LitName.astro';
 import PersonGrid from '../../components/team/PersonGrid.astro';
 import { getDepartments, getPeople } from '../../lib/people';
-import { getSite } from '../../lib/content';
-import { pickOgImage } from '../../lib/events';
 import {
   currentMembers,
   departmentHead,
@@ -24,11 +21,7 @@ import {
   teamLead,
 } from '../../lib/team';
 
-const [people, departments, site] = await Promise.all([getPeople(), getDepartments(), getSite()]);
-const og = pickOgImage({
-  siteDefault: site.defaultOgImage,
-  siteDefaultAlt: site.defaultOgImageAlt,
-});
+const [people, departments] = await Promise.all([getPeople(), getDepartments()]);
 const active = departments.filter((d) => d.data.active);
 const retired = departments.filter((d) => !d.data.active);
 const executive = active.find((d) => d.id === 'executive');
@@ -85,10 +78,6 @@ const description =
     ],
   }}
 >
-  <Fragment slot="head">
-    <OgMeta title="Team" description={description} image={og} />
-  </Fragment>
-
   <PageHero
     label="(01) The team"
     title={[{ text: 'The people behind' }, { text: 'DSC.', neon: true, break: true }]}

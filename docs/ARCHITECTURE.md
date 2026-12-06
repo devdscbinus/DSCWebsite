@@ -52,6 +52,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | `CONTACT_FROM` | Verified sender address |
 | `TURNSTILE_SECRET` | Server-side Turnstile verification |
 | (public) Turnstile site key | Client widget. Set in the CMS as `site.turnstileSiteKey`, not as an env var; until it is set, `/contact` shows the club email instead of the form |
+| `SITE_URL` (Workers Builds *build* variable) | The site's public origin, read by `astro.config.mjs` as `site`: canonical URLs, absolute OG images, JSON-LD, robots.txt and the sitemap. The `workers.dev` URL until launch, then the club domain. Unset (local, CI) → `https://example.com` |
 | `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (on the `sveltia-cms-auth` Worker, not this project) | CMS login, see [CMS-SETUP.md](CMS-SETUP.md) |
 | `CF_DEPLOY_HOOK_URL` (GitHub Actions secret) | Daily rebuild via the Workers Builds deploy hook |
@@ -70,9 +71,11 @@ Event status (upcoming/past), Registration CTA closed state, `/join` open recrui
 
 ## SEO
 
-- `@astrojs/sitemap` (excluding `/assets` and `noindex` member pages), canonical URLs, unique `<title>` + meta description per page.
-- Open Graph + Twitter tags with absolute `og:image` URLs and width/height/alt. Per-entry `ogImage` → cover → site default.
-- JSON-LD: Organization (site), Event (events), ScholarlyArticle + Google Scholar `citation_*` meta (publications).
+- `site` comes from `SITE_URL` (see Environment variables), so moving to the club domain is a build-variable change. All absolute URLs go through `absoluteUrl()` in `src/lib/seo.ts`, which adds the trailing slash the built pages use.
+- `/sitemap.xml` is our own endpoint (`src/pages/sitemap.xml.ts`, D39), not `@astrojs/sitemap`: the static pages in `src/pages` minus `/assets`, plus every published event, article, project, publication and department, and Profiles only when `indexable`. No `lastmod`.
+- `/robots.txt` (`src/pages/robots.txt.ts`) allows everything and names the sitemap. `noindex` pages stay crawlable so search engines see the tag; `/admin` and the `workers.dev` host send `X-Robots-Tag: noindex` (`public/_headers`).
+- Every page (`BaseLayout`): canonical URL, unique `<title>` + meta description (an e2e test checks every sitemap page), Open Graph + Twitter tags (`OgMeta`) with absolute `og:image` URLs and width/height/alt. Detail pages pass `ogImage`: per-entry `ogImage` → cover (cropped to 1200×630 JPG, `src/lib/og.ts`) → site default; other pages use the site default. Articles, projects and publications are `og:type` `article`.
+- JSON-LD: Organization on every page (from `site` settings: name, logo, email, founding year, socials), Event (events), ScholarlyArticle + Google Scholar `citation_*` meta (publications).
 - Google Search Console on day one; submit the sitemap.
 - Domain migration: ask BINUS student-activity admins for a 301 from `/datascienceclub/` (or at least a prominent link); map old URLs one to one; put the new domain in all social bios.
 
