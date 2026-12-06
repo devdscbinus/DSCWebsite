@@ -1,51 +1,42 @@
 ---
-title: 'SEMINAR DSC 2026 : FROM DATA TO INTELLIGENCE'
-date: 2026-12-04T10:00:00+07:00
-endDate: 2026-12-04T12:00:00+07:00
-venue: M2CD BINUS @Syahdan / Zoom Platform
-campus: Kemanggisan
+# PRESET: duplicate this entry in the CMS for a new seminar, rename it (the file name
+# is the slug), fill in every TODO, then switch draft off. Turn on the recap modules
+# (Materials, Gallery, Recap stats) after the event.
+title: TODO seminar title
+date: 2026-01-01T19:00:00+07:00 # TODO: start, in WIB
+venue: TODO
+campus: Alam Sutera # TODO: Alam Sutera or Kemanggisan
 type: seminar
-partners:
-  - AISEC
-  - Binus University Kemanggisan
-  - BRAIN Club
-summary: Introduction to Data Science and Agentic AI.
-cover: ../../assets/events/pasted-image-1796568110867.png
-layout: standard
+summary: TODO one or two sentences for cards and search results.
 modules:
   - type: hero
-    hidden: false
     variant: gradient
     buttons:
       - label: Register
         url: '#register'
   - type: registration
-    hidden: false
-    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSehse9IZC9W7HjMKSt0l5hNFpK_x69KGk8T503YlGHu5CtLdA/viewform?pli=1
-    deadline: 2026-01-03T23:59:00+07:00
-    quota: 100
-    feeText: FREE
+    formUrl: https://forms.gle/TODO
+    deadline: 2026-01-01T23:59:00+07:00 # TODO: deadline, in WIB
     buttonLabel: Register
-    closedMessage: Registration is closed.
   - type: overview
-    hidden: false
-    body: Build The Future With Data Science
+    body: TODO the topic and why it matters.
   - type: speakers
-    hidden: false
     people:
-      - name: Mohamad Ridho Farhan
-        title: Business Intelligence Analyst
-        organization: Vardhana International Pacific Group
-        photo: ../../assets/events/pasted-image-1796567748815.png
-        photoAlt: Mohamad Ridho Farhan
-        linkedin: https://id.linkedin.com/in/ridho-farhan-b50257166
-  - type: contact
-    hidden: false
-    name: Venecia
-    whatsapp: '085363373001'
-  - type: contact
-    hidden: false
-    name: Vinson
-    whatsapp: '0895333085781'
-draft: false
+      - name: TODO
+        title: TODO
+        organization: TODO
+  - type: agenda
+    items:
+      - time: '19:00'
+        title: TODO
+  - type: venue
+    address: TODO
+  - type: stats
+    hidden: true
+    stats:
+      - value: TODO
+        label: participants
+draft: true
 ---
+
+TODO: optional longer description (Markdown). Delete this line if the modules say enough.
