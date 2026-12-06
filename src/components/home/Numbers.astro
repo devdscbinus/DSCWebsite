@@ -1,6 +1,7 @@
 ---
 // (02) By the numbers: figures derived from content (src/lib/home.ts), counting up
 // once when they scroll in (src/scripts/home.ts). Screen readers get the final value.
+import ScanLine from '../shell/ScanLine.astro';
 import type { HomeStat } from '../../lib/home';
 
 interface Props {
@@ -12,7 +13,7 @@ const { label, stats } = Astro.props;
 ---
 
 <section id="numbers" class="numbers frame" data-section aria-labelledby="numbers-title">
-  <span class="scan" data-reveal="line" aria-hidden="true"></span>
+  <ScanLine />
   <h2 id="numbers-title" class="dsc-label" data-reveal="scramble">
     {label}
   </h2>
@@ -36,14 +37,6 @@ const { label, stats } = Astro.props;
     position: relative;
     z-index: 1;
     padding-block: var(--space-2xl);
-  }
-
-  .scan {
-    display: block;
-    height: 1px;
-    margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, transparent, var(--text-primary) 50%, transparent);
-    box-shadow: var(--glow-sm);
   }
 
   .grid {

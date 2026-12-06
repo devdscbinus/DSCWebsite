@@ -77,13 +77,21 @@ export function scramble(el: HTMLElement, duration = 450) {
   });
 }
 
+let revealer: IntersectionObserver | undefined;
+
+/** Plays the reveal of an element added after load (e.g. into rendered Markdown). */
+export function observeReveal(el: HTMLElement) {
+  if (revealer) revealer.observe(el);
+  else el.setAttribute('data-in', '');
+}
+
 function initReveals() {
   const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
   if (isStatic() || !('IntersectionObserver' in window)) {
     els.forEach((el) => el.setAttribute('data-in', ''));
     return;
   }
-  const io = new IntersectionObserver(
+  const io = (revealer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -94,7 +102,7 @@ function initReveals() {
       }
     },
     { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-  );
+  ));
   els.forEach((el) => io.observe(el));
 }
 
