@@ -72,6 +72,7 @@ contactEnquiryTypes:
 contactMessages:
   success: Thanks, your message is on its way. We reply by email.
   error: Your message could not be sent. Try again, or reach us on Instagram.
+# turnstileSiteKey: TODO (public site key from Cloudflare → Turnstile; until set, /contact shows the email instead of the form)
 
 # defaultOgImage: TODO (/og/default.jpg, 1200×630)
 assetCategories:
@@ -85,3 +86,6 @@ assetCategories:
 # webTeam: TODO (generation, people, role) for /about-site
 webTeam: []
 # researchIntro, researchSubmitUrl, researchVerifyHelp: TODO
+
+# Public source code; /about-site links it and its issue tracker.
+repoUrl: https://github.com/devdscbinus/DSCWebsite

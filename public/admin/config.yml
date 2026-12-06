@@ -124,6 +124,11 @@ collections:
             fields:
               - { name: success, label: Success, widget: string }
               - { name: error, label: Error, widget: string }
+          - name: turnstileSiteKey
+            label: Turnstile site key
+            widget: string
+            required: false
+            hint: Public key from Cloudflare → Turnstile. Until it is set, /contact shows the club email instead of the form.
           - name: defaultOgImage
             label: Default share image
             widget: string
@@ -169,6 +174,11 @@ collections:
               widget: text,
               required: false,
             }
+          - name: repoUrl
+            label: Source code repository URL
+            widget: string
+            required: false
+            hint: The public GitHub repository. /about-site links its code and issue tracker.
 
   - name: departments
     label: Departments

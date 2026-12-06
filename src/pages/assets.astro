@@ -1,0 +1,521 @@
+---
+// /assets (Read level): catalog of shared files, grouped by `site.assetCategories`.
+// Each entry: access in words, format, owner role, last checked, "May be out of date"
+// after 12 months (computed at build; the daily rebuild keeps it current). Links are
+// plain outbound links to Drive/Canva/Figma, never fetched. `noindex`, kept out of
+// the sitemap, not blocked in robots.txt (docs/PLAN.md#sitemap).
+import { getCollection } from 'astro:content';
+import PageShell from '../layouts/PageShell.astro';
+import PageHero from '../components/shell/PageHero.astro';
+import GlassCard from '../components/shell/GlassCard.astro';
+import Chip from '../components/shell/Chip.astro';
+import FilterGroup from '../components/shell/FilterGroup.astro';
+import ScanLine from '../components/shell/ScanLine.astro';
+import { getSite } from '../lib/content';
+import { groupAssets, isAssetStale } from '../lib/assets';
+import { formatDate } from '../lib/research';
+
+const site = await getSite();
+const entries = await getCollection('assets', ({ data }) => data.visible && !!data.url);
+const now = new Date();
+const assets = entries.map(({ id, data }) => ({
+  id,
+  ...data,
+  url: data.url!,
+  stale: isAssetStale(data.lastChecked, now),
+}));
+const groups = groupAssets(assets, site.assetCategories);
+const shown = groups.flatMap((g) => g.items);
+const ACCESS_LABELS = { public: 'Public', members: 'Members' } as const;
+const counts = {
+  public: shown.filter((a) => a.access === 'public').length,
+  members: shown.filter((a) => a.access === 'members').length,
+};
+const catId = (category: string) => category.toLowerCase().replace(/\s+/g, '-');
+const itemsLabel = (n: number) => (n === 1 ? '1 item' : `${n} items`);
+---
+
+<PageShell
+  title="Digital assets"
+  description="Logos, templates, photos and documents shared by the Data Science Club BINUS University."
+  level="read"
+  noindex
+  dabby={{
+    appear: 0.7,
+    lines: ["Can't open a link? Ask the owner role.", 'Poke me again. I like it.'],
+  }}
+>
+  <PageHero
+    label="(01) Digital assets"
+    title={[{ text: 'Everything the club' }, { text: 'shares.', neon: true, break: true }]}
+    lead="Logos, templates, photos and documents in one place. The files live in Google Drive; this page links to them."
+  >
+    {site.assetsHelpText && (
+      <p class="help">
+        <span class="dsc-label">Need help?</span> {site.assetsHelpText}
+      </p>
+    )}
+  </PageHero>
+
+  <section class="section frame" id="library" aria-labelledby="library-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (02) Library
+    </p>
+    <h2 class="section-title" id="library-title" data-reveal="up">
+      The <em>library.</em>
+    </h2>
+
+    {shown.length > 0 ? (
+      <div class="library" data-asset-filters>
+        <div class="tools">
+          <div class="search">
+            <label class="dsc-label" for="asset-search">
+              Search
+            </label>
+            <input
+              id="asset-search"
+              type="search"
+              placeholder="Logo, template, photos…"
+              autocomplete="off"
+            />
+          </div>
+          <FilterGroup
+            name="access"
+            label="Access"
+            options={[
+              { value: 'all', label: `All ${shown.length}` },
+              { value: 'public', label: `Public ${counts.public}` },
+              { value: 'members', label: `Members ${counts.members}` },
+            ]}
+          />
+        </div>
+
+        <div class="results">
+          <p role="status" data-count>
+            Showing {itemsLabel(shown.length)}
+          </p>
+          <button type="button" class="clear" data-clear hidden>
+            Clear search
+          </button>
+        </div>
+
+        {groups.map((g) => (
+          <section class="group" aria-labelledby={`cat-${catId(g.category)}`} data-asset-group>
+            <h3 class="group-title" id={`cat-${catId(g.category)}`}>
+              {g.category}
+              <span class="dsc-label" data-group-count>
+                {itemsLabel(g.items.length)}
+              </span>
+            </h3>
+            <ul class="rows">
+              {g.items.map((a) => (
+                <li
+                  class="row"
+                  data-asset
+                  data-access={a.access}
+                  data-text={[a.title, a.description, a.category, a.format]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <div class="row-main">
+                    <h4 class="row-title">{a.title}</h4>
+                    {a.description && <p class="row-desc">{a.description}</p>}
+                    <div class="badges">
+                      <Chip strong={a.access === 'public'}>{ACCESS_LABELS[a.access]}</Chip>
+                      {a.format && <Chip>{a.format}</Chip>}
+                      {a.stale && (
+                        <span class="stale">
+                          <span class="stale-mark" aria-hidden="true">
+                            !
+                          </span>
+                          May be out of date
+                        </span>
+                      )}
+                    </div>
+                    {a.access === 'members' && (
+                      <p class="row-note">
+                        Sign in with a Google account that is in the club group.
+                      </p>
+                    )}
+                  </div>
+                  <dl class="row-facts">
+                    <div>
+                      <dt class="dsc-label">Owner</dt>
+                      <dd>{a.owner}</dd>
+                    </div>
+                    <div>
+                      <dt class="dsc-label">Last checked</dt>
+                      <dd>
+                        {a.lastChecked ? (
+                          <time datetime={a.lastChecked.toISOString().slice(0, 10)}>
+                            {formatDate(a.lastChecked)}
+                          </time>
+                        ) : (
+                          'Not yet'
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                  <a class="open" href={a.url} target="_blank" rel="noopener noreferrer">
+                    Open <span class="visually-hidden">{a.title} (opens in a new tab)</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <div class="empty" data-empty hidden>
+          <p class="empty-title">Nothing matches that</p>
+          <p>Try a shorter search, or ask the owner role listed on the folder you need.</p>
+        </div>
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="empty-title">No shared files listed yet</p>
+        <p>
+          The web team adds each folder here once its link is ready.
+          {site.email && (
+            <>
+              {' '}
+              Need something now? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </>
+          )}
+        </p>
+      </div>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="access-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (03) How access works
+    </p>
+    <h2 class="section-title" id="access-title" data-reveal="up">
+      How <em>access</em> works.
+    </h2>
+    <div class="cards">
+      <GlassCard class="card" data-reveal="up">
+        <Chip strong>Public</Chip>
+        <h3 class="card-title">Anyone can open it</h3>
+        <p>Brand files meant for partners, media and the public.</p>
+      </GlassCard>
+      <GlassCard class="card" data-reveal="up">
+        <Chip>Members</Chip>
+        <h3 class="card-title">Club group only</h3>
+        <p>
+          Shared with the club's Google Group. Sign in with the Google account you gave the club.
+        </p>
+      </GlassCard>
+    </div>
+    <p class="fine" data-reveal="up">
+      A link that won't open usually means your account isn't in the group yet. Ask the owner role
+      listed on that entry.
+    </p>
+  </section>
+</PageShell>
+
+<script>
+  import { NO_ASSET_FILTERS, isAssetFiltered, matchesAsset } from '../lib/assets';
+  import type { AccessFilter, AssetFilters, AssetItem } from '../lib/assets';
+
+  const root = document.querySelector<HTMLElement>('[data-asset-filters]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-asset]')].map((el) => ({
+      el,
+      item: { access: el.dataset.access, text: el.dataset.text ?? '' } as AssetItem,
+    }));
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-asset-group]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-group="access"]')];
+    const search = root.querySelector<HTMLInputElement>('#asset-search')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    let filters: AssetFilters = { ...NO_ASSET_FILTERS };
+
+    const label = (n: number) => (n === 1 ? '1 item' : `${n} items`);
+    const render = () => {
+      let shown = 0;
+      for (const { el, item } of rows) {
+        const ok = matchesAsset(item, filters);
+        el.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const group of groups) {
+        const visible = group.querySelectorAll('[data-asset]:not([hidden])').length;
+        group.hidden = visible === 0;
+        group.querySelector('[data-group-count]')!.textContent = label(visible);
+      }
+      for (const b of buttons) {
+        b.setAttribute('aria-pressed', String(b.dataset.filterValue === filters.access));
+      }
+      count.textContent = `Showing ${label(shown)}`;
+      clear.hidden = !isAssetFiltered(filters);
+      empty.hidden = shown > 0;
+    };
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        filters = { ...filters, access: b.dataset.filterValue as AccessFilter };
+        render();
+      });
+    }
+    search.addEventListener('input', () => {
+      filters = { ...filters, query: search.value };
+      render();
+    });
+    clear.addEventListener('click', () => {
+      filters = { ...NO_ASSET_FILTERS };
+      search.value = '';
+      render();
+      search.focus();
+    });
+  }
+</script>
+
+<style>
+  .help {
+    max-width: var(--prose-max-width);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .library {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .tools {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .search {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: var(--prose-max-width);
+  }
+
+  .search input {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-xs) 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-control);
+    border-radius: var(--radius-0);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .search input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--text-primary);
+    box-shadow:
+      0 1px 0 var(--neon-cyan),
+      var(--glow-sm);
+  }
+
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .clear {
+    min-height: var(--touch-target);
+    padding: 0 var(--space-xs);
+    background: transparent;
+    border: 0;
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .group[hidden] {
+    display: none;
+  }
+
+  .group-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-sm) var(--space-lg);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  .row[hidden] {
+    display: none;
+  }
+
+  .row-main {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .row-title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .row-desc,
+  .row-facts dd {
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .row-note,
+  .fine {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-muted);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  /* Out of date: words plus a mark, never color alone. */
+  .stale {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: calc(var(--space-xs) / 2) var(--space-xs);
+    border: 1px solid var(--dabby-amber);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--dabby-amber);
+  }
+
+  .stale-mark {
+    font-weight: 700;
+  }
+
+  .row-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin: 0;
+  }
+
+  .row-facts dd {
+    margin: 0;
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-xs);
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--line-control);
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .open:hover {
+    background: var(--surface-hover);
+    border-color: var(--text-primary);
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: var(--prose-max-width);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .empty[hidden] {
+    display: none;
+  }
+
+  .empty-title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+
+  .cards :global(.card) {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+    padding: var(--space-md);
+  }
+
+  .card-title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  @media (min-width: 768px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+</style>
