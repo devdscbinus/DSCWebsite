@@ -74,7 +74,9 @@ contactMessages:
   error: Your message could not be sent. Try again, or reach us on Instagram.
 # turnstileSiteKey: TODO (public site key from Cloudflare → Turnstile; until set, /contact shows the email instead of the form)
 
-# defaultOgImage: TODO (/og/default.jpg, 1200×630)
+# Share image for pages without their own (1200×630): the DSC atom logo on white.
+defaultOgImage: /og/default.jpg
+defaultOgImageAlt: Data Science Club BINUS University logo
 assetCategories:
   - Brand
   - Mascot
