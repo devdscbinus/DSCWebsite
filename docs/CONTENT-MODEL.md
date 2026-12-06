@@ -1,6 +1,8 @@
 # Content model
 
-Nine collections drive every page. Each has a zod schema in [`src/content.config.ts`](../src/content.config.ts) and a matching Sveltia collection. A schema change updates this file and the seed in the same PR.
+Nine collections drive every page. Each has a zod schema in [`src/content.config.ts`](../src/content.config.ts) and a matching Sveltia collection in [`public/admin/config.yml`](../public/admin/config.yml) (D38; `tests/unit/cms-config.test.ts` fails when a collection, a top-level field or an event module type is missing on either side). A schema change updates this file, the CMS config and the seed in the same PR.
+
+CMS conventions: new entries start as drafts; dates with a time are entered and saved in WIB (`+07:00`); images upload to `src/assets/<collection>/`, share images (`ogImage`) to `public/og/<collection>/`, event rules PDFs to `public/files/events/`, papers to `public/papers/`; slugs and file names are slugified to lowercase ASCII. Rules the CMS can't enforce (alt text, `TODO` in published entries, Tier, flagship theme, Profile-or-name) are shown as hints and fail the build.
 
 General rules:
 

@@ -32,6 +32,14 @@ See [ARCHITECTURE.md](ARCHITECTURE.md#environment-variables). Rotation steps: *T
 
 *TODO:* how to add an event (duplicate a `_template-*` preset), a profile, an article, an asset, a publication. Reference: [CONTENT-MODEL.md](CONTENT-MODEL.md) (modules, OG image spec). Compress photos to ~300–500 KB before upload; never upload raw video.
 
+In the CMS (`/admin`, Chrome or Edge, sign in with GitHub). Every save is a commit to `main` and deploys the site in a few minutes; a save that breaks a rule fails the build and the live site stays as it was.
+
+- **Event:** Events → open a `_template-…` preset (workshop, competition, seminar, flagship) → Duplicate → change the title (it becomes the address), fill in every TODO, delete the modules you don't need, then switch Draft off. Times are in WIB. Turn on Materials and Gallery after the event.
+- **Article, project, publication:** New entry in that collection; pick the author or team from People. Publications only after review in the Sheet (D15).
+- **Profile:** People → New person. Contacts and "Show in search engines" stay off unless the member agreed.
+- **Asset:** Assets → New asset with a plain Drive/Canva/Figma link and a role as owner.
+- Any image needs its alt text; a published entry must not contain `TODO`.
+
 ## 7. Deploy and rollback
 
 Pushes to `main` deploy; every PR branch gets a preview URL; rollback and the deploy hook are in [DEPLOY-SETUP.md](DEPLOY-SETUP.md). *TODO:* the daily rebuild Action and how to check it ran (slice 10).

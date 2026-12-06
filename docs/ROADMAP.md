@@ -25,6 +25,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 | 12 | Team, department pages, member profiles (built, #13) | Contact toggles + `noindex` behavior; committee and publication lists on profiles |
 | 13 | About, Join (built, #14) | Tiers, open recruitment block, BINUS button, `joinRedirect` |
 | 14 | Contact, Assets, About this site (built, #15) | Contact route live; `/assets` `noindex` and excluded from sitemap |
+| 14b | CMS collections (built, #40) | All nine collections editable in Sveltia, saves commit to `main`; config checked against the schemas by a unit test |
 | 15 | SEO | Sitemap, canonical, OG tags, Organization/Event/ScholarlyArticle JSON-LD |
 | 16 | Analytics | Cloudflare Web Analytics |
 | 17 | CMS editor trial | A non-developer duplicates a preset and publishes an event end to end |
@@ -55,6 +56,6 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Delete the Home option B mockup or keep as reference?
 - [ ] Research page name ("Research" vs "Publications" vs "Journal"); expected submissions per year; non-member co-authors/submissions allowed; definition of "official" and who may verify.
 - [x] Recheck Sveltia: editorial workflow is supported since 5.x; hiding fields while a toggle is off is not (D26).
-- [ ] Turn on Sveltia's editorial workflow (edits as PRs with Cloudflare previews) instead of committing to `main`? Editors would then need no branch-protection bypass. D15 still holds (the repo is public).
+- [ ] Turn on Sveltia's editorial workflow (edits as PRs with Cloudflare previews) instead of committing to `main`? Editors would then need no branch-protection bypass. D15 still holds (the repo is public). Until then saves commit to `main` (D38).
 - [ ] Footer layout and disabled button state (design system gaps). The footer follows the Research mockup for now.
 - [ ] Pick a line icon set.
