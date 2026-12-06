@@ -5,6 +5,8 @@ role: 'PIC Graphic Design'
 department: creative-and-media
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/anang-tantowi.jpg
+photoAlt: 'Portrait of Anang Tantowi'
 status: current
 indexable: false
 order: 11

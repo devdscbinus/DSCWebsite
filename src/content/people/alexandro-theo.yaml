@@ -5,6 +5,8 @@ role: 'Head of Human Capital'
 department: human-capital
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/alexandro-theo.jpg
+photoAlt: 'Portrait of Alexandro Theo'
 status: current
 indexable: false
 order: 12

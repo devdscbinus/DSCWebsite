@@ -5,6 +5,8 @@ role: 'General Secretary'
 department: executive
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/aullya-nadine-kuswandi.jpg
+photoAlt: 'Portrait of Aullya Nadine Kuswandi'
 status: current
 indexable: false
 order: 2

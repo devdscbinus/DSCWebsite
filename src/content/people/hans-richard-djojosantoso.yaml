@@ -5,6 +5,8 @@ role: 'Head of Education and Development'
 department: education-and-development
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/hans-richard-djojosantoso.jpg
+photoAlt: 'Portrait of Hans Richard Djojosantoso'
 status: current
 indexable: false
 order: 4

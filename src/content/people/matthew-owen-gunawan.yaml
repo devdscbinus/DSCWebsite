@@ -5,6 +5,8 @@ role: 'PIC Video Creator'
 department: creative-and-media
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/matthew-owen-gunawan.jpg
+photoAlt: 'Portrait of Matthew Owen Gunawan'
 status: current
 indexable: false
 order: 10

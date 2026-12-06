@@ -5,6 +5,8 @@ role: 'PIC Community Collaboration'
 department: public-relation
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/jocellyn-jonathan.jpg
+photoAlt: 'Portrait of Jocellyn Jonathan'
 status: current
 indexable: false
 order: 16

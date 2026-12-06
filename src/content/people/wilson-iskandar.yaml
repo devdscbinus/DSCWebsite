@@ -5,6 +5,8 @@ role: 'PIC Training'
 department: education-and-development
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/wilson-iskandar.jpg
+photoAlt: 'Portrait of Wilson Iskandar'
 status: current
 indexable: false
 order: 6

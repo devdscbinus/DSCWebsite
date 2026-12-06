@@ -5,6 +5,8 @@ role: 'PIC Human Resource Development'
 department: human-capital
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/muhammad-hylmi-razzan.jpg
+photoAlt: 'Portrait of Muhammad Hylmi Razzan'
 status: current
 indexable: false
 order: 13
