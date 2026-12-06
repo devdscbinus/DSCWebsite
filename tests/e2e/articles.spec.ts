@@ -117,7 +117,9 @@ test.describe('/articles/<slug>', () => {
 
     await expect(page.getByText('Written by')).toBeVisible();
     await expect(page.getByText('PIC Sample')).toBeVisible();
-    await expect(page.getByText('Sample Workshop With a Closed Deadline')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Sample Workshop With a Closed Deadline' }),
+    ).toHaveAttribute('href', '/events/sample-workshop-closed');
 
     const more = page.getByRole('region', { name: 'Keep reading' });
     // Same tag (Education Program) first, newest first.

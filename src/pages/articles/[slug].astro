@@ -2,7 +2,7 @@
 // /articles/<slug> (Read level): the calmest page. Hero with tags, title, summary and
 // facts (published, author, reading time), the cover; the Markdown body in the reading
 // column; sticky panel with "On this page" and its reading-progress rail, and share
-// links; author; related event; Keep reading. Prose never moves.
+// links; author; related event (linked); Keep reading. Prose never moves.
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -201,7 +201,11 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
         <div class="block">
           <ScanLine />
           <p class="dsc-label">{next()} Related event</p>
-          <p class="ev-title">{event.title}</p>
+          <p class="ev-title">
+            <a href={`/events/${event.slug}`} data-label="Event" data-cursor="View">
+              {event.title}
+            </a>
+          </p>
           <p class="ev-date">
             <time datetime={event.date.toISOString().slice(0, 10)}>{formatDate(event.date)}</time>
           </p>
@@ -566,6 +570,14 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
   }
 
   .au-role,
+  .ev-title a {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+    color: inherit;
+    text-underline-offset: 6px;
+  }
+
   .ev-date {
     display: block;
     font: var(--body-sm);
