@@ -1,0 +1,27 @@
+---
+// (24) Social post: a link card to the Instagram or TikTok post. Not embedded, since
+// embeds load third-party scripts (AGENTS.md hard rules).
+import Section from './Section.astro';
+import GlassCard from '../shell/GlassCard.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'social-embed'>;
+const { module, id } = Astro.props;
+const network = module.url.includes('tiktok.com') ? 'TikTok' : 'Instagram';
+---
+
+<Section id={id} label={MODULE_LABELS['social-embed']} heading={`On ${network}`}>
+  <GlassCard class="post">
+    <a class="text-link" href={module.url} target="_blank" rel="noopener noreferrer">
+      See the post on {network}
+      <span class="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  </GlassCard>
+</Section>
+
+<style>
+  .mod-body :global(.post) {
+    display: inline-flex;
+    padding: var(--space-sm) var(--space-md);
+  }
+</style>

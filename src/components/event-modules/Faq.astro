@@ -1,0 +1,87 @@
+---
+// (22) FAQ: native disclosure rows (work without JS, keyboard included).
+import Section from './Section.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'faq'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['faq']} heading="Questions">
+  <div class="faq">
+    {module.items.map((item) => (
+      <details>
+        <summary>
+          <span>{item.question}</span>
+          <span class="pm" aria-hidden="true" />
+        </summary>
+        <div class="rich answer" set:html={renderMarkdown(item.answer)} />
+      </details>
+    ))}
+  </div>
+</Section>
+
+<style>
+  .faq {
+    max-width: 52rem;
+  }
+
+  details {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--touch-target);
+    padding: var(--space-sm) var(--space-xs);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    background: var(--surface-hover);
+  }
+
+  /* Plus that turns into a minus. */
+  .pm {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .pm::before,
+  .pm::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--text-primary);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .pm::after {
+    transform: rotate(90deg);
+  }
+
+  details[open] .pm::after {
+    transform: rotate(0deg);
+  }
+
+  .answer {
+    padding: 0 var(--space-xs) var(--space-md);
+  }
+</style>

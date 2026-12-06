@@ -1,0 +1,156 @@
+---
+// Upcoming event card for the /events strip: photo (or placeholder), type and date,
+// title, and the running "Registration closes" chip when registration is set.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import RegistrationChip from './RegistrationChip.astro';
+import { EVENT_TYPE_LABELS, formatEventRange } from '../../lib/events';
+import { registrationOf } from '../../lib/content';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  index: number;
+}
+
+const { event, index } = Astro.props;
+const { data } = event;
+const registration = registrationOf(event);
+---
+
+<article class="card">
+  <div class="photo tilt">
+    {data.cover && data.coverAlt ? (
+      <Image
+        src={data.cover}
+        alt={data.coverAlt}
+        widths={[400, 800]}
+        sizes="(min-width: 1024px) 30vw, 80vw"
+      />
+    ) : (
+      <span class="dsc-label placeholder">Event photo</span>
+    )}
+    <span class="num" aria-hidden="true">
+      {String(index + 1).padStart(2, '0')}
+    </span>
+  </div>
+  <p class="meta dsc-label">
+    {data.type && `${EVENT_TYPE_LABELS[data.type]} · `}
+    <time datetime={data.date.toISOString()}>{formatEventRange(data.date, data.endDate)}</time>
+  </p>
+  <h3 class="title">
+    <a href={`/events/${event.id}`} data-cursor="View" data-label={data.title}>
+      {data.title}
+    </a>
+  </h3>
+  <p class="summary">{data.summary}</p>
+  {registration && <RegistrationChip deadline={registration.deadline} />}
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-xs);
+    height: 100%;
+  }
+
+  .photo {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: var(--space-xs);
+    padding: var(--space-md);
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+    border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .placeholder {
+    position: relative;
+  }
+
+  .num {
+    position: absolute;
+    z-index: 2;
+    top: var(--space-xs);
+    right: var(--space-sm);
+    font: var(--figure-xl);
+    letter-spacing: var(--figure-xl-tracking);
+    color: var(--surface-hover);
+    transition:
+      color var(--duration-base) var(--ease-out),
+      text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .card:hover .num,
+  .card:focus-within .num {
+    color: var(--text-primary);
+    text-shadow: var(--glow-md);
+  }
+
+  .card:hover .photo,
+  .card:focus-within .photo {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .title a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  /* The whole card is the link's target. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.title a:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--text-primary);
+    outline-offset: 4px;
+    box-shadow: var(--focus-halo);
+  }
+
+  .summary {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .title {
+      font: var(--headline-md);
+      letter-spacing: var(--headline-md-tracking);
+    }
+  }
+</style>

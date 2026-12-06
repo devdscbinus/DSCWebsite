@@ -1,0 +1,101 @@
+---
+// (3) Registration CTA: the form button until the deadline, then `closedMessage`.
+// Open/closed is decided at build time (isRegistrationOpen) and re-checked in the
+// browser (src/scripts/events.ts). The Google Form's own close date is the real gate.
+import Section from './Section.astro';
+import Button from '../shell/Button.astro';
+import GlassCard from '../shell/GlassCard.astro';
+import RegistrationChip from '../events/RegistrationChip.astro';
+import { formatEventDateTime } from '../../lib/events';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'registration'>;
+const { module, id } = Astro.props;
+const open = module.deadline.getTime() >= Date.now();
+---
+
+<Section
+  id={id}
+  label={MODULE_LABELS['registration']}
+  heading={open ? 'Save your seat' : 'Registration'}
+>
+  <GlassCard class="reg" data-registration data-deadline={module.deadline.toISOString()}>
+    <div class="reg-facts">
+      <RegistrationChip deadline={module.deadline} />
+      <dl>
+        <div>
+          <dt class="dsc-label">Deadline</dt>
+          <dd>
+            <time datetime={module.deadline.toISOString()}>
+              {formatEventDateTime(module.deadline)}
+            </time>
+          </dd>
+        </div>
+        {module.quota && (
+          <div>
+            <dt class="dsc-label">Quota</dt>
+            <dd>{module.quota} seats</dd>
+          </div>
+        )}
+        {module.feeText && (
+          <div>
+            <dt class="dsc-label">Fee</dt>
+            <dd>{module.feeText}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+    <div class="reg-action">
+      <div data-reg-open hidden={!open}>
+        <Button href={module.formUrl} external>
+          {module.buttonLabel}
+        </Button>
+      </div>
+      <p class="closed-msg" data-reg-closed hidden={open}>
+        {module.closedMessage}
+      </p>
+    </div>
+  </GlassCard>
+</Section>
+
+<style>
+  .mod-body :global(.reg) {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-md);
+  }
+
+  .reg-facts {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-xl);
+    margin: 0;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-primary);
+  }
+
+  .closed-msg {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 1024px) {
+    .mod-body :global(.reg) {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: var(--space-lg);
+    }
+  }
+</style>

@@ -1,0 +1,317 @@
+---
+// /events/<slug> (Read level): the event template. A fixed core (hero, facts, body)
+// plus the event's modules in order, each through the module registry; hidden modules
+// are skipped. Flagship events get their theme (token values only, decorative) and
+// may be replaced entirely by src/components/event-pages/<slug>.astro.
+// Event JSON-LD and OG meta in the head. docs/CONTENT-MODEL.md#events
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import PageShell from '../../layouts/PageShell.astro';
+import DetailLayout from '../../components/shell/DetailLayout.astro';
+import GlassCard from '../../components/shell/GlassCard.astro';
+import Button from '../../components/shell/Button.astro';
+import OgMeta from '../../components/shell/OgMeta.astro';
+import RegistrationChip from '../../components/events/RegistrationChip.astro';
+import Hero from '../../components/event-modules/Hero.astro';
+import { moduleComponent, sectionIds } from '../../components/event-modules';
+import type { ModuleOf } from '../../components/event-modules/types';
+import { getPublished, getSite, registrationOf } from '../../lib/content';
+import {
+  EVENT_TYPE_LABELS,
+  eventJsonLd,
+  formatEventDateTime,
+  jsonLdHtml,
+  pickOgImage,
+  themeStyle,
+  visibleModules,
+} from '../../lib/events';
+
+export const getStaticPaths = (async () => {
+  const events = await getPublished('events');
+  return events.map((event) => ({ params: { slug: event.id }, props: { event, events } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { event, events } = Astro.props;
+const { data } = event;
+const site = await getSite();
+
+// Per-slug override: a developer-built page replaces the template for this event.
+const overrides = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  '../../components/event-pages/*.astro',
+  { eager: true },
+);
+const Override = overrides[`../../components/event-pages/${event.id}.astro`]?.default;
+
+const modules = visibleModules(data.modules);
+const heroModule: ModuleOf<'hero'> = (modules.find((m) => m.type === 'hero') as
+  ModuleOf<'hero'> | undefined) ?? {
+  type: 'hero',
+  hidden: false,
+  variant: data.theme?.heroVariant ?? (data.cover ? 'image' : 'gradient'),
+  buttons: [],
+};
+// Related renders only when one of its targets is published; otherwise it is left out.
+const publishedIds = new Set(events.map((e) => e.id));
+const publishedArticles = new Set((await getPublished('articles')).map((a) => a.id));
+const body = modules.filter(
+  (m) =>
+    m.type !== 'hero' &&
+    !(
+      m.type === 'related' &&
+      !m.events.some((e) => publishedIds.has(e.id)) &&
+      !m.articles.some((a) => publishedArticles.has(a.id))
+    ),
+);
+const ids = sectionIds(body.map((m) => m.type));
+
+const { Content } = await render(event);
+const hasBody = !!event.body?.trim();
+const registration = registrationOf(event);
+const theme = themeStyle(data.theme);
+const description = data.seoDescription ?? data.summary;
+const place = [data.venue, data.campus && `${data.campus} campus`].filter(Boolean).join(', ');
+
+// OG image: ogImage → cover (cropped to 1200×630 JPG) → site default.
+const coverOg = data.cover
+  ? await getImage({ src: data.cover, width: 1200, height: 630, format: 'jpg', fit: 'cover' })
+  : undefined;
+const og = pickOgImage({
+  ogImage: data.ogImage,
+  ogImageAlt: data.ogImageAlt,
+  cover: coverOg ? { src: coverOg.src, alt: data.coverAlt } : undefined,
+  siteDefault: site.defaultOgImage,
+  siteDefaultAlt: site.defaultOgImageAlt,
+});
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const jsonLd = eventJsonLd({
+  title: data.title,
+  description,
+  url: abs(`/events/${event.id}`),
+  date: data.date,
+  endDate: data.endDate,
+  venue: data.venue,
+  campus: data.campus,
+  image: og ? abs(og.src) : undefined,
+  partners: data.partners,
+  registration: registration && {
+    url: registration.formUrl,
+    deadline: registration.deadline,
+    feeText: registration.feeText,
+  },
+  organizer: { name: 'Data Science Club BINUS University', url: abs('/') },
+});
+---
+
+{Override ? (
+  <Override event={event} site={site} />
+) : (
+  <PageShell
+    title={data.title}
+    description={description}
+    level="read"
+    dabby={{
+      appear: 0.7,
+      lines: [
+        registration ? 'Register before the deadline.' : 'See you at the next one.',
+        'More on /events.',
+      ],
+    }}
+  >
+    <Fragment slot="head">
+      <OgMeta title={data.title} description={description} image={og} />
+      <script type="application/ld+json" set:html={jsonLdHtml(jsonLd)} />
+    </Fragment>
+
+    <div class:list={['event', ...theme.classes]} style={theme.style}>
+      <Hero module={heroModule} event={event} id="top" />
+
+      <DetailLayout sideLabel="Event details">
+        <div class="modules">
+          {hasBody && (
+            <div class="body prose">
+              <Content />
+            </div>
+          )}
+          {body.map((m, i) => {
+            const Component = moduleComponent(m.type);
+            return <Component module={m} event={event} id={ids[i]} />;
+          })}
+        </div>
+
+        <Fragment slot="side">
+          <GlassCard class="side-card">
+            <dl class="facts">
+              <div>
+                <dt class="dsc-label">When</dt>
+                <dd>
+                  <time datetime={data.date.toISOString()}>{formatEventDateTime(data.date)}</time>
+                  {data.endDate && (
+                    <>
+                      {' – '}
+                      <time datetime={data.endDate.toISOString()}>
+                        {formatEventDateTime(data.endDate)}
+                      </time>
+                    </>
+                  )}
+                </dd>
+              </div>
+              {place && (
+                <div>
+                  <dt class="dsc-label">Where</dt>
+                  <dd>{place}</dd>
+                </div>
+              )}
+              {data.type && (
+                <div>
+                  <dt class="dsc-label">Type</dt>
+                  <dd>
+                    {EVENT_TYPE_LABELS[data.type]}
+                    {data.tier && ` · ${data.tier}`}
+                  </dd>
+                </div>
+              )}
+              {data.partners.length > 0 && (
+                <div>
+                  <dt class="dsc-label">With</dt>
+                  <dd>{data.partners.join(', ')}</dd>
+                </div>
+              )}
+            </dl>
+            {registration && (
+              <div class="side-reg">
+                <RegistrationChip deadline={registration.deadline} />
+                <Button href="#register" block>
+                  {registration.buttonLabel}
+                </Button>
+              </div>
+            )}
+          </GlassCard>
+        </Fragment>
+      </DetailLayout>
+
+      <div class="frame back">
+        <a class="text-link" href="/events" data-label="Events">
+          All events
+        </a>
+      </div>
+    </div>
+  </PageShell>
+)}
+
+<script>
+  import '../../scripts/events';
+</script>
+
+<style>
+  .event {
+    position: relative;
+    padding-bottom: var(--space-2xl);
+  }
+
+  .modules {
+    counter-reset: module;
+  }
+
+  .body {
+    padding-block: var(--space-xl);
+    max-width: var(--prose-max-width);
+  }
+
+  .body :global(p),
+  .body :global(li) {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .body :global(* + *) {
+    margin-top: var(--space-md);
+  }
+
+  .body :global(h2) {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .body :global(a) {
+    color: var(--text-primary);
+  }
+
+  :global(.side-card) {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-md);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+  }
+
+  .facts dd {
+    margin: 4px 0 0;
+    color: var(--text-primary);
+  }
+
+  .side-reg {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+  }
+
+  .back {
+    padding-top: var(--space-lg);
+  }
+
+  /* ---- Flagship themes: decorative only (accent glows, hairlines, pattern, display font). */
+  .flagship::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 120vh);
+    mask-image: linear-gradient(to bottom, black, transparent 120vh);
+  }
+
+  .pattern-grid::before {
+    background-image:
+      linear-gradient(var(--line-subtle) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-subtle) 1px, transparent 1px);
+    background-size: var(--space-2xl) var(--space-2xl);
+  }
+
+  .pattern-scanlines::before {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--accent) 14%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
+
+  .pattern-dots::before {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--accent) 45%, transparent) 1px,
+      transparent 1.5px
+    );
+    background-size: var(--space-md) var(--space-md);
+  }
+
+  .flagship :global(.side-card) {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line-strong));
+    box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .flagship :global(.scan) {
+    box-shadow: 0 0 14px var(--accent);
+  }
+
+  .mono-display :global(h1.ev-title),
+  .mono-display :global(h2),
+  .mono-display :global(.mod-label) {
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+  }
+</style>

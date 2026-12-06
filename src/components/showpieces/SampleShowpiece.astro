@@ -1,0 +1,55 @@
+---
+// A minimal showpiece for the flagship fixture and as a template for real ones:
+// props arrive as strings from the CMS (key/value pairs). Real showpieces ship their
+// own small script, respect prefers-reduced-motion and work without JS.
+interface Props {
+  [key: string]: string | undefined;
+}
+
+// Astro adds its own `data-astro-*` attributes; only CMS props are listed.
+const props = Object.entries(Astro.props).filter(
+  ([k, v]) => v !== undefined && !k.startsWith('data-'),
+);
+---
+
+<div class="sample">
+  <p class="dsc-label">Showpiece</p>
+  <p class="t">A developer-built section goes here.</p>
+  {props.length > 0 && (
+    <dl>
+      {props.map(([k, v]) => (
+        <div>
+          <dt class="dsc-label">{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</div>
+
+<style>
+  .sample {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    background: var(--surface-glass);
+    border: 1px dashed var(--line-control);
+  }
+
+  .t {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  dl {
+    display: flex;
+    gap: var(--space-lg);
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-primary);
+  }
+</style>

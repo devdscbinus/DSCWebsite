@@ -2,7 +2,7 @@
 // Pinned scene (03): featured events. While the section is pinned the cards slide
 // sideways and stop one at a time (src/scripts/home.ts, trackPosition); the outlined
 // EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
-// Cards are not links until /events exists (slice 10). Reduced motion, no JS or a
+// Each card links to its event page (the title's link covers the card). Reduced motion, no JS or a
 // short screen (html.pins is off): no pin, the cards wrap in a grid.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -55,7 +55,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <time datetime={e.data.date.toISOString()}>{formatEventDate(e.data.date)}</time>
             {eventStatus(e) === 'upcoming' && ' · Upcoming'}
           </p>
-          <h3 class="title">{e.data.title}</h3>
+          <h3 class="title">
+            <a href={`/events/${e.id}`} data-cursor="View" data-label={e.data.title}>
+              {e.data.title}
+            </a>
+          </h3>
         </li>
       ))}
     </ol>
@@ -179,6 +183,38 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: var(--space-xs);
     font: var(--headline-sm);
     letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .card {
+    position: relative;
+  }
+
+  .title a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  /* The whole card is the link's target; the focus ring goes round the card. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.title a:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--text-primary);
+    outline-offset: 4px;
+    box-shadow: var(--focus-halo);
+  }
+
+  .card:hover .photo {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
   }
 
   .ctrl {

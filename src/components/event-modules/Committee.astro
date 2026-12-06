@@ -1,0 +1,63 @@
+---
+// (21) Committee: a `people` relation or a plain name, with a role. Names are plain
+// text until Profile pages exist (slice 12). Only names with consent (UU PDP).
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'committee'>;
+const { module, id } = Astro.props;
+const people = await Promise.all(
+  module.people.map(async (p) => {
+    const person = p.person ? await getEntry('people', p.person.id) : undefined;
+    return { ...p, name: person?.data.name ?? p.name ?? '' };
+  }),
+);
+---
+
+<Section id={id} label={MODULE_LABELS['committee']} heading="The people behind it">
+  <ul class="mod-list team">
+    {people.map((p) => (
+      <li class="member" data-reveal="up">
+        {p.photo && p.photoAlt && <Image src={p.photo} alt={p.photoAlt} width={160} class="face" />}
+        <span class="name">{p.name}</span>
+        <span class="role">{p.role}</span>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .member {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .member :global(.face) {
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: var(--space-xs);
+    object-fit: cover;
+    border: 1px solid var(--line-strong);
+  }
+
+  .name {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .role {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+</style>

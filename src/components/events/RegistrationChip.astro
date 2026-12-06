@@ -1,0 +1,69 @@
+---
+// Running "Registration closes in 3d 4h" chip; "Registration closed" after the deadline.
+// Rendered at build time, then kept current in the browser (src/scripts/events.ts),
+// so a deadline that passes between daily rebuilds still flips it.
+import { registrationChip } from '../../lib/events';
+
+interface Props {
+  deadline: Date;
+}
+
+const { deadline } = Astro.props;
+const text = registrationChip(deadline);
+const closed = text === 'Registration closed';
+---
+
+<span class:list={['reg-chip', { closed }]} data-reg-chip data-deadline={deadline.toISOString()}>
+  <span class="mark" aria-hidden="true"></span>
+  <span data-reg-chip-text>{text}</span>
+</span>
+
+<style>
+  .reg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: calc(var(--space-xs) / 2) var(--space-xs);
+    border: 1px solid var(--text-primary);
+    background: var(--surface-hover);
+    box-shadow: var(--glow-sm);
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  /* Open: a filled square that pulses; closed: an outlined square, error ink, no glow. */
+  .mark {
+    width: var(--status-block-size);
+    height: var(--status-block-size);
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    animation: pulse 1.6s var(--ease-in-out) infinite;
+  }
+
+  .closed {
+    border-color: var(--line-strong);
+    background: transparent;
+    box-shadow: none;
+    color: var(--status-error);
+  }
+
+  .closed .mark {
+    background: transparent;
+    border: 1px solid var(--status-error);
+    box-shadow: none;
+    animation: none;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  :global(html.static) .mark {
+    animation: none;
+  }
+</style>

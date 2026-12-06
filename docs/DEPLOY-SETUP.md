@@ -44,7 +44,7 @@ Previews are visible to anyone with the link. Don't put unpublished content in a
 
 1. Worker → Settings → Builds → **Deploy Hooks** → create `daily-rebuild` on branch `main`.
 2. The hook URL is a credential (anyone with it can trigger builds). Save it in the password manager entry *TODO: entry name* and as the GitHub Actions secret `CF_DEPLOY_HOOK_URL`. Never paste it in an issue, PR or chat.
-3. The cron workflow that calls it comes with the events slice (ROADMAP slice 10). Test now with `curl -X POST "$CF_DEPLOY_HOOK_URL"` from a terminal: a build starts on `main`.
+3. `.github/workflows/daily-rebuild.yml` POSTs to it every day at 00:05 WIB (17:05 UTC). It fails with a clear error until the secret exists. Test it from the repo's **Actions** tab → *Daily rebuild* → **Run workflow**: a build starts on `main`.
 
 ## 5. Contact form secrets (D29)
 

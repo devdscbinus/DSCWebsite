@@ -1,0 +1,107 @@
+---
+// Frame for one event module: numbered label, optional heading, content.
+// Sections separate by a hairline and space, not boxes (docs/DESIGN.md#layout).
+interface Props {
+  id: string;
+  label: string;
+  heading?: string;
+  /** Narrow reading measure for text-only modules. */
+  prose?: boolean;
+}
+
+const { id, label, heading, prose = false } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section id={id} class:list={['mod', { prose }]} aria-labelledby={titleId}>
+  <p class="mod-label dsc-label" data-reveal="scramble">
+    {label}
+  </p>
+  <h2 id={titleId} class="mod-title" data-reveal="up">
+    {heading ?? label}
+  </h2>
+  <div class="mod-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .mod {
+    counter-increment: module;
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--line-strong);
+    border-image: linear-gradient(90deg, var(--accent, var(--line-strong)), var(--line-strong) 40%)
+      1;
+  }
+
+  .mod-label::before {
+    content: '(' counter(module, decimal-leading-zero) ') ';
+  }
+
+  .mod-title {
+    margin-block: var(--space-xs) var(--space-lg);
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .prose .mod-body {
+    max-width: var(--prose-max-width);
+  }
+
+  @media (min-width: 1024px) {
+    .mod {
+      padding-block: var(--space-2xl);
+    }
+
+    .mod-title {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+  }
+</style>
+
+<style is:global>
+  /* Rendered rich text (src/lib/markdown.ts) inside modules. */
+  .rich {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-secondary);
+  }
+
+  .rich > * + * {
+    margin-top: var(--space-sm);
+  }
+
+  .rich ul,
+  .rich ol {
+    padding-left: var(--space-md);
+  }
+
+  .rich a {
+    color: var(--text-primary);
+  }
+
+  .rich strong,
+  .rich h3,
+  .rich h4 {
+    color: var(--text-primary);
+  }
+
+  .rich h3,
+  .rich h4 {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .rich code {
+    font: var(--code-sm);
+    color: var(--code-text);
+  }
+
+  /* Plain lists of items in modules. */
+  .mod-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
