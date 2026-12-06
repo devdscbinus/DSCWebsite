@@ -1,0 +1,52 @@
+---
+// (6) Highlights / benefits: glass cards. `icon` is kept for later: no icon set is chosen
+// yet (docs/DESIGN.md#components), so each card shows its number instead.
+import Section from './Section.astro';
+import GlassCard from '../shell/GlassCard.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'highlights'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['highlights']} heading="Why come">
+  <ul class="mod-list grid">
+    {module.items.map((item, i) => (
+      <li data-reveal="up">
+        <GlassCard class="card" tilt>
+          <span class="n dsc-label" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="t">{item.title}</h3>
+          {item.text && <p class="x">{item.text}</p>}
+        </GlassCard>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-md);
+  }
+
+  .grid :global(.card) {
+    display: grid;
+    gap: var(--space-xs);
+    height: 100%;
+    padding: var(--space-md);
+  }
+
+  .t {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+  }
+
+  .x {
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+</style>

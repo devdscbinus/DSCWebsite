@@ -57,7 +57,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 
 ## Time-aware content
 
-Event status (upcoming/past), Registration CTA closed state, `/join` open recruitment, and "may be out of date" asset labels are computed from dates **at build time**. A GitHub Actions cron calls the Cloudflare deploy hook daily. Countdowns run in the browser. The Google Form's own close date is the real enforcement.
+Event status (upcoming/past), Registration CTA closed state, `/join` open recruitment, and "may be out of date" asset labels are computed from dates **at build time**. A GitHub Actions cron (`.github/workflows/daily-rebuild.yml`, 00:05 WIB) calls the Cloudflare deploy hook daily. Countdowns, the "Registration closes" chip and the Registration CTA's closed state are also re-checked in the browser (`src/scripts/events.ts`), so a deadline that passes between rebuilds still closes the button. The Google Form's own close date is the real enforcement.
 
 `site.joinRedirect` (off by default) makes `/join` redirect to `site.joinUrl` at build time.
 

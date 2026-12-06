@@ -1,0 +1,130 @@
+---
+// (4) Countdown to the start or to the registration deadline; runs in the browser
+// (src/scripts/events.ts). The build-time value shows without JS.
+import Section from './Section.astro';
+import { countdownParts } from '../../lib/events';
+import { registrationOf } from '../../lib/content';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'countdown'>;
+const { module, event, id } = Astro.props;
+const target =
+  module.target === 'deadline'
+    ? (registrationOf(event)?.deadline ?? event.data.date)
+    : event.data.date;
+const label = module.target === 'deadline' ? 'Registration closes in' : 'Starts in';
+const doneText = module.target === 'deadline' ? 'Registration closed' : 'It has started';
+const p = countdownParts(target);
+const units = [
+  ['days', 'Days', 'Days', p.days],
+  ['hours', 'Hours', 'Hrs', p.hours],
+  ['minutes', 'Minutes', 'Min', p.minutes],
+  ['seconds', 'Seconds', 'Sec', p.seconds],
+] as const;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Section id={id} label={MODULE_LABELS['countdown']} heading={p.done ? doneText : label}>
+  <div
+    class="countdown"
+    data-countdown
+    data-target={target.toISOString()}
+    data-done-text={doneText}
+    data-heading={`${id}-title`}
+  >
+    <ol class="units" hidden={p.done} aria-hidden="true">
+      {units.map(([key, name, short, value]) => (
+        <li>
+          <span class="num dsc-neon" data-unit={key}>
+            {pad(value)}
+          </span>
+          <span class="dsc-label">
+            <span class="long">{name}</span>
+            <span class="short">{short}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <!-- Screen readers get one sentence, updated each minute, not every tick. -->
+    <p class="visually-hidden" data-countdown-sr>
+      {p.done ? doneText : `${p.days} days, ${p.hours} hours and ${p.minutes} minutes left.`}
+    </p>
+  </div>
+</Section>
+
+<style>
+  .countdown {
+    container-type: inline-size;
+  }
+
+  .units {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .units li {
+    display: grid;
+    gap: var(--space-xs);
+    min-width: 0;
+    padding: var(--space-xs);
+    background: var(--surface-glass);
+    border: 1px solid var(--line-strong);
+  }
+
+  .units .dsc-label {
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+  }
+
+  .long {
+    display: none;
+  }
+
+  .num {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container (min-width: 24rem) {
+    .num {
+      font: var(--headline-md);
+      letter-spacing: var(--headline-md-tracking);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @container (min-width: 30rem) {
+    .units li {
+      padding: var(--space-sm);
+    }
+
+    .long {
+      display: inline;
+    }
+
+    .short {
+      display: none;
+    }
+
+    .num {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* Big figures only where four of them fit (container query on the module's width). */
+  @container (min-width: 44rem) {
+    .num {
+      font: var(--figure-xl);
+      letter-spacing: var(--figure-xl-tracking);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+</style>

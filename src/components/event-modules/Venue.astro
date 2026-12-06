@@ -1,0 +1,53 @@
+---
+// (11) Venue & map: room, address, an outbound map link (no embedded map: no third-party scripts).
+import Section from './Section.astro';
+import Button from '../shell/Button.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'venue'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['venue']} heading="Where">
+  <div class="venue">
+    <address class="addr">
+      {module.room && <span class="room">{module.room}</span>}
+      <span>{module.address}</span>
+    </address>
+    {module.notes && <p class="notes">{module.notes}</p>}
+    {module.mapUrl && (
+      <Button href={module.mapUrl} variant="ghost" external>
+        Open the map
+      </Button>
+    )}
+  </div>
+</Section>
+
+<style>
+  .venue {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  .addr {
+    display: grid;
+    gap: var(--space-xs);
+    font: var(--body-lg);
+    font-style: normal;
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-secondary);
+  }
+
+  .room {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .notes {
+    max-width: var(--prose-max-width);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+</style>

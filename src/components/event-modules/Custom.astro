@@ -1,0 +1,72 @@
+---
+// (27) Custom section: heading, rich text and an image, aligned left, right or center.
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'custom'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['custom']} heading={module.heading ?? 'More'}>
+  <div class:list={['custom', module.alignment, { 'has-image': !!module.image }]}>
+    <div class="rich" set:html={renderMarkdown(module.body)} />
+    {module.image && module.imageAlt && (
+      <div class="pic" data-reveal="photo">
+        <div>
+          <Image
+            src={module.image}
+            alt={module.imageAlt}
+            widths={[480, 960]}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+          />
+        </div>
+      </div>
+    )}
+  </div>
+</Section>
+
+<style>
+  .custom {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .center {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .center .rich {
+    max-width: var(--prose-max-width);
+  }
+
+  .left .rich,
+  .right .rich {
+    max-width: var(--prose-max-width);
+  }
+
+  .pic {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+  }
+
+  .pic :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .has-image.left,
+    .has-image.right {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+
+    .has-image.right .pic {
+      order: -1;
+    }
+  }
+</style>

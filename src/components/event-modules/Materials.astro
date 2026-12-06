@@ -1,0 +1,65 @@
+---
+// (19) Materials & resources: outbound rows with their kind.
+import Section from './Section.astro';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'materials'>;
+const { module, id } = Astro.props;
+const KIND: Record<(typeof module.items)[number]['kind'], string> = {
+  slides: 'Slides',
+  code: 'Code',
+  dataset: 'Dataset',
+  recording: 'Recording',
+  article: 'Article',
+  other: 'Link',
+};
+---
+
+<Section id={id} label={MODULE_LABELS['materials']} heading="Take it home">
+  <ul class="mod-list">
+    {module.items.map((m) => (
+      <li class="item">
+        <a href={m.url} target="_blank" rel="noopener noreferrer">
+          <span class="dsc-label">{KIND[m.kind]}</span>
+          <span class="label">{m.label}</span>
+          <span class="arrow" aria-hidden="true">
+            ↗
+          </span>
+          <span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .item {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .item a {
+    display: grid;
+    grid-template-columns: 7rem 1fr auto;
+    align-items: center;
+    gap: var(--space-md);
+    min-height: var(--touch-target);
+    padding: var(--space-sm) var(--space-xs);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .item a:hover {
+    background: var(--surface-hover);
+  }
+
+  .label {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .arrow {
+    color: var(--text-primary);
+  }
+</style>

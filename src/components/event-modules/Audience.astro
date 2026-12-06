@@ -1,0 +1,48 @@
+---
+// (7) Who should join: text and a list of requirements.
+import Section from './Section.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { MODULE_LABELS, type ModuleProps } from './types';
+
+type Props = ModuleProps<'audience'>;
+const { module, id } = Astro.props;
+---
+
+<Section id={id} label={MODULE_LABELS['audience']} heading="Who it’s for" prose>
+  <div class="rich" set:html={renderMarkdown(module.text)} />
+  {module.requirements.length > 0 && (
+    <>
+      <h3 class="dsc-label req-h">Requirements</h3>
+      <ul class="mod-list req">
+        {module.requirements.map((r) => (
+          <li>{r}</li>
+        ))}
+      </ul>
+    </>
+  )}
+</Section>
+
+<style>
+  .req-h {
+    margin-top: var(--space-lg);
+  }
+
+  .req li {
+    display: flex;
+    gap: var(--space-sm);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--line-subtle);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-primary);
+  }
+
+  .req li::before {
+    content: '';
+    flex: none;
+    width: var(--status-block-size);
+    height: var(--status-block-size);
+    margin-top: 0.6em;
+    background: var(--text-primary);
+  }
+</style>
