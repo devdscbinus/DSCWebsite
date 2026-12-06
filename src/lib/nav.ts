@@ -14,7 +14,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Research', href: '/research' },
 ];
 
-/** Footer links. Mockup adds Articles, Contact, Digital assets, About this site. */
+/** Footer links. Mockup order: About, Events, Articles, Team, Projects, Research, Contact, Digital assets, About this site. */
 export const FOOTER_NAV: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
@@ -23,6 +23,9 @@ export const FOOTER_NAV: NavItem[] = [
   { label: 'Articles', href: '/articles' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Digital assets', href: '/assets' },
+  { label: 'About this site', href: '/about-site' },
 ];
 
 /** `aria-current="page"` for the link's own section (`/research/x` → Research). */

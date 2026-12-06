@@ -172,12 +172,12 @@ Badge text: "Verified by DSC Research" linking to `site.researchVerifyHelp` (a U
 | `access` | `public` / `members` (default; Google sign-in with the club group) |
 | `owner` | A role, not a person |
 | `format?` | SVG, PSD, PDF… |
-| `lastChecked?` | Date; missing or older than 12 months → "may be out of date" label at build (`isAssetStale()`) |
+| `lastChecked?` | Date; missing or older than 12 months → "may be out of date" label at build (`isAssetStale()` in `src/lib/assets.ts`) |
 | `order`, `visible` | Seeded entries stay hidden until their links exist |
 
 ## site (single file)
 
-`src/content/site/site.yaml`, read with `getSite()`: tagline, `heroText` (Home hero subtext and statement), `founded` (year, e.g. 2022), vision, mission[], values[], benefits[] (title, description), email, socials{instagram, tiktok, youtube, linkedin}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text; optional screenshot later), `joinFaq[]` (question, answer; `/join` leaves the FAQ out while empty), `tiers[]` (exactly Member, Activist, Pengurus: name, requirement, applyMethod), `recruitmentOpen`, `contactEnquiryTypes[]`, `contactMessages` (success, error), `defaultOgImage?` + `defaultOgImageAlt`, `assetsHelpText?`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro?`, `researchSubmitUrl?`, `researchVerifyHelp?`.
+`src/content/site/site.yaml`, read with `getSite()`: tagline, `heroText` (Home hero subtext and statement), `founded` (year, e.g. 2022), vision, mission[], values[], benefits[] (title, description), email, socials{instagram, tiktok, youtube, linkedin}, campuses[], partners[], `joinUrl` (official BINUS registration), `joinRedirect` (default off), `joinSteps[]` (text; optional screenshot later), `joinFaq[]` (question, answer; `/join` leaves the FAQ out while empty), `tiers[]` (exactly Member, Activist, Pengurus: name, requirement, applyMethod), `recruitmentOpen`, `contactEnquiryTypes[]`, `contactMessages` (success, error), `turnstileSiteKey?` (public key for the `/contact` widget; unset → email instead of the form), `defaultOgImage?` + `defaultOgImageAlt`, `assetsHelpText?`, `assetCategories[]`, `webTeam[]` (generation, relations to `people`, role), `researchIntro?`, `researchSubmitUrl?`, `researchVerifyHelp?`, `repoUrl?` (public GitHub repository; `/about-site` links its code and `/issues/new`).
 
 ## Membership tiers
 

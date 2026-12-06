@@ -1,16 +1,15 @@
 ---
 // Pinned scene (last): JOIN scales up as you scroll through it (src/scripts/home.ts),
-// with a cycling line and the two calls to action. "Partner with us" writes to the
-// club email until /contact exists (slice 14).
+// with a cycling line and the two calls to action. "Partner with us" opens /contact
+// with the Partnership enquiry type picked.
 import Button from '../shell/Button.astro';
 
 interface Props {
   label: string;
   joinUrl: string;
-  email?: string | undefined;
 }
 
-const { label, joinUrl, email } = Astro.props;
+const { label, joinUrl } = Astro.props;
 const finds = ['your people', 'your first project', 'a competition team', 'your future'];
 ---
 
@@ -33,11 +32,9 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
       <Button href={joinUrl} external>
         Join us now
       </Button>
-      {email && (
-        <Button href={`mailto:${email}?subject=Partnership`} variant="ghost">
-          Partner with us
-        </Button>
-      )}
+      <Button href="/contact?type=Partnership#message" variant="ghost">
+        Partner with us
+      </Button>
     </div>
   </div>
 </section>

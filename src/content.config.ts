@@ -765,6 +765,8 @@ const site = defineCollection({
     recruitmentOpen: z.boolean().default(false),
     contactEnquiryTypes: z.array(text).min(1),
     contactMessages: z.object({ success: text, error: text }),
+    /** Public Turnstile site key for the /contact widget. Unset → the form is replaced by email. */
+    turnstileSiteKey: z.string().trim().min(1).optional(),
     /** Fallback OG image when an entry has neither `ogImage` nor `cover`. */
     defaultOgImage: ogImage.optional(),
     defaultOgImageAlt: z.string().optional(),
@@ -776,6 +778,8 @@ const site = defineCollection({
     researchIntro: z.string().optional(),
     researchSubmitUrl: url.optional(),
     researchVerifyHelp: z.string().optional(),
+    /** Public source repository: /about-site links its code and issues (`<repoUrl>/issues/new`). */
+    repoUrl: url.optional(),
   }),
 });
 

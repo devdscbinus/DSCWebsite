@@ -1,0 +1,463 @@
+---
+// /about-site (Read level): what the site runs on, how an edit goes live, the web team
+// per generation (`site.webTeam`), accessibility and privacy, credits, and how to report
+// a problem (GitHub issues at `site.repoUrl`, or email). Stack rows describe the real
+// stack (docs/ARCHITECTURE.md), not the mockup's placeholders.
+import { getEntry } from 'astro:content';
+import PageShell from '../layouts/PageShell.astro';
+import PageHero from '../components/shell/PageHero.astro';
+import GlassCard from '../components/shell/GlassCard.astro';
+import Button from '../components/shell/Button.astro';
+import ScanLine from '../components/shell/ScanLine.astro';
+import { getSite } from '../lib/content';
+import { formatDate } from '../lib/research';
+
+const site = await getSite();
+const built = new Date();
+const webTeam = await Promise.all(
+  site.webTeam.map(async (g) => ({
+    generation: g.generation,
+    role: g.role,
+    people: await Promise.all(
+      g.people.map(async ({ id }) => (await getEntry('people', id))?.data.name ?? id),
+    ),
+  })),
+);
+const issueUrl = site.repoUrl ? `${site.repoUrl.replace(/\/$/, '')}/issues/new` : undefined;
+const mailto = site.email
+  ? `mailto:${site.email}?subject=${encodeURIComponent('Problem on the DSC website')}`
+  : undefined;
+
+const stack = [
+  ['Framework', 'Astro', 'Plain HTML pages, fast and search-friendly'],
+  ['Content', 'Markdown and YAML', 'Versioned in the repository'],
+  ['CMS', 'Sveltia CMS', 'Editors change content through forms'],
+  ['Styling', 'Plain CSS with design tokens', 'One set of colors, type and spacing'],
+  ['Hosting', 'Cloudflare Workers', 'Serves the static pages; every change deploys on its own'],
+  ['Images', 'Astro image pipeline', 'Right-sized images, made at build time'],
+  ['Forms', 'Google Forms', 'Event and recruitment sign-ups'],
+  [
+    'Contact form',
+    'Cloudflare Worker, Turnstile and Resend',
+    "Sends enquiries to the club's email",
+  ],
+  ['Analytics', 'Cloudflare Web Analytics', 'Page views, without cookies'],
+];
+
+const flow = [
+  ['Edit', 'An editor changes content in Sveltia CMS.'],
+  ['Commit', 'The change is saved to the public GitHub repository.'],
+  ['Build', 'Cloudflare builds the static pages and prepares the images.'],
+  ['Live', 'The new version replaces the old one on the site.'],
+];
+
+const care = [
+  {
+    title: 'Accessibility',
+    items: [
+      'Animations stop when your device asks for reduced motion.',
+      'Body text meets a 4.5:1 contrast ratio on its background.',
+      'Every link and button shows a visible focus ring.',
+      'Status is written in words, never shown by color alone.',
+    ],
+  },
+  {
+    title: 'Privacy',
+    items: [
+      'Analytics count page views without cookies.',
+      'Fonts are served from this site, not a third party.',
+      "Contact form messages go only to the club's email.",
+      'Member contact details appear only with their consent.',
+    ],
+  },
+];
+
+const credits = [
+  ['Typefaces', 'Space Grotesk and JetBrains Mono, under the SIL Open Font License'],
+  ['Design', 'DSC BINUS design system'],
+];
+---
+
+<PageShell
+  title="About this site"
+  description="How the Data Science Club BINUS University website is built and edited, who keeps it going, and how to report a problem."
+  level="read"
+  dabby={{
+    appear: 0.7,
+    lines: [
+      'This whole site is static. Fast, right?',
+      'Found a typo? Report it at the bottom.',
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <PageHero
+    label="(01) About this site"
+    title={[{ text: 'How this site is' }, { text: 'built.', neon: true, break: true }]}
+    lead="A static website, built and edited by DSC members. Here is what it runs on, how changes go live and who keeps it going."
+  >
+    <dl class="facts" data-reveal="up">
+      <div>
+        <dt class="dsc-label">Last built</dt>
+        <dd>
+          <time datetime={built.toISOString().slice(0, 10)}>{formatDate(built)}</time>
+        </dd>
+      </div>
+      {site.repoUrl && (
+        <div>
+          <dt class="dsc-label">Source</dt>
+          <dd>
+            <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">
+              Public on GitHub<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </dd>
+        </div>
+      )}
+    </dl>
+  </PageHero>
+
+  <section class="section frame" aria-labelledby="stack-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (02) Built with
+    </p>
+    <h2 class="section-title" id="stack-title" data-reveal="up">
+      Built <em>with.</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      Free tools wherever possible. No database, and no server code except the contact form, which
+      runs on demand.
+    </p>
+    <div class="table-wrap">
+      <table class="stack">
+        <caption class="visually-hidden">The tools this site is built with</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="dsc-label">
+              Layer
+            </th>
+            <th scope="col" class="dsc-label">
+              Tool
+            </th>
+            <th scope="col" class="dsc-label">
+              What it does
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {stack.map(([layer, tool, why]) => (
+            <tr>
+              <th scope="row">{layer}</th>
+              <td class="tool">{tool}</td>
+              <td>{why}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section frame" aria-labelledby="flow-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (03) How changes go live
+    </p>
+    <h2 class="section-title" id="flow-title" data-reveal="up">
+      From edit to <em>live.</em>
+    </h2>
+    <ol class="flow">
+      {flow.map(([title, text], i) => (
+        <li class="step" data-reveal="up">
+          <span class="step-n" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="step-title">
+            <span class="visually-hidden">Step {i + 1}: </span>
+            {title}
+          </h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="fine" data-reveal="up">
+      The site also rebuilds once a day, so dates such as upcoming events stay current.
+    </p>
+  </section>
+
+  <section class="section frame" aria-labelledby="team-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (04) Web team
+    </p>
+    <h2 class="section-title" id="team-title" data-reveal="up">
+      Kept going <em>by.</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      Each generation's web team looks after the site, then hands it to the next.
+    </p>
+    {webTeam.length > 0 ? (
+      <ul class="gens">
+        {webTeam.map((g) => (
+          <li>
+            <GlassCard class="gen" data-reveal="up">
+              <h3 class="gen-title">{g.generation}</h3>
+              <p class="dsc-label">{g.role}</p>
+              <ul class="people">
+                {g.people.map((name) => (
+                  <li>{name}</li>
+                ))}
+              </ul>
+            </GlassCard>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="fine">The web team for each generation will be listed here.</p>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="care-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (05) Accessibility and privacy
+    </p>
+    <h2 class="section-title" id="care-title" data-reveal="up">
+      Built with <em>care.</em>
+    </h2>
+    <div class="care">
+      {care.map((c) => (
+        <GlassCard class="care-card" data-reveal="up">
+          <h3 class="care-title">{c.title}</h3>
+          <ul>
+            {c.items.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+        </GlassCard>
+      ))}
+    </div>
+  </section>
+
+  <section class="section frame" aria-labelledby="credits-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (06) Credits
+    </p>
+    <h2 class="section-title" id="credits-title" data-reveal="up">
+      <em>Credits.</em>
+    </h2>
+    <dl class="credits">
+      {credits.map(([label, value]) => (
+        <div data-reveal="up">
+          <dt class="dsc-label">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section frame" id="report" aria-labelledby="report-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      (07) Report a problem
+    </p>
+    <h2 class="section-title" id="report-title" data-reveal="up">
+      Found a <em>problem?</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      A broken link, a typo or an idea for the site? Tell the web team. Include the page address if
+      you can.
+    </p>
+    <div class="cta" data-reveal="up">
+      {issueUrl && (
+        <Button href={issueUrl} external>
+          Report on GitHub
+        </Button>
+      )}
+      {mailto && (
+        <Button href={mailto} variant={issueUrl ? 'ghost' : 'primary'}>
+          {issueUrl ? 'Email us instead' : 'Email the web team'}
+        </Button>
+      )}
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin: 0;
+  }
+
+  .facts dd {
+    margin: 0;
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  .facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+  }
+
+  .lead {
+    max-width: var(--prose-max-width);
+    margin-bottom: var(--space-lg);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-secondary);
+  }
+
+  .fine {
+    max-width: var(--prose-max-width);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-muted);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .stack {
+    width: 100%;
+    border-collapse: collapse;
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  .stack th,
+  .stack td {
+    padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  .stack thead th {
+    border-bottom-color: var(--line-strong);
+  }
+
+  .stack tbody th {
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stack td {
+    color: var(--text-secondary);
+  }
+
+  .stack .tool {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .flow,
+  .gens,
+  .people,
+  .care ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .flow {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+    counter-reset: none;
+  }
+
+  .step {
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--text-primary);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .step-n {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    color: var(--text-primary);
+    text-shadow: var(--neon-text);
+  }
+
+  .step-title,
+  .gen-title,
+  .care-title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .gens,
+  .care {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .gens :global(.gen),
+  .care :global(.care-card) {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+    height: 100%;
+    padding: var(--space-md);
+  }
+
+  .people,
+  .care ul {
+    display: grid;
+    gap: var(--space-xs);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .care li {
+    padding-left: var(--space-sm);
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .credits {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0;
+  }
+
+  .credits dd {
+    margin: var(--space-xs) 0 0;
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  @media (min-width: 768px) {
+    .flow {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .gens {
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+
+    .care,
+    .credits {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

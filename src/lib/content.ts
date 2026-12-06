@@ -42,11 +42,3 @@ export async function getOpenRecruitment(now = new Date()) {
   const events = await getPublished('events');
   return events.filter((e) => e.data.type === 'recruitment' && isRegistrationOpen(e, now));
 }
-
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
-
-/** An asset not checked in the last 12 months gets a "may be out of date" label. */
-export function isAssetStale(asset: CollectionEntry<'assets'>, now = new Date()): boolean {
-  const checked = asset.data.lastChecked;
-  return !checked || now.getTime() - checked.getTime() > YEAR_MS;
-}

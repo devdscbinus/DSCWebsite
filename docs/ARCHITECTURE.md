@@ -37,6 +37,7 @@ GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (
 - Checks in order: method (405) and size (413), parse (400), honeypot `website` (200 without sending), zod validation with per-field messages (422), rate limit `CONTACT_RATE_LIMITER`, 5 per minute per IP (429), secrets present (503), Turnstile siteverify (403), Resend (502), success (200). Responses are JSON `{ ok, error?, fields?, message }`.
 - Never log what a visitor typed.
 - Success/error messages come from `site` settings.
+- The form (`src/pages/contact.astro`) checks fields in the browser with the same limits (`src/lib/contact-form.ts`), loads Turnstile (explicit render) only when the form nears the screen or gets focus, posts `FormData`, and shows per-field errors from a 422. Fixture builds (dev, CI) use Cloudflare's always-pass test site key when `site.turnstileSiteKey` is unset.
 - Before the domain exists, test with Resend's sandbox sender (delivers only to the account owner). For production, verify the domain in Resend (SPF/DKIM DNS records).
 - Fallback if Resend fails: Nodemailer with a Gmail app password on the club account (needs 2FA; stores a Gmail credential in Cloudflare).
 
@@ -50,7 +51,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | `CONTACT_TO` | Destination address (club official email) |
 | `CONTACT_FROM` | Verified sender address |
 | `TURNSTILE_SECRET` | Server-side Turnstile verification |
-| (public) Turnstile site key | Client widget |
+| (public) Turnstile site key | Client widget. Set in the CMS as `site.turnstileSiteKey`, not as an env var; until it is set, `/contact` shows the club email instead of the form |
 | `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (on the `sveltia-cms-auth` Worker, not this project) | CMS login, see [CMS-SETUP.md](CMS-SETUP.md) |
 | `CF_DEPLOY_HOOK_URL` (GitHub Actions secret) | Daily rebuild via the Workers Builds deploy hook |
