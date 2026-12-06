@@ -15,3 +15,10 @@ contacts:
   instagram:
     enabled: true
     handle: dsclub.binus
+  whatsapp:
+    enabled: true
+    number: '6280000000000'
+  line:
+    enabled: true
+    id: sample.alumnus
+    keepForAlumni: true

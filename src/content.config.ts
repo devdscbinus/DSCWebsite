@@ -509,19 +509,22 @@ const contacts = z
           .regex(/^\d{8,15}$/, 'International format, digits only (e.g. 62812…)')
           .optional(),
         message: z.string().optional(),
+        /** WhatsApp/LINE hide when the person is an alumnus; on = keep showing (consent). */
+        keepForAlumni: z.boolean().default(false),
       })
-      .default({ enabled: false }),
+      .default({ enabled: false, keepForAlumni: false }),
     line: z
       .object({
         enabled: z.boolean().default(false),
         id: z.string().optional(),
+        keepForAlumni: z.boolean().default(false),
       })
-      .default({ enabled: false }),
+      .default({ enabled: false, keepForAlumni: false }),
   })
   .default({
     instagram: { enabled: false },
-    whatsapp: { enabled: false },
-    line: { enabled: false },
+    whatsapp: { enabled: false, keepForAlumni: false },
+    line: { enabled: false, keepForAlumni: false },
   })
   .superRefine((value, ctx) => {
     const required = { instagram: 'handle', whatsapp: 'number', line: 'id' } as const;

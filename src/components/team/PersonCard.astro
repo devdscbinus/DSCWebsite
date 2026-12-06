@@ -1,0 +1,143 @@
+---
+// Portrait card linking to a Profile: 4:5 photo (or an outlined-initials placeholder),
+// name and role. The whole card is one link. Wrap it in a list item; extra attributes
+// go on the link. `size="lg"` is for the Executive / core board.
+// Motion hooks (src/scripts/motion.ts): `.tilt` (tilt + glare), `data-cursor="View"`
+// (cursor label), `data-reveal="up"` (scroll reveal, on the card).
+import type { HTMLAttributes } from 'astro/types';
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { initials, profileHref } from '../../lib/team';
+
+interface Props extends HTMLAttributes<'a'> {
+  person: CollectionEntry<'people'>;
+  size?: 'md' | 'lg';
+  /** Replaces the person's role, e.g. a past role on a Department page. */
+  roleLabel?: string;
+  /** Tag for the name; match the page's outline (default h3). */
+  headingLevel?: 2 | 3 | 4;
+}
+
+const { person, size = 'md', roleLabel, headingLevel = 3, class: className, ...rest } = Astro.props;
+const { data } = person;
+const Heading = `h${headingLevel}` as 'h3';
+const shownRole = roleLabel ?? data.role;
+---
+
+<a
+  class:list={['card', 'tilt', size, className]}
+  href={profileHref(person.id)}
+  data-reveal="up"
+  data-label="Profile"
+  data-cursor="View"
+  {...rest}
+>
+  <div class="photo">
+    {data.photo && data.photoAlt ? (
+      <Image src={data.photo} alt={data.photoAlt} width={640} />
+    ) : (
+      <span class="initials" aria-hidden="true">
+        {initials(data.name)}
+      </span>
+    )}
+  </div>
+  <Heading class="name">{data.name}</Heading>
+  <p class="role">{shownRole}</p>
+</a>
+
+<style>
+  .card {
+    display: block;
+    min-height: 2.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .photo {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    padding: var(--space-sm);
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(
+      160deg,
+      var(--surface-raised),
+      var(--surface-deep) 70%,
+      var(--surface-deeper)
+    );
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card:hover .photo,
+  .card:focus-visible .photo {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  /* Outlined initials that fill on hover, as in the mockup. */
+  .initials {
+    font: var(--figure-xl);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: var(--figure-xl-tracking);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--line-control);
+    transition:
+      color var(--duration-base) var(--ease-out),
+      text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .lg .initials {
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+  }
+
+  .card:hover .initials,
+  .card:focus-visible .initials {
+    color: var(--text-primary);
+    -webkit-text-stroke: 0;
+    text-shadow: var(--glow-sm);
+  }
+
+  .name {
+    margin-top: var(--space-sm);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .lg .name {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .card:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .role {
+    margin-top: var(--space-xs);
+    font: var(--label-md);
+    letter-spacing: var(--label-md-tracking);
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo,
+    .initials {
+      transition: none;
+    }
+  }
+</style>

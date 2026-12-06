@@ -122,12 +122,12 @@ Each is `{ enabled, ...fields }`. A button renders only when enabled **and** fil
 | Contact | Fields | Default | Link |
 | --- | --- | --- | --- |
 | Instagram | handle (no @ or URL) | On | `https://instagram.com/<handle>` |
-| WhatsApp | number (international, digits only), message? | Off | `https://wa.me/<number>?text=<message>` |
-| LINE | LINE ID | Off | `https://line.me/ti/p/~<id>` |
+| WhatsApp | number (international, digits only), message?, keepForAlumni? | Off | `https://wa.me/<number>?text=<message>` |
+| LINE | LINE ID, keepForAlumni? | Off | `https://line.me/ti/p/~<id>` |
 
 The contact list is a registry (key, label, icon, URL pattern) so LinkedIn, GitHub, email or portfolio can be added as one entry (LinkedIn suggested).
 
-Privacy: "on" publishes the value to scrapers. WhatsApp/LINE only with consent (UU PDP), mainly for outward-facing roles (President, Public Relation, Community Collaboration, Competition). Hidden automatically when `status` is alumni unless re-enabled.
+Privacy: "on" publishes the value to scrapers. WhatsApp/LINE only with consent (UU PDP), mainly for outward-facing roles (President, Public Relation, Community Collaboration, Competition). Hidden automatically when `status` is alumni unless re-enabled with `keepForAlumni` (a boolean on the WhatsApp and LINE contacts, default off, only with consent). Instagram is not affected.
 
 Profile pages also list the person's publications (via `authors`) and their committee record (via event Committee modules).
 

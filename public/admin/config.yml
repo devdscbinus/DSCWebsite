@@ -306,6 +306,12 @@ collections:
                 pattern: ['^\d{8,15}$', 'International format, digits only (e.g. 62812…)']
                 hint: Needed when Show WhatsApp is on.
               - { name: message, label: Prefilled message, widget: string, required: false }
+              - name: keepForAlumni
+                label: Keep for alumni
+                widget: boolean
+                default: false
+                required: false
+                hint: WhatsApp/LINE hide when status is alumni; switch on to keep showing it (only with consent).
           - name: line
             label: LINE
             widget: object
@@ -318,3 +324,9 @@ collections:
                   required: false,
                   hint: Needed when Show LINE is on.,
                 }
+              - name: keepForAlumni
+                label: Keep for alumni
+                widget: boolean
+                default: false
+                required: false
+                hint: WhatsApp/LINE hide when status is alumni; switch on to keep showing it (only with consent).

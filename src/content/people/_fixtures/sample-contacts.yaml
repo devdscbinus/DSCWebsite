@@ -1,0 +1,17 @@
+# FIXTURE (fictional): current person for contact rules: Instagram off (hidden despite a handle), WhatsApp on, LINE off.
+name: Sample Contacts
+role: PIC Sample Contacts
+department: public-relation
+status: current
+indexable: false
+order: 102
+contacts:
+  instagram:
+    enabled: false
+    handle: sample.contacts
+  whatsapp:
+    enabled: true
+    number: '6280000000001'
+    message: Hi from the DSC site
+  line:
+    enabled: false
