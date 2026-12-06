@@ -5,6 +5,8 @@ role: 'General President'
 department: executive
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/darren-ritz-junaidi.jpg
+photoAlt: 'Portrait of Darren Ritz Junaidi'
 status: current
 indexable: false
 order: 1

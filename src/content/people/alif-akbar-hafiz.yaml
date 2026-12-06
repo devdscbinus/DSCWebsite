@@ -5,6 +5,8 @@ role: 'PIC Research'
 department: education-and-development
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/alif-akbar-hafiz.jpg
+photoAlt: 'Portrait of Alif Akbar Hafiz'
 status: current
 indexable: false
 order: 7

@@ -5,6 +5,8 @@ role: 'PIC Competition'
 department: education-and-development
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/marcell-hermawan-kristianto.jpg
+photoAlt: 'Portrait of Marcell Hermawan Kristianto'
 status: current
 indexable: false
 order: 5

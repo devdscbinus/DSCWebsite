@@ -5,6 +5,8 @@ role: 'General Treasurer'
 department: executive
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/avellino-lateryan-dega.jpg
+photoAlt: 'Portrait of Avellino Lateryan Dega'
 status: current
 indexable: false
 order: 3

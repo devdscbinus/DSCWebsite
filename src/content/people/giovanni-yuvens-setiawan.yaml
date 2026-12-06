@@ -5,6 +5,8 @@ role: 'PIC Event Organizer'
 department: human-capital
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/giovanni-yuvens-setiawan.jpg
+photoAlt: 'Portrait of Giovanni Yuvens Setiawan'
 status: current
 indexable: false
 order: 14

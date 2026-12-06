@@ -5,6 +5,8 @@ role: 'Head of Public Relation'
 department: public-relation
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/annabelle-frederica-suryana.jpg
+photoAlt: 'Portrait of Annabelle Frederica Suryana'
 status: current
 indexable: false
 order: 15

@@ -5,6 +5,8 @@ role: 'PIC Social Media'
 department: creative-and-media
 # generation: TODO
 # period: TODO
+photo: ../../assets/people/alverino-christopher-elvan-vallerio.jpg
+photoAlt: 'Portrait of Alverino Christopher Elvan Vallerio'
 status: current
 indexable: false
 order: 9
