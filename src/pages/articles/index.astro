@@ -1,0 +1,529 @@
+---
+// /articles (Browse level): hero with figures, Latest (the newest as Featured plus the
+// next two), the archive as rows with a summary preview card, tag chips and a
+// search; a closing "pitch a story". docs/DESIGN.md#signature-interactions
+import { Image } from 'astro:assets';
+import PageShell from '../../layouts/PageShell.astro';
+import PageHero from '../../components/shell/PageHero.astro';
+import GlassCard from '../../components/shell/GlassCard.astro';
+import Chip from '../../components/shell/Chip.astro';
+import Button from '../../components/shell/Button.astro';
+import FilterGroup from '../../components/shell/FilterGroup.astro';
+import ListRow from '../../components/shell/ListRow.astro';
+import ScanLine from '../../components/shell/ScanLine.astro';
+import ArticleCard from '../../components/articles/ArticleCard.astro';
+import { ARTICLE_TAGS, eyebrowOf, formatDate, getArticles } from '../../lib/articles';
+import { pickLatest, tagCounts } from '../../lib/article-filter';
+import { getSite } from '../../lib/content';
+
+const site = await getSite();
+const articles = await getArticles();
+const { featured, runners } = pickLatest(articles);
+const counts = tagCounts(articles.map((a) => ({ tags: a.data.tags })));
+const tags = ARTICLE_TAGS.filter((t) => counts.has(t));
+const years = new Set(articles.map((a) => a.data.date.getUTCFullYear()));
+const figures = [
+  { label: 'Articles', value: articles.length },
+  { label: 'Years', value: years.size },
+];
+const n = (i: number) => `(${String(i).padStart(2, '0')})`;
+const archiveN = featured ? 3 : 2;
+const pitchHref = `mailto:${site.email}?subject=${encodeURIComponent('A story for the DSC site')}`;
+---
+
+<PageShell
+  title="Articles"
+  description="Event recaps, competition stories and tutorials from the Data Science Club BINUS University, written by its members."
+  level="browse"
+  dabby={{
+    appear: 'after-hero',
+    lines: [
+      articles.length
+        ? 'Hover a title to peek at its summary.'
+        : 'No articles yet. The first story is on its way.',
+      'Every event gets a story here.',
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <PageHero
+    label="(01) Articles"
+    title={[{ text: 'Stories from the' }, { text: 'club.', neon: true, break: true }]}
+    lead="Event recaps, competition stories and tutorials, written by DSC members."
+  >
+    {articles.length > 0 && (
+      <dl class="figs">
+        {figures.map((f) => (
+          <div data-reveal="up">
+            <dt class="dsc-label">{f.label}</dt>
+            <dd class="fig dsc-neon">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </PageHero>
+
+  {featured && (
+    <section class="section frame" aria-labelledby="latest-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        (02) Latest
+      </p>
+      <h2 class="section-title" id="latest-title" data-reveal="up">
+        Just <em>published.</em>
+      </h2>
+      <div class="latest">
+        <GlassCard as="article" tilt class="af" data-reveal="up">
+          <div class="af-photo" data-reveal="photo">
+            <div class="af-photo-in">
+              {featured.data.cover && featured.data.coverAlt ? (
+                <Image src={featured.data.cover} alt={featured.data.coverAlt} width={960} />
+              ) : (
+                <span class="placeholder dsc-label">Article</span>
+              )}
+            </div>
+          </div>
+          <div class="af-body">
+            {featured.data.tags.length > 0 && (
+              <div class="chips">
+                {featured.data.tags.map((t) => (
+                  <Chip>{t}</Chip>
+                ))}
+              </div>
+            )}
+            <p class="dsc-label">
+              <time datetime={featured.data.date.toISOString().slice(0, 10)}>
+                {formatDate(featured.data.date)}
+              </time>
+            </p>
+            <h3 class="af-title">
+              <a href={`/articles/${featured.id}`} data-label="Article" data-cursor="Read">
+                {featured.data.title}
+              </a>
+            </h3>
+            <p class="af-summary">{featured.data.summary}</p>
+            <div>
+              <Button href={`/articles/${featured.id}`} size="sm" data-label="Article">
+                Read the story
+              </Button>
+            </div>
+          </div>
+        </GlassCard>
+        {runners.length > 0 && (
+          <ul class="runners" aria-label="Also new">
+            {runners.map((a) => (
+              <ArticleCard article={a} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section frame" aria-labelledby="archive-title">
+    <ScanLine />
+    <div class="sec-head">
+      <div>
+        <p class="dsc-label" data-reveal="scramble">
+          {n(archiveN)} Archive
+        </p>
+        <h2 class="section-title" id="archive-title" data-reveal="up">
+          All <em>articles.</em>
+        </h2>
+      </div>
+      {articles.length > 0 && (
+        <div class="search">
+          <label class="dsc-label" for="article-search">
+            Search
+          </label>
+          <div class="search-field">
+            <span aria-hidden="true">/</span>
+            <input
+              id="article-search"
+              type="search"
+              placeholder="Title or summary"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+
+    {articles.length > 0 ? (
+      <div data-article-filters>
+        {tags.length > 0 && (
+          <div class="filters">
+            <FilterGroup
+              name="tag"
+              label="Tag"
+              options={[
+                { value: 'all', label: `All ${articles.length}` },
+                ...tags.map((t) => ({ value: t, label: `${t} ${counts.get(t)}` })),
+              ]}
+            />
+          </div>
+        )}
+
+        <div class="results">
+          <p role="status" data-count>
+            Showing {articles.length} {articles.length === 1 ? 'article' : 'articles'}
+          </p>
+          <button type="button" class="clear" data-clear hidden>
+            Clear filters
+          </button>
+        </div>
+
+        <ul class="rows" data-article-list>
+          {articles.map((a) => (
+            <ListRow
+              href={`/articles/${a.id}`}
+              meta={[formatDate(a.data.date)]}
+              title={a.data.title}
+              lines={a.data.tags.length ? [a.data.tags.join(' · ')] : []}
+              preview={{ kicker: eyebrowOf(a), text: a.data.summary }}
+              data-article
+              data-title={a.data.title}
+              data-summary={a.data.summary}
+              data-tags={JSON.stringify(a.data.tags)}
+            />
+          ))}
+        </ul>
+        <div class="empty" data-empty hidden>
+          <p class="empty-title">No articles match yet</p>
+          <p>Try another tag or a shorter search.</p>
+        </div>
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="empty-title">No articles yet</p>
+        <p>The first stories will appear here after the next event.</p>
+      </div>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="pitch-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n(archiveN + 1)} Write
+    </p>
+    <h2 class="section-title" id="pitch-title" data-reveal="up">
+      Be in the <em>next story.</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      Joined an event or won a competition? Tell us about it and we'll help you write it up.
+    </p>
+    <div class="cta" data-reveal="up">
+      <Button href={pitchHref}>Pitch a story</Button>
+      <Button href="/projects" variant="ghost" data-label="Projects">
+        See what members build
+      </Button>
+    </div>
+  </section>
+</PageShell>
+
+<script>
+  import {
+    NO_ARTICLE_FILTERS,
+    isArticleFiltered,
+    matchesArticle,
+    type ArticleFilters,
+  } from '../../lib/article-filter';
+
+  const root = document.querySelector<HTMLElement>('[data-article-filters]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-article]')].map((el) => ({
+      el,
+      item: {
+        title: el.dataset.title ?? '',
+        summary: el.dataset.summary ?? '',
+        tags: JSON.parse(el.dataset.tags ?? '[]') as string[],
+      },
+    }));
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-group]')];
+    const search = document.querySelector<HTMLInputElement>('#article-search');
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    let filters: ArticleFilters = { ...NO_ARTICLE_FILTERS };
+
+    const render = () => {
+      let shown = 0;
+      for (const { el, item } of rows) {
+        const ok = matchesArticle(item, filters);
+        el.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const b of buttons) {
+        b.setAttribute('aria-pressed', String(filters.tag === b.dataset.filterValue));
+      }
+      count.textContent = `Showing ${shown} ${shown === 1 ? 'article' : 'articles'}`;
+      clear.hidden = !isArticleFiltered(filters);
+      empty.hidden = shown > 0;
+    };
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        filters = { ...filters, tag: b.dataset.filterValue! };
+        render();
+      });
+    }
+    search?.addEventListener('input', () => {
+      filters = { ...filters, query: search.value };
+      render();
+    });
+    clear.addEventListener('click', () => {
+      filters = { ...NO_ARTICLE_FILTERS };
+      if (search) search.value = '';
+      render();
+    });
+  }
+</script>
+
+<style>
+  .figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+
+  .figs dd {
+    margin: 0;
+  }
+
+  .fig {
+    font: var(--figure-xl);
+    letter-spacing: var(--figure-xl-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chips,
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .chips {
+    gap: var(--space-xs);
+  }
+
+  /* Latest */
+  .latest {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  :global(.af) {
+    display: grid;
+  }
+
+  .af-photo {
+    aspect-ratio: 16 / 10;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .af-photo-in {
+    height: 100%;
+  }
+
+  .af-photo-in > :global(*) {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .af-photo :global(img) {
+    object-fit: cover;
+  }
+
+  .placeholder {
+    align-items: flex-end;
+    padding: var(--space-md);
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+  }
+
+  .af-body {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: center;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .af-title {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .af-title a {
+    text-decoration: none;
+  }
+
+  .af-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .af-summary {
+    max-width: 40rem;
+  }
+
+  .runners {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Archive */
+  .sec-head {
+    display: grid;
+    gap: var(--space-md);
+    align-items: end;
+  }
+
+  .search {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    border-bottom: 1.5px solid var(--line-control);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .search-field:focus-within {
+    border-color: var(--text-primary);
+    box-shadow: 0 1px 0 var(--neon-cyan);
+  }
+
+  .search-field span {
+    color: var(--text-muted);
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--touch-target);
+    background: transparent;
+    border: 0;
+    font: var(--body-lg);
+    color: var(--text-primary);
+  }
+
+  .search input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .filters {
+    display: grid;
+    gap: var(--space-md);
+    margin-block: var(--space-lg);
+  }
+
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    padding-block: var(--space-sm);
+    margin-top: var(--space-lg);
+    border-bottom: 1px solid var(--line-strong);
+    font: var(--body-sm);
+    color: var(--text-secondary);
+  }
+
+  .filters + .results {
+    margin-top: 0;
+  }
+
+  .clear {
+    min-height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .rows {
+    padding: 0;
+    list-style: none;
+  }
+
+  .empty {
+    padding-block: var(--space-xl);
+  }
+
+  .empty-title {
+    font: var(--headline-sm);
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+  }
+
+  /* Write */
+  .lead {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    margin-block: var(--space-md) var(--space-lg);
+  }
+
+  @media (min-width: 640px) {
+    .runners {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .figs {
+      justify-content: flex-end;
+      gap: var(--space-xl);
+    }
+
+    .latest {
+      grid-template-columns: 2fr 1fr;
+      align-items: stretch;
+    }
+
+    :global(.af) {
+      grid-template-columns: 1.1fr 1fr;
+    }
+
+    .af-photo {
+      aspect-ratio: auto;
+      min-height: 22rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--line-strong);
+    }
+
+    .af-body {
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    .af-title {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+
+    .runners {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sec-head {
+      grid-template-columns: 1fr minmax(16rem, 24rem);
+    }
+  }
+</style>

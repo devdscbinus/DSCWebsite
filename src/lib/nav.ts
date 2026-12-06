@@ -20,6 +20,7 @@ export const FOOTER_NAV: NavItem[] = [
   { label: 'About', href: '/about' },
   { label: 'Join', href: '/join' },
   { label: 'Events', href: '/events' },
+  { label: 'Articles', href: '/articles' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
 ];

@@ -1,0 +1,641 @@
+---
+// /articles/<slug> (Read level): the calmest page. Hero with tags, title, summary and
+// facts (published, author, reading time), the cover; the Markdown body in the reading
+// column; sticky panel with "On this page" and its reading-progress rail, and share
+// links; author; related event (linked); Keep reading. Prose never moves.
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import PageShell from '../../layouts/PageShell.astro';
+import SplitTitle from '../../components/shell/SplitTitle.astro';
+import DetailLayout from '../../components/shell/DetailLayout.astro';
+import GlassCard from '../../components/shell/GlassCard.astro';
+import Chip from '../../components/shell/Chip.astro';
+import ScanLine from '../../components/shell/ScanLine.astro';
+import ArticleCard from '../../components/articles/ArticleCard.astro';
+import { authorOf, formatDate, getArticles, relatedEventOf } from '../../lib/articles';
+import { keepReading, readingMinutes } from '../../lib/article-filter';
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, articles },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { article, articles } = Astro.props;
+const { data } = article;
+const { Content, headings } = await render(article);
+const sections = headings.filter((h) => h.depth === 2);
+const author = await authorOf(article);
+const event = await relatedEventOf(article);
+const more = keepReading(article, articles);
+const minutes = readingMinutes(article.body ?? '');
+const isoDate = data.date.toISOString().slice(0, 10);
+
+// Share links point at the canonical URL once `site` is set; the script below swaps in
+// the page's own address in the browser either way.
+const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const share = {
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  whatsapp: `https://wa.me/?text=${encodeURIComponent(`${data.title} ${url}`)}`,
+};
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+let n = 0;
+const next = () => `(${String(++n).padStart(2, '0')})`;
+---
+
+<PageShell
+  title={data.title}
+  description={data.summary}
+  level="read"
+  dabby={{
+    appear: 0.7,
+    lines: [
+      'Every event gets a story here.',
+      "Share this one with a friend who'd like it.",
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <section class="a-hero frame" data-hero>
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs dsc-label">
+        <li>
+          <a href="/articles" data-label="Articles">
+            Articles
+          </a>
+        </li>
+        <li aria-current="page">{data.tags[0] ?? 'Article'}</li>
+      </ol>
+    </nav>
+    {data.tags.length > 0 && (
+      <div class="chips" data-reveal="up">
+        {data.tags.map((t) => (
+          <Chip>{t}</Chip>
+        ))}
+      </div>
+    )}
+    <SplitTitle segments={[{ text: data.title }]} class="a-title" />
+    <p class="a-lead" data-reveal="up">
+      {data.summary}
+    </p>
+    <dl class="facts" data-reveal="up">
+      <div>
+        <dt class="dsc-label">Published</dt>
+        <dd>
+          <time datetime={isoDate}>{formatDate(data.date)}</time>
+        </dd>
+      </div>
+      {author && (
+        <div>
+          <dt class="dsc-label">Author</dt>
+          <dd>{author.name}</dd>
+        </div>
+      )}
+      <div>
+        <dt class="dsc-label">Reading time</dt>
+        <dd>{minutes} min read</dd>
+      </div>
+    </dl>
+    {data.cover && data.coverAlt && (
+      <div class="cover" data-reveal="photo">
+        <div class="cover-in">
+          <Image src={data.cover} alt={data.coverAlt} width={1440} />
+        </div>
+      </div>
+    )}
+  </section>
+
+  <DetailLayout sideLabel="Article tools">
+    <div class="prose" data-article-body>
+      <Content />
+    </div>
+
+    <Fragment slot="side">
+      <GlassCard class="side-card">
+        <div class="reading">
+          <span class="rail" aria-hidden="true">
+            <span class="rail-fill" data-read-progress></span>
+          </span>
+          {sections.length > 0 ? (
+            <nav aria-labelledby="toc-title" data-toc>
+              <h2 class="dsc-label" id="toc-title">
+                On this page
+              </h2>
+              <ol class="toc">
+                {sections.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : (
+            <p class="dsc-label">{minutes} min read</p>
+          )}
+        </div>
+        <div class="share">
+          <h2 class="dsc-label">Share</h2>
+          <ul class="share-list">
+            <li>
+              <a
+                href={share.linkedin}
+                rel="noopener noreferrer"
+                target="_blank"
+                data-share="linkedin"
+              >
+                LinkedIn <span aria-hidden="true">↗</span>
+                <span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={share.whatsapp}
+                rel="noopener noreferrer"
+                target="_blank"
+                data-share="whatsapp"
+              >
+                WhatsApp <span aria-hidden="true">↗</span>
+                <span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" data-copy-link={url} data-title={data.title}>
+                Copy link
+              </button>
+              <span class="visually-hidden" role="status" data-copy-status></span>
+            </li>
+          </ul>
+        </div>
+      </GlassCard>
+    </Fragment>
+  </DetailLayout>
+
+  {(author || event) && (
+    <section class="section frame about" aria-label="About this article">
+      {author && (
+        <div class="block">
+          <ScanLine />
+          <p class="dsc-label">{next()} Written by</p>
+          <div class="author">
+            <span class="avatar" aria-hidden="true">
+              {initials(author.name)}
+            </span>
+            <p>
+              <span class="au-name">{author.name}</span>
+              <span class="au-role">{author.role}</span>
+            </p>
+          </div>
+        </div>
+      )}
+      {event && (
+        <div class="block">
+          <ScanLine />
+          <p class="dsc-label">{next()} Related event</p>
+          <p class="ev-title">
+            <a href={`/events/${event.slug}`} data-label="Event" data-cursor="View">
+              {event.title}
+            </a>
+          </p>
+          <p class="ev-date">
+            <time datetime={event.date.toISOString().slice(0, 10)}>{formatDate(event.date)}</time>
+          </p>
+        </div>
+      )}
+    </section>
+  )}
+
+  {more.length > 0 && (
+    <section class="section frame" aria-labelledby="more-title">
+      <ScanLine />
+      <p class="dsc-label">{next()} Keep reading</p>
+      <div class="more-head">
+        <h2 class="a-h" id="more-title">
+          Keep <em class="dsc-neon">reading</em>
+        </h2>
+        <a class="text-link" href="/articles" data-label="Articles">
+          All articles
+        </a>
+      </div>
+      <ul class="more">
+        {more.map((a) => (
+          <ArticleCard article={a} />
+        ))}
+      </ul>
+    </section>
+  )}
+</PageShell>
+
+<script>
+  import { isStatic, lerp, onFrame } from '../../scripts/motion';
+  import { trackSections } from '../../scripts/toc';
+  import { readProgress } from '../../lib/article-filter';
+
+  const body = document.querySelector<HTMLElement>('[data-article-body]');
+
+  // "On this page": aria-current on the section being read.
+  if (body) {
+    trackSections(
+      [...body.querySelectorAll<HTMLElement>(':scope > h2')],
+      [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a')],
+    );
+  }
+
+  // Reading progress through the body, on the rail beside the contents. Eased on the
+  // shared frame loop; with reduced motion it follows the scroll directly.
+  const fill = document.querySelector<HTMLElement>('[data-read-progress]');
+  if (body && fill) {
+    let top = 0;
+    let height = 1;
+    const measure = () => {
+      top = body.getBoundingClientRect().top + scrollY;
+      height = body.offsetHeight;
+    };
+    measure();
+    addEventListener('resize', measure, { passive: true });
+    addEventListener('load', measure);
+    document.fonts?.ready.then(measure);
+    const target = () => readProgress(scrollY, innerHeight, top, height);
+    const paint = (p: number) => (fill.style.transform = `scaleY(${p.toFixed(4)})`);
+
+    if (isStatic()) {
+      const set = () => paint(target());
+      addEventListener('scroll', set, { passive: true });
+      set();
+    } else {
+      let shown = target();
+      onFrame(() => {
+        shown = lerp(shown, target(), 0.12);
+        paint(shown);
+      });
+    }
+  }
+
+  // Share: the page's own address, and Copy link with a spoken confirmation.
+  const here = location.origin + location.pathname;
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (copy) {
+    const title = copy.dataset.title ?? document.title;
+    const linkedin = document.querySelector<HTMLAnchorElement>('[data-share="linkedin"]');
+    const whatsapp = document.querySelector<HTMLAnchorElement>('[data-share="whatsapp"]');
+    if (linkedin) {
+      linkedin.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(here)}`;
+    }
+    if (whatsapp) whatsapp.href = `https://wa.me/?text=${encodeURIComponent(`${title} ${here}`)}`;
+
+    let timer = 0;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(here);
+        copy.textContent = 'Link copied ✓';
+        if (status) status.textContent = 'Link copied to clipboard';
+      } catch {
+        copy.textContent = 'Copy failed';
+        if (status) status.textContent = 'Could not copy the link';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        copy.textContent = 'Copy link';
+        if (status) status.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  .a-hero {
+    display: grid;
+    gap: var(--space-md);
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-xs);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .a-hero :global(.a-title) {
+    max-width: 60rem;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+  }
+
+  .a-lead {
+    max-width: 44rem;
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-xl);
+  }
+
+  .facts dd {
+    margin: 4px 0 0;
+    color: var(--text-primary);
+  }
+
+  .cover {
+    margin-top: var(--space-md);
+    aspect-ratio: 21 / 9;
+    border: 1px solid var(--line-strong);
+  }
+
+  .cover-in,
+  .cover-in > :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover :global(img) {
+    object-fit: cover;
+  }
+
+  /* Body: plain Markdown in the reading column. Prose never moves. */
+  .prose {
+    max-width: 44rem;
+    padding-block: var(--space-md) var(--space-xl);
+  }
+
+  .prose :global(h2) {
+    margin-block: var(--space-xl) var(--space-md);
+    padding-left: var(--space-sm);
+    border-left: 3px solid var(--text-primary);
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    scroll-margin-top: var(--space-2xl);
+  }
+
+  .prose :global(h3) {
+    margin-block: var(--space-lg) var(--space-sm);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    scroll-margin-top: var(--space-2xl);
+  }
+
+  .prose :global(p),
+  .prose :global(li) {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .prose :global(p + p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(pre),
+  .prose :global(blockquote),
+  .prose :global(figure),
+  .prose :global(img) {
+    margin-top: var(--space-md);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: var(--space-md);
+  }
+
+  .prose :global(pre) {
+    padding: var(--space-md);
+    overflow-x: auto;
+    background: var(--surface-deeper) !important;
+    border: 1px solid var(--line-strong);
+  }
+
+  .prose :global(blockquote) {
+    padding-left: var(--space-md);
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .prose :global(blockquote p) {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .prose :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  .prose :global(a) {
+    color: var(--text-primary);
+  }
+
+  /* Side panel */
+  :global(.side-card) {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-md);
+  }
+
+  .reading {
+    display: grid;
+    grid-template-columns: 2px minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+
+  /* The reading-progress rail: fills top to bottom as you read the body. */
+  .rail {
+    position: relative;
+    background: var(--line-subtle);
+  }
+
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .toc,
+  .share-list {
+    display: grid;
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc a,
+  .share-list a,
+  .share-list button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--text-secondary);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .toc a:hover,
+  .share-list a:hover,
+  .share-list button:hover,
+  .toc a[aria-current] {
+    color: var(--text-primary);
+  }
+
+  /* Current section: also underlined, not marked by color alone. */
+  .toc a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* About this article */
+  .about {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .block {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+  }
+
+  .author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4rem;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+    border: 1px solid var(--line-strong);
+    font: var(--headline-sm);
+    color: var(--text-primary);
+  }
+
+  .au-name,
+  .ev-title {
+    display: block;
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .au-role,
+  .ev-title a {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+    color: inherit;
+    text-underline-offset: 6px;
+  }
+
+  .ev-date {
+    display: block;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  /* Keep reading */
+  .a-h {
+    margin-block: var(--space-sm);
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .a-h em {
+    font-style: normal;
+  }
+
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .a-hero :global(.a-title) {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+
+    .a-h,
+    .prose :global(h2) {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+
+    .about {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .more {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .more {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

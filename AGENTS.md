@@ -28,7 +28,7 @@ Before opening a PR, run `npm run format:check`, `npm run lint`, `npm run check`
 src/pages/                pages; src/pages/api/contact.ts (only on-demand route)
 src/content/              collections + site settings
 src/content.config.ts     zod schemas
-src/components/           shell/ (header, footer, hero, row, chips, cards, detail layout, Dabby), home/, research/, projects/, events/, event-modules/<Type>.astro (+ registry index.ts), event-pages/<slug>.astro (overrides), showpieces/ (+ registry)
+src/components/           shell/ (header, footer, hero, row, chips, cards, detail layout, Dabby), home/, research/, projects/, events/, articles/, event-modules/<Type>.astro (+ registry index.ts), event-pages/<slug>.astro (overrides), showpieces/ (+ registry)
 src/layouts/BaseLayout.astro  <html>, head meta, fonts, skip link, header/footer slots
 src/layouts/PageShell.astro   every page (level show/browse/read): header, footer, wipe, cursor, ambient, Dabby
 src/scripts/motion.ts     the one rAF loop: reveals, floating header, progress, wipe, cursor, tilt, magnet
