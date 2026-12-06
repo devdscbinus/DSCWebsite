@@ -53,18 +53,19 @@ Cloudflare → Workers → `sveltia-cms-auth` → Settings → **Runtime variabl
 
 In `public/admin/config.yml`, `backend.base_url` is the Worker URL: `https://sveltia-cms-auth.dev-dscbinus.workers.dev`.
 
-## 5. Spike test (issue #5)
+## 5. Login test
 
-1. Create the test branch from `main` and push it: `git push origin main:refs/heads/cms-test`.
-2. Open `https://dscwebsite.dev-dscbinus.workers.dev/admin/`, or locally `npm run dev` and `http://localhost:4321/admin/index.html` (the dev server doesn't serve `/admin/`). Use Chrome or Edge.
-3. **Sign in with GitHub** and approve the App.
-4. Check and note in D26:
-   - People and Departments list only real entries, no `_fixtures/` samples.
-   - Edit a person: turn a contact toggle on, fill the handle, save. A commit appears on `cms-test`, not `main`.
+`backend.branch` is `main` (D38): **every save is a commit to `main` and deploys the site.** The spike (issue #5) used a throwaway `cms-test` branch; to test without touching `main`, set `branch: cms-test` on a local copy of `config.yml` only, push that branch from `main` first (`git push origin main:refs/heads/cms-test`), and delete it afterwards.
+
+1. Open `https://dscwebsite.dev-dscbinus.workers.dev/admin/`, or locally `npm run dev` and `http://localhost:4321/admin/index.html` (the dev server doesn't serve `/admin/`). Use Chrome or Edge.
+2. **Sign in with GitHub** and approve the App.
+3. Check and note in D26:
+   - Every collection lists only real entries, no `_fixtures/` samples; Events also lists the four `_template-*` presets.
+   - Edit a draft (e.g. a person's contact toggle, or a `_template-*` field) and save. A commit appears on the configured branch.
    - Open the committed file: are the YAML comments (`# generation: TODO`) kept or dropped?
    - Edit Site settings and save: same comment check on `site.yaml`.
-   - `npm run check` passes on `cms-test` after the saves.
-5. Delete the `cms-test` branch when done.
+   - Duplicate a `_template-*` event: the start date is saved with `+07:00`.
+   - `npm run check` passes after the saves.
 
 ## Troubleshooting
 

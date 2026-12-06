@@ -1,21 +1,32 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.5.0/schema/sveltia-cms.json
 #
-# Sveltia CMS config. Spike (issue #5): covers `site`, `departments` and `people` only;
-# the other collections come with their page slices. Field names and rules mirror
-# src/content.config.ts; the zod schemas there are the source of truth.
+# Sveltia CMS config: one collection per content collection (docs/CONTENT-MODEL.md).
+# Field names and rules mirror src/content.config.ts; the zod schemas there are the
+# source of truth, and rules Sveltia can't express (alt text when an image is set,
+# no TODO when published, Tier only for recruitment…) are hints here and build errors there.
+# tests/unit/cms-config.test.ts checks that every collection and event module is here.
 # Docs: https://sveltiacms.app/en/docs
 
 backend:
   name: github
   repo: devdscbinus/DSCWebsite
-  # Spike: saves go to a throwaway test branch, never `main`.
-  branch: cms-test
-  # TODO: the sveltia-cms-auth Worker URL, e.g. https://sveltia-cms-auth.<subdomain>.workers.dev
+  # Saves commit to `main`, which deploys the site (D38).
+  branch: main
   base_url: https://sveltia-cms-auth.dev-dscbinus.workers.dev
 
 # Write nothing for optional fields left empty, so zod's `.optional()` accepts the file.
 output:
   omit_empty_optional_fields: true
+
+# Slugs and uploaded file names: lowercase ASCII with hyphens (old-site slugs, /og/ paths).
+slug:
+  encoding: ascii
+  clean_accents: true
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
 
 # Default media library (Astro `image()` fields set their own folders below).
 media_folder: /src/assets/uploads
@@ -180,6 +191,1070 @@ collections:
             required: false
             hint: The public GitHub repository. /about-site links its code and issue tracker.
 
+  - name: events
+    label: Events
+    label_singular: Event
+    description: Start from a `_template-…` preset with Duplicate, then fill in every TODO.
+    folder: src/content/events
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}} · {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: Drafts, field: draft, eq: true }
+      - { label: Published, field: draft, ne: true }
+    media_folder: /src/assets/events
+    public_folder: ../../assets/events
+    fields:
+      - {
+          name: title,
+          label: Title,
+          widget: string,
+          hint: The file name (slug) comes from the title.,
+        }
+      - name: date
+        label: Start
+        widget: datetime
+        input_timezone: Asia/Jakarta
+        hint: In WIB (Jakarta time).
+      - name: endDate
+        label: End
+        widget: datetime
+        input_timezone: Asia/Jakarta
+        required: false
+        hint: In WIB. Must not be before the start.
+      - { name: venue, label: Venue, widget: string, required: false }
+      - name: campus
+        label: Campus
+        widget: select
+        options: [Alam Sutera, Kemanggisan]
+        required: false
+      - name: type
+        label: Type
+        widget: select
+        required: false
+        hint: Required once the event is published.
+        options:
+          - { label: Workshop, value: workshop }
+          - { label: Seminar, value: seminar }
+          - { label: Company visit, value: company-visit }
+          - { label: Competition, value: competition }
+          - { label: Leadership, value: leadership }
+          - { label: Social, value: social }
+          - { label: PKM, value: pkm }
+          - { label: Recruitment, value: recruitment }
+          - { label: Expo, value: expo }
+          - { label: Outing, value: outing }
+      - name: tier
+        label: Tier
+        widget: select
+        options: [Activist, Pengurus]
+        required: false
+        hint: Recruitment events only, and required for them.
+      - name: department
+        label: Department
+        widget: relation
+        collection: departments
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        required: false
+      - name: partners
+        label: Partners
+        widget: list
+        required: false
+        field: { name: item, label: Partner, widget: string }
+      - {
+          name: summary,
+          label: Summary,
+          widget: text,
+          hint: One or two sentences for cards and search results.,
+        }
+      - name: cover
+        label: Cover
+        widget: image
+        required: false
+      - {
+          name: coverAlt,
+          label: Cover alt text,
+          widget: string,
+          required: false,
+          hint: Required when a cover is set.,
+        }
+      - name: seoDescription
+        label: Search description
+        widget: string
+        required: false
+        maxlength: 160
+        hint: At most 160 characters. Empty = the summary.
+      - name: ogImage
+        label: Share image
+        widget: image
+        required: false
+        accept: .jpg,.jpeg,.png
+        media_folder: /public/og/events
+        public_folder: /og/events
+        hint: JPG or PNG, 1200×630. Empty = the cover, then the site default.
+      - {
+          name: ogImageAlt,
+          label: Share image alt text,
+          widget: string,
+          required: false,
+          hint: Required when a share image is set.,
+        }
+      - name: layout
+        label: Layout
+        widget: select
+        options: [standard, flagship]
+        default: standard
+      - name: theme
+        label: Flagship theme
+        widget: object
+        required: false
+        collapsed: true
+        hint: Flagship layout only; leave it off for standard events.
+        fields:
+          - name: accent
+            label: Accent
+            widget: select
+            options: [neon-cyan, neon-ice, dabby-orange, dabby-amber]
+            default: neon-cyan
+          - name: heroVariant
+            label: Hero background
+            widget: select
+            options: [image, video, gradient, interactive]
+            default: gradient
+          - name: pattern
+            label: Pattern
+            widget: select
+            options: [none, grid, scanlines, dots]
+            default: none
+          - name: fonts
+            label: Fonts
+            widget: select
+            options: [default, mono-display]
+            default: default
+      - name: modules
+        label: Modules
+        label_singular: Module
+        widget: list
+        required: false
+        collapsed: true
+        hint: Sections shown in this order. "Hidden" keeps a module without showing it (e.g. Gallery before the event).
+        types:
+          - name: hero
+            label: Hero
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: variant
+                label: Background
+                widget: select
+                options: [image, video, gradient, interactive]
+                default: gradient
+              - {
+                  name: heading,
+                  label: Heading,
+                  widget: string,
+                  required: false,
+                  hint: Empty = the event title.,
+                }
+              - { name: subheading, label: Subheading, widget: string, required: false }
+              - name: buttons
+                label: Buttons
+                label_singular: Button
+                widget: list
+                required: false
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - {
+                      name: url,
+                      label: Link,
+                      widget: string,
+                      hint: 'A full URL, a site path (/join) or #register.',
+                    }
+          - name: announcement
+            label: Announcement banner
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - { name: text, label: Text, widget: string }
+              - { name: link, label: Link, widget: string, required: false }
+              - { name: tone, label: Tone, widget: select, options: [info, warning], default: info }
+          - name: registration
+            label: Registration CTA
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - { name: formUrl, label: Form URL, widget: string, type: url }
+              - name: deadline
+                label: Deadline
+                widget: datetime
+                input_timezone: Asia/Jakarta
+                hint: In WIB. The button closes after this.
+              - {
+                  name: quota,
+                  label: Quota,
+                  widget: number,
+                  value_type: int,
+                  min: 1,
+                  required: false,
+                }
+              - { name: feeText, label: Fee, widget: string, required: false }
+              - { name: buttonLabel, label: Button label, widget: string, default: Register }
+              - name: closedMessage
+                label: Closed message
+                widget: string
+                default: Registration is closed.
+          - name: countdown
+            label: Countdown
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: target
+                label: Counts down to
+                widget: select
+                options: [start, deadline]
+                default: start
+                hint: '"deadline" needs a Registration CTA module.'
+          - name: overview
+            label: Overview
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - {
+                  name: body,
+                  label: Text,
+                  widget: markdown,
+                  minimal: true,
+                  editor_components: [],
+                  buttons:
+                    [
+                      bold,
+                      italic,
+                      code,
+                      link,
+                      heading-three,
+                      heading-four,
+                      bulleted-list,
+                      numbered-list,
+                    ],
+                }
+          - name: highlights
+            label: Highlights / benefits
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: items
+                label: Items
+                label_singular: Item
+                widget: list
+                min: 1
+                fields:
+                  - {
+                      name: icon,
+                      label: Icon,
+                      widget: string,
+                      required: false,
+                      hint: Not shown yet (no icon set).,
+                    }
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+          - name: audience
+            label: Who should join
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - {
+                  name: text,
+                  label: Text,
+                  widget: markdown,
+                  minimal: true,
+                  editor_components: [],
+                  buttons:
+                    [
+                      bold,
+                      italic,
+                      code,
+                      link,
+                      heading-three,
+                      heading-four,
+                      bulleted-list,
+                      numbered-list,
+                    ],
+                }
+              - name: requirements
+                label: Requirements
+                widget: list
+                required: false
+                field: { name: item, label: Requirement, widget: string }
+          - name: agenda
+            label: Agenda
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: items
+                label: Items
+                label_singular: Item
+                widget: list
+                min: 1
+                summary: '{{day}} {{time}} {{title}}'
+                fields:
+                  - { name: day, label: Day, widget: string, required: false }
+                  - { name: time, label: Time, widget: string, required: false, hint: 'e.g. 13:00' }
+                  - { name: title, label: Title, widget: string }
+                  - { name: speaker, label: Speaker, widget: string, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
+          - name: speakers
+            label: Speakers & mentors
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: people
+                label: People
+                label_singular: Speaker
+                widget: list
+                min: 1
+                summary: '{{name}}'
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: title, label: Title, widget: string, required: false }
+                  - { name: organization, label: Organization, widget: string, required: false }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - {
+                      name: photoAlt,
+                      label: Photo alt text,
+                      widget: string,
+                      required: false,
+                      hint: Required when a photo is set.,
+                    }
+                  - {
+                      name: linkedin,
+                      label: LinkedIn URL,
+                      widget: string,
+                      type: url,
+                      required: false,
+                    }
+                  - { name: bio, label: Bio, widget: text, required: false }
+          - name: partners
+            label: Partners & sponsors
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: partners
+                label: Partners
+                label_singular: Partner
+                widget: list
+                min: 1
+                summary: '{{name}}'
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: logo, label: Logo, widget: image, required: false }
+                  - {
+                      name: logoAlt,
+                      label: Logo alt text,
+                      widget: string,
+                      required: false,
+                      hint: Required when a logo is set.,
+                    }
+                  - { name: url, label: Website, widget: string, type: url, required: false }
+                  - {
+                      name: tier,
+                      label: Tier,
+                      widget: string,
+                      required: false,
+                      hint: 'e.g. Gold sponsor',
+                    }
+          - name: venue
+            label: Venue & map
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - { name: room, label: Room, widget: string, required: false }
+              - { name: address, label: Address, widget: string }
+              - { name: mapUrl, label: Map link, widget: string, type: url, required: false }
+              - { name: notes, label: Notes, widget: text, required: false }
+          - name: timeline
+            label: Competition timeline
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: stages
+                label: Stages
+                label_singular: Stage
+                widget: list
+                min: 1
+                summary: '{{name}}'
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - {
+                      name: date,
+                      label: Date,
+                      widget: datetime,
+                      input_timezone: Asia/Jakarta,
+                      hint: In WIB.,
+                    }
+                  - { name: description, label: Description, widget: text, required: false }
+          - name: prizes
+            label: Prizes
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: prizes
+                label: Prizes
+                label_singular: Prize
+                widget: list
+                min: 1
+                summary: '{{rank}}: {{reward}}'
+                fields:
+                  - { name: rank, label: Rank, widget: string }
+                  - { name: reward, label: Reward, widget: string }
+                  - { name: note, label: Note, widget: string, required: false }
+          - name: rules
+            label: Rules & guidebook
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - {
+                  name: body,
+                  label: Text,
+                  widget: markdown,
+                  minimal: true,
+                  editor_components: [],
+                  buttons:
+                    [
+                      bold,
+                      italic,
+                      code,
+                      link,
+                      heading-three,
+                      heading-four,
+                      bulleted-list,
+                      numbered-list,
+                    ],
+                }
+              - name: files
+                label: Files
+                label_singular: File
+                widget: list
+                required: false
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - name: file
+                    label: PDF
+                    widget: file
+                    accept: .pdf
+                    media_folder: /public/files/events
+                    public_folder: /files/events
+          - name: results
+            label: Results & winners
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: winners
+                label: Winners
+                label_singular: Winner
+                widget: list
+                min: 1
+                summary: '{{rank}}: {{team}}'
+                fields:
+                  - { name: rank, label: Rank, widget: string }
+                  - { name: team, label: Team, widget: string }
+                  - name: members
+                    label: Members
+                    widget: list
+                    required: false
+                    field: { name: item, label: Member, widget: string }
+                  - {
+                      name: projectUrl,
+                      label: Project link,
+                      widget: string,
+                      type: url,
+                      required: false,
+                    }
+          - name: stats
+            label: Recap stats
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: stats
+                label: Stats
+                label_singular: Stat
+                widget: list
+                min: 1
+                summary: '{{value}} {{label}}'
+                fields:
+                  - { name: value, label: Value, widget: string, hint: 'e.g. 120+' }
+                  - { name: label, label: Label, widget: string }
+          - name: gallery
+            label: Photo gallery
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: layout
+                label: Layout
+                widget: select
+                options: [grid, masonry, carousel]
+                default: grid
+              - name: images
+                label: Photos
+                label_singular: Photo
+                widget: list
+                min: 1
+                hint: Compress photos to about 300–500 KB before uploading.
+                fields:
+                  - { name: file, label: Photo, widget: image }
+                  - { name: alt, label: Alt text, widget: string }
+                  - { name: caption, label: Caption, widget: string, required: false }
+          - name: video
+            label: Video
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - {
+                  name: url,
+                  label: Video URL,
+                  widget: string,
+                  type: url,
+                  hint: A link to the video (e.g. YouTube). Never upload video files.,
+                }
+              - { name: title, label: Title, widget: string }
+              - { name: poster, label: Poster image, widget: image, required: false }
+              - {
+                  name: posterAlt,
+                  label: Poster alt text,
+                  widget: string,
+                  required: false,
+                  hint: Required when a poster is set.,
+                }
+          - name: materials
+            label: Materials & resources
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: items
+                label: Items
+                label_singular: Item
+                widget: list
+                min: 1
+                summary: '{{label}}'
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - { name: url, label: Link, widget: string, type: url }
+                  - name: kind
+                    label: Kind
+                    widget: select
+                    options: [slides, code, dataset, recording, article, other]
+                    default: other
+          - name: testimonials
+            label: Participant testimonials
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: quotes
+                label: Quotes
+                label_singular: Quote
+                widget: list
+                min: 1
+                summary: '{{name}}'
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: role, label: Role, widget: string, required: false }
+                  - { name: quote, label: Quote, widget: text }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - {
+                      name: photoAlt,
+                      label: Photo alt text,
+                      widget: string,
+                      required: false,
+                      hint: Required when a photo is set.,
+                    }
+          - name: committee
+            label: Committee
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: people
+                label: People
+                label_singular: Person
+                widget: list
+                min: 1
+                hint: Pick a Profile or type a name, not both. Names only with the person's consent.
+                summary: '{{person}}{{name}} · {{role}}'
+                fields:
+                  - name: person
+                    label: Profile
+                    widget: relation
+                    collection: people
+                    value_field: '{{slug}}'
+                    search_fields: [name]
+                    display_fields: [name]
+                    required: false
+                  - { name: name, label: Name (no Profile), widget: string, required: false }
+                  - { name: role, label: Role, widget: string }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - {
+                      name: photoAlt,
+                      label: Photo alt text,
+                      widget: string,
+                      required: false,
+                      hint: Required when a photo is set.,
+                    }
+          - name: faq
+            label: FAQ
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: items
+                label: Questions
+                label_singular: Question
+                widget: list
+                min: 1
+                summary: '{{question}}'
+                fields:
+                  - { name: question, label: Question, widget: string }
+                  - {
+                      name: answer,
+                      label: Answer,
+                      widget: markdown,
+                      minimal: true,
+                      editor_components: [],
+                      buttons:
+                        [
+                          bold,
+                          italic,
+                          code,
+                          link,
+                          heading-three,
+                          heading-four,
+                          bulleted-list,
+                          numbered-list,
+                        ],
+                    }
+          - name: contact
+            label: Contact person
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - { name: name, label: Name, widget: string }
+              - { name: role, label: Role, widget: string, required: false }
+              - { name: email, label: Email, widget: string, type: email, required: false }
+              - { name: instagram, label: Instagram handle, widget: string, required: false }
+              - name: whatsapp
+                label: WhatsApp number
+                widget: string
+                required: false
+                pattern: ['^\d{8,15}$', 'International format, digits only (e.g. 62812…)']
+          - name: social-embed
+            label: Social embed
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: url
+                label: Post URL
+                widget: string
+                type: url
+                pattern:
+                  [
+                    '^https://(www\.)?(instagram\.com|tiktok\.com)/',
+                    'An Instagram or TikTok post URL',
+                  ]
+          - name: related
+            label: Related
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: events
+                label: Events
+                widget: relation
+                collection: events
+                value_field: '{{slug}}'
+                search_fields: [title]
+                display_fields: [title]
+                multiple: true
+                required: false
+              - name: articles
+                label: Articles
+                widget: relation
+                collection: articles
+                value_field: '{{slug}}'
+                search_fields: [title]
+                display_fields: [title]
+                multiple: true
+                required: false
+          - name: showpiece
+            label: Interactive showpiece
+            hint: For developers; the component must exist in src/components/showpieces/.
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - name: component
+                label: Component
+                widget: string
+                pattern: ['^[A-Z][A-Za-z0-9]*$', 'A PascalCase component name']
+              - name: props
+                label: Props
+                widget: list
+                required: false
+                fields:
+                  - { name: key, label: Key, widget: string }
+                  - { name: value, label: Value, widget: string }
+          - name: custom
+            label: Custom section
+            fields:
+              - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
+              - { name: heading, label: Heading, widget: string, required: false }
+              - {
+                  name: body,
+                  label: Text,
+                  widget: markdown,
+                  minimal: true,
+                  editor_components: [],
+                  buttons:
+                    [
+                      bold,
+                      italic,
+                      code,
+                      link,
+                      heading-three,
+                      heading-four,
+                      bulleted-list,
+                      numbered-list,
+                    ],
+                }
+              - { name: image, label: Image, widget: image, required: false }
+              - {
+                  name: imageAlt,
+                  label: Image alt text,
+                  widget: string,
+                  required: false,
+                  hint: Required when an image is set.,
+                }
+              - name: alignment
+                label: Alignment
+                widget: select
+                options: [left, right, center]
+                default: left
+      - name: oldPath
+        label: Old site path
+        widget: string
+        required: false
+        pattern: ['^/', 'A path starting with /']
+        hint: For the redirect map. Developers only.
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: true
+        hint: Drafts are never built. Switch off to publish; every TODO must be gone.
+      - name: body
+        label: Description
+        widget: markdown
+        required: false
+        hint: Optional longer description below the facts.
+
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: src/content/articles
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}} · {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: [date, title]
+    media_folder: /src/assets/articles
+    public_folder: ../../assets/articles
+    fields:
+      - {
+          name: title,
+          label: Title,
+          widget: string,
+          hint: The file name (slug) comes from the title.,
+        }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - name: tags
+        label: Tags
+        widget: select
+        multiple: true
+        required: false
+        options: [DSC Program, Competition, Education Program, Tutorial]
+      - name: author
+        label: Author
+        widget: relation
+        collection: people
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+      - name: relatedEvent
+        label: Related event
+        widget: relation
+        collection: events
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: [title]
+        required: false
+      - {
+          name: summary,
+          label: Summary,
+          widget: text,
+          hint: One or two sentences for cards and search results.,
+        }
+      - { name: cover, label: Cover, widget: image, required: false }
+      - {
+          name: coverAlt,
+          label: Cover alt text,
+          widget: string,
+          required: false,
+          hint: Required when a cover is set.,
+        }
+      - name: ogImage
+        label: Share image
+        widget: image
+        required: false
+        accept: .jpg,.jpeg,.png
+        media_folder: /public/og/articles
+        public_folder: /og/articles
+        hint: JPG or PNG, 1200×630. Empty = the cover, then the site default.
+      - {
+          name: ogImageAlt,
+          label: Share image alt text,
+          widget: string,
+          required: false,
+          hint: Required when a share image is set.,
+        }
+      - {
+          name: draft,
+          label: Draft,
+          widget: boolean,
+          default: true,
+          hint: Switch off to publish; every TODO must be gone.,
+        }
+      - {
+          name: body,
+          label: Body,
+          widget: markdown,
+          hint: 'Use ## headings for sections; they make the "On this page" list.',
+        }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}} · {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: [date, title]
+    media_folder: /src/assets/projects
+    public_folder: ../../assets/projects
+    fields:
+      - {
+          name: title,
+          label: Title,
+          widget: string,
+          hint: The file name (slug) comes from the title.,
+        }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - name: type
+        label: Type
+        widget: select
+        options: [competition, research, personal]
+      - name: people
+        label: Team
+        widget: relation
+        collection: people
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        multiple: true
+        required: false
+      - {
+          name: result,
+          label: Result,
+          widget: string,
+          required: false,
+          hint: 'e.g. 1st place, Satria Data 2026',
+        }
+      - name: tags
+        label: Stack
+        widget: list
+        required: false
+        field: { name: item, label: Tag, widget: string }
+      - { name: repoUrl, label: Code repository, widget: string, type: url, required: false }
+      - { name: demoUrl, label: Demo, widget: string, type: url, required: false }
+      - {
+          name: summary,
+          label: Summary,
+          widget: text,
+          hint: One or two sentences for cards and search results.,
+        }
+      - { name: cover, label: Cover, widget: image, required: false }
+      - {
+          name: coverAlt,
+          label: Cover alt text,
+          widget: string,
+          required: false,
+          hint: Required when a cover is set.,
+        }
+      - name: ogImage
+        label: Share image
+        widget: image
+        required: false
+        accept: .jpg,.jpeg,.png
+        media_folder: /public/og/projects
+        public_folder: /og/projects
+        hint: JPG or PNG, 1200×630. Empty = the cover, then the site default.
+      - {
+          name: ogImageAlt,
+          label: Share image alt text,
+          widget: string,
+          required: false,
+          hint: Required when a share image is set.,
+        }
+      - {
+          name: draft,
+          label: Draft,
+          widget: boolean,
+          default: true,
+          hint: Switch off to publish; every TODO must be gone.,
+        }
+      - name: body
+        label: Case study
+        widget: markdown
+        hint: 'Four ## sections (e.g. Problem, Approach, Result, What we learned); they are numbered 01–04.'
+
+  - name: publications
+    label: Publications (Research)
+    label_singular: Publication
+    description: Only accepted work, after review in the Sheet (D15). The repo is public.
+    folder: src/content/publications
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}} · {{date | date('YYYY')}}"
+    sortable_fields: [date, title]
+    media_folder: /src/assets/publications
+    public_folder: ../../assets/publications
+    fields:
+      - {
+          name: title,
+          label: Title,
+          widget: string,
+          hint: The file name (slug) comes from the title.,
+        }
+      - name: type
+        label: Type
+        widget: select
+        options:
+          - { label: Journal article, value: journal-article }
+          - { label: Conference paper, value: conference-paper }
+          - { label: Preprint, value: preprint }
+          - { label: Research article, value: research-article }
+          - { label: Thesis summary, value: thesis-summary }
+      - name: authors
+        label: Authors
+        label_singular: Author
+        widget: list
+        min: 1
+        hint: In order. Pick a Profile, or type a name (and affiliation) for someone without one; not both.
+        summary: '{{person}}{{name}}'
+        fields:
+          - name: person
+            label: Profile
+            widget: relation
+            collection: people
+            value_field: '{{slug}}'
+            search_fields: [name]
+            display_fields: [name]
+            required: false
+          - { name: name, label: Name (no Profile), widget: string, required: false }
+          - { name: affiliation, label: Affiliation, widget: string, required: false }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - { name: abstract, label: Abstract, widget: text }
+      - name: keywords
+        label: Keywords
+        widget: list
+        required: false
+        field: { name: item, label: Keyword, widget: string }
+      - { name: venue, label: Venue, widget: string, required: false, hint: Journal or conference. }
+      - name: doi
+        label: DOI
+        widget: string
+        required: false
+        pattern: ['^10\.\d{4,9}/\S+$', 'A bare DOI such as 10.1234/abcd, without https://doi.org/']
+      - { name: externalUrl, label: External link, widget: string, type: url, required: false }
+      - name: pdf
+        label: PDF
+        widget: file
+        required: false
+        accept: .pdf
+        media_folder: /public/papers
+        public_folder: /papers
+        hint: At most 10 MB. Leave empty when the publisher doesn't allow self-archiving.
+      - name: license
+        label: License
+        widget: select
+        options: [CC-BY-4.0, CC-BY-NC-4.0, all-rights-reserved]
+        default: CC-BY-4.0
+      - name: relatedProject
+        label: Related project
+        widget: relation
+        collection: projects
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: [title]
+        required: false
+      - { name: cover, label: Cover, widget: image, required: false }
+      - {
+          name: coverAlt,
+          label: Cover alt text,
+          widget: string,
+          required: false,
+          hint: Required when a cover is set.,
+        }
+      - name: ogImage
+        label: Share image
+        widget: image
+        required: false
+        accept: .jpg,.jpeg,.png
+        media_folder: /public/og/publications
+        public_folder: /og/publications
+        hint: JPG or PNG, 1200×630. Empty = the cover, then the site default.
+      - {
+          name: ogImageAlt,
+          label: Share image alt text,
+          widget: string,
+          required: false,
+          hint: Required when a share image is set.,
+        }
+      - { name: featured, label: Featured, widget: boolean, default: false }
+      - name: verification
+        label: Verification
+        widget: object
+        collapsed: true
+        hint: When Verified is on, fill in who verified it and when.
+        fields:
+          - { name: verified, label: Verified, widget: boolean, default: false }
+          - name: verifiedBy
+            label: Verified by
+            widget: select
+            required: false
+            options:
+              - { label: DSC Research, value: dsc-research }
+              - { label: Lecturer advisor, value: lecturer-advisor }
+              - { label: External peer review, value: external-peer-review }
+          - {
+              name: verifiedDate,
+              label: Verified on,
+              widget: datetime,
+              type: date,
+              required: false,
+            }
+          - name: verificationNote
+            label: Public note
+            widget: string
+            required: false
+            maxlength: 240
+            hint: One or two lines. Reviewer names and comments stay in the Sheet.
+      - name: officialDetails
+        label: Official details
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: publisher, label: Publisher, widget: string, required: false }
+          - { name: issn, label: ISSN, widget: string, required: false }
+          - { name: isbn, label: ISBN, widget: string, required: false }
+          - { name: volume, label: Volume, widget: string, required: false }
+          - { name: issue, label: Issue, widget: string, required: false }
+          - { name: pages, label: Pages, widget: string, required: false }
+      - {
+          name: draft,
+          label: Draft,
+          widget: boolean,
+          default: true,
+          hint: Switch off to publish; every TODO must be gone.,
+        }
+      - { name: body, label: Notes, widget: markdown, required: false }
+
   - name: departments
     label: Departments
     label_singular: Department
@@ -330,3 +1405,91 @@ collections:
                 default: false
                 required: false
                 hint: WhatsApp/LINE hide when status is alumni; switch on to keep showing it (only with consent).
+
+  - name: testimonials
+    label: Alumni testimonials
+    label_singular: Testimonial
+    description: Quotes exactly as given, and only with the alumnus's consent.
+    folder: src/content/testimonials
+    extension: yaml
+    format: yaml
+    create: true
+    slug: '{{name}}'
+    summary: '{{name}} · {{formerRole}}'
+    sortable_fields: [order, name]
+    media_folder: /src/assets/testimonials
+    public_folder: ../../assets/testimonials
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: formerRole, label: Role in DSC, widget: string }
+      - { name: period, label: Period, widget: string, hint: 'e.g. 2023–2024' }
+      - {
+          name: currentRole,
+          label: Current role,
+          widget: string,
+          hint: 'e.g. Data Scientist @ Company',
+        }
+      - { name: photo, label: Photo, widget: image, required: false }
+      - {
+          name: photoAlt,
+          label: Photo alt text,
+          widget: string,
+          required: false,
+          hint: Required when a photo is set.,
+        }
+      - { name: quote, label: Quote, widget: text }
+      - { name: order, label: Order, widget: number, value_type: int, default: 0 }
+      - {
+          name: draft,
+          label: Draft,
+          widget: boolean,
+          default: true,
+          hint: Switch off to publish; every TODO must be gone.,
+        }
+
+  - name: assets
+    label: Assets
+    label_singular: Asset
+    description: Links to shared files (Drive, Canva, Figma). Listed on /assets, which search engines don't index.
+    folder: src/content/assets
+    extension: yaml
+    format: yaml
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} · {{category}}'
+    sortable_fields: [order, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: category
+        label: Category
+        widget: select
+        options: [Brand, Mascot, Templates, Photo archive, Documents, Partner logos, Other]
+      - { name: description, label: Description, widget: string, required: false }
+      - name: url
+        label: Link
+        widget: string
+        type: url
+        required: false
+        hint: A plain link to Drive, Docs, Canva or Figma. Required while Visible is on.
+      - name: access
+        label: Access
+        widget: select
+        options: [public, members]
+        default: members
+      - {
+          name: owner,
+          label: Owner,
+          widget: string,
+          hint: "A role (e.g. Head of Creative and Media), never a person's name.",
+        }
+      - { name: format, label: Format, widget: string, required: false, hint: 'e.g. PNG, SVG, PDF' }
+      - {
+          name: lastChecked,
+          label: Last checked,
+          widget: datetime,
+          type: date,
+          required: false,
+          hint: Older than 12 months shows "may be out of date".,
+        }
+      - { name: order, label: Order, widget: number, value_type: int, default: 0 }
+      - { name: visible, label: Visible, widget: boolean, default: true }
