@@ -5,7 +5,12 @@ endDate: 2026-12-04T12:00:00+07:00
 venue: M2CD BINUS @Syahdan / Zoom Platform
 campus: Kemanggisan
 type: seminar
-summary: TODO one or two sentences for cards and search results.
+partners:
+  - AISEC
+  - Binus University Kemanggisan
+  - BRAIN Club
+summary: Introduction to Data Science and Agentic AI.
+cover: ../../assets/events/pasted-image-1796568110867.png
 layout: standard
 modules:
   - type: hero
