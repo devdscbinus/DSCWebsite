@@ -29,6 +29,7 @@ import {
   verifyHelpHref,
 } from '../../lib/research';
 import { getProjects } from '../../lib/projects';
+import { profileHref } from '../../lib/team';
 
 export const getStaticPaths = (async () => {
   const pubs = await getPublications();
@@ -167,7 +168,7 @@ const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` 
         <>
           {i > 0 && <span aria-hidden="true"> · </span>}
           <span class="author">
-            {a.name}
+            {a.person ? <a href={profileHref(a.person)}>{a.name}</a> : a.name}
             {a.affiliation && <span class="aff">, {a.affiliation}</span>}
           </span>
         </>
@@ -447,6 +448,11 @@ const description = oneLine.length > 155 ? `${oneLine.slice(0, 154).trim()}…` 
     font: var(--body-lg);
     letter-spacing: var(--body-lg-tracking);
     color: var(--text-primary);
+  }
+
+  .author a {
+    color: var(--text-primary);
+    text-underline-offset: 4px;
   }
 
   .aff {

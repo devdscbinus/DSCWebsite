@@ -10,6 +10,7 @@ export interface NavItem {
 export const MAIN_NAV: NavItem[] = [
   { label: 'About', href: '/about' },
   { label: 'Events', href: '/events' },
+  { label: 'Team', href: '/team' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
 ];
@@ -21,6 +22,7 @@ export const FOOTER_NAV: NavItem[] = [
   { label: 'Join', href: '/join' },
   { label: 'Events', href: '/events' },
   { label: 'Articles', href: '/articles' },
+  { label: 'Team', href: '/team' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
   { label: 'Contact', href: '/contact' },

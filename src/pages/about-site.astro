@@ -11,6 +11,7 @@ import Button from '../components/shell/Button.astro';
 import ScanLine from '../components/shell/ScanLine.astro';
 import { getSite } from '../lib/content';
 import { formatDate } from '../lib/research';
+import { profileHref } from '../lib/team';
 
 const site = await getSite();
 const built = new Date();
@@ -19,7 +20,10 @@ const webTeam = await Promise.all(
     generation: g.generation,
     role: g.role,
     people: await Promise.all(
-      g.people.map(async ({ id }) => (await getEntry('people', id))?.data.name ?? id),
+      g.people.map(async ({ id }) => ({
+        name: (await getEntry('people', id))?.data.name ?? id,
+        href: profileHref(id),
+      })),
     ),
   })),
 );
@@ -203,8 +207,10 @@ const credits = [
               <h3 class="gen-title">{g.generation}</h3>
               <p class="dsc-label">{g.role}</p>
               <ul class="people">
-                {g.people.map((name) => (
-                  <li>{name}</li>
+                {g.people.map((p) => (
+                  <li>
+                    <a href={p.href}>{p.name}</a>
+                  </li>
                 ))}
               </ul>
             </GlassCard>
@@ -421,6 +427,13 @@ const credits = [
     font: var(--body-md);
     letter-spacing: var(--body-md-tracking);
     color: var(--text-secondary);
+  }
+
+  .people a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
   }
 
   .care li {

@@ -126,6 +126,15 @@ Both are Browse pages; `src/scripts/scenes.ts` runs their one pinned scene each 
 - `/join`: cycling line and "Register on BINUS", why join (`site.benefits` as glass cards), three Tier cards (Member gets the BINUS button; Activist and Pengurus show their open Recruitment or "No open recruitment right now" + Instagram), how to register (`site.joinSteps`, then "Go to the BINUS site"), alumni quotes (published testimonials), FAQ (`site.joinFaq`, native `<details>`), pinned JOIN scaling up with Dabby at 96px beside it.
 - Sections without content (values, partners, benefits, steps, alumni, FAQ) are left out and the numbering follows (`sectionNumbers()` in `src/lib/join.ts`).
 
+### Team and Profiles (slice 12, issue #13)
+
+`/team` and `/team/<dept>` are Browse pages, `/people/<slug>` is a Read page. Portraits are `PersonCard` (`src/components/team/`): 4:5 photo or outlined initials, name, role, tilt; the whole card links the Profile.
+
+- `/team`: hero lead from content (`teamLead()`), the Executive first as the core board (large cards), then each active Department as a glass card (logo and description only when set, member count, "Department page") with its current people, Head first. Names light up on scroll (`LitName`: a neon layer fades in over a normal-contrast name; fully lit with reduced motion). Alumni by period with a period filter (only with two or more periods); "Earlier boards are being added." while there are none. Join block last.
+- `/team/<dept>`: one page per Department, retired ones too. Head (the current person whose role starts with "Head of"; the Executive has none), current people, past generations by period (alumni plus `history[]` entries), events it runs (`events.department`, linking `/events/<slug>`). Empty sections say so in words.
+- `/people/<slug>`: portrait, status in words (Current board / Alumni), role line, facts (each left out when empty), bio only when set, "Get in touch" only when a contact is visible, role history table, Record (committee roles from event Committee modules, publications via `authors`), others from the same Department. `noindex` unless `indexable`.
+- Names link to Profiles wherever a `people` relation appears: Committee module, Research authors, article author, project team, the `/about-site` web team.
+
 ## Home hero
 
 Giant neon D S C letters, spaced subtitle DATA SCIENCE CLUB · BINUS, a live data network behind, cycling line "We [learn | build | compete | connect | grow] with data." Headline may be "Build The Future With Data Science".

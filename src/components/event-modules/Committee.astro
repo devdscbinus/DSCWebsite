@@ -1,9 +1,10 @@
 ---
-// (21) Committee: a `people` relation or a plain name, with a role. Names are plain
-// text until Profile pages exist (slice 12). Only names with consent (UU PDP).
+// (21) Committee: a `people` relation or a plain name, with a role. A `people` relation
+// links to the Profile; an external `name` stays plain text. Only names with consent (UU PDP).
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Section from './Section.astro';
+import { profileHref } from '../../lib/team';
 import { MODULE_LABELS, type ModuleProps } from './types';
 
 type Props = ModuleProps<'committee'>;
@@ -11,7 +12,11 @@ const { module, id } = Astro.props;
 const people = await Promise.all(
   module.people.map(async (p) => {
     const person = p.person ? await getEntry('people', p.person.id) : undefined;
-    return { ...p, name: person?.data.name ?? p.name ?? '' };
+    return {
+      ...p,
+      name: person?.data.name ?? p.name ?? '',
+      href: person ? profileHref(person.id) : undefined,
+    };
   }),
 );
 ---
@@ -21,7 +26,13 @@ const people = await Promise.all(
     {people.map((p) => (
       <li class="member" data-reveal="up">
         {p.photo && p.photoAlt && <Image src={p.photo} alt={p.photoAlt} width={160} class="face" />}
-        <span class="name">{p.name}</span>
+        {p.href ? (
+          <a class="name link" href={p.href} data-label="Profile">
+            {p.name}
+          </a>
+        ) : (
+          <span class="name">{p.name}</span>
+        )}
         <span class="role">{p.role}</span>
       </li>
     ))}
@@ -54,6 +65,18 @@ const people = await Promise.all(
     font: var(--body-lg);
     letter-spacing: var(--body-lg-tracking);
     color: var(--text-primary);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    text-decoration: none;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 
   .role {

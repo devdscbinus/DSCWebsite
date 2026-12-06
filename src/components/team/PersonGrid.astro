@@ -1,0 +1,70 @@
+---
+// A grid of PersonCards (a list). `size="lg"` for the core board.
+import type { HTMLAttributes } from 'astro/types';
+import type { CollectionEntry } from 'astro:content';
+import PersonCard from './PersonCard.astro';
+
+interface Props extends HTMLAttributes<'ul'> {
+  people: { person: CollectionEntry<'people'>; role?: string }[];
+  size?: 'md' | 'lg';
+  headingLevel?: 2 | 3 | 4;
+  /** One card at a readable width instead of a full grid. */
+  single?: boolean;
+}
+
+const {
+  people,
+  size = 'md',
+  headingLevel = 3,
+  single = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<ul class:list={['grid', size, { single }, className]} {...rest}>
+  {people.map(({ person, role }) => (
+    <li>
+      <PersonCard person={person} size={size} roleLabel={role} headingLevel={headingLevel} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .lg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .single {
+    max-width: 20rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .grid:not(.single) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lg:not(.single) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grid:not(.single) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .lg:not(.single) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

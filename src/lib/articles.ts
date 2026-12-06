@@ -24,10 +24,10 @@ export async function getArticles(): Promise<Article[]> {
 export const eyebrowOf = (a: Article) =>
   [a.data.tags[0], formatDate(a.data.date)].filter(Boolean).join(' · ');
 
-/** The author's name and role, from `people`. */
+/** The author's Profile slug, name and role, from `people`. */
 export async function authorOf(a: Article) {
   const person = await getEntry('people', a.data.author.id);
-  return person ? { name: person.data.name, role: person.data.role } : undefined;
+  return person ? { id: person.id, name: person.data.name, role: person.data.role } : undefined;
 }
 
 /** The related event's title and date, if any. */

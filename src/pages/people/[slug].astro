@@ -1,0 +1,562 @@
+---
+// /people/<slug> (Read level): a Profile. Breadcrumb, portrait (or initials), status
+// chip, name, role line, facts, bio, contacts (only those enabled and filled, UU PDP),
+// role history, the person's record (events organized, publications) and colleagues
+// from the same department. `noindex` unless the person is `indexable`.
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
+import PageShell from '../../layouts/PageShell.astro';
+import SplitTitle from '../../components/shell/SplitTitle.astro';
+import Chip from '../../components/shell/Chip.astro';
+import Button from '../../components/shell/Button.astro';
+import ScanLine from '../../components/shell/ScanLine.astro';
+import PersonCard from '../../components/team/PersonCard.astro';
+import { getDepartments, getPeople, committeeRecordOf, publicationsOf } from '../../lib/people';
+import {
+  STATUS_LABELS,
+  currentMembers,
+  departmentHref,
+  initials,
+  roleHistory,
+  visibleContacts,
+} from '../../lib/team';
+import { EVENT_TYPE_LABELS, formatEventRange } from '../../lib/events';
+import { TYPE_LABELS } from '../../lib/research';
+
+export const getStaticPaths = (async () => {
+  const people = await getPeople();
+  const departments = await getDepartments();
+  return people.map((person) => ({
+    params: { slug: person.id },
+    props: { person, people, departments },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { person, people, departments } = Astro.props;
+const { data } = person;
+const alumni = data.status === 'alumni';
+
+const deptName = (id?: string) => departments.find((d) => d.id === id)?.data.name;
+const deptId = data.department?.id;
+const department = deptName(deptId);
+
+const roleLine = alumni
+  ? `Final role at DSC: ${data.role}.`
+  : `${data.role} of the Data Science Club BINUS.`;
+
+const words = data.name.trim().split(/\s+/);
+const segments =
+  words.length > 1
+    ? [
+        { text: words.slice(0, -1).join(' ') },
+        { text: words[words.length - 1], neon: true, break: true },
+      ]
+    : [{ text: data.name }];
+
+const contacts = visibleContacts(person);
+const history = roleHistory(person);
+const events = await committeeRecordOf(person.id);
+const pubs = await publicationsOf(person.id);
+const colleagues = deptId ? currentMembers(people, deptId).filter((p) => p.id !== person.id) : [];
+const backHref = deptId ? `/team#department-${deptId}` : '/team';
+
+const facts = [
+  { label: alumni ? 'Final role' : 'Role', value: data.role },
+  department && { label: 'Department', value: department, href: departmentHref(deptId!) },
+  data.generation && { label: 'Generation', value: data.generation },
+  data.period && { label: 'Period', value: data.period },
+].filter((f): f is { label: string; value: string; href?: string } => !!f);
+
+let n = 0;
+const next = () => `(${String(++n).padStart(2, '0')})`;
+---
+
+<PageShell
+  title={data.name}
+  description={roleLine}
+  level="read"
+  noindex={!data.indexable}
+  dabby={{
+    appear: 0.7,
+    lines: ['Every name here worked on something real.', 'Want to join them? See the recruitment.'],
+  }}
+>
+  <section class="p-hero frame" data-hero>
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs dsc-label">
+        <li>
+          <a href="/team" data-label="Team">
+            Team
+          </a>
+        </li>
+        {department && (
+          <li>
+            <a href={departmentHref(deptId!)} data-label={department}>
+              {department}
+            </a>
+          </li>
+        )}
+        <li aria-current="page">{data.name}</li>
+      </ol>
+    </nav>
+
+    <div class="who">
+      <div class="portrait" data-reveal="photo">
+        {data.photo && data.photoAlt ? (
+          <Image src={data.photo} alt={data.photoAlt} width={640} />
+        ) : (
+          <span class="initials" aria-hidden="true">
+            {initials(data.name)}
+          </span>
+        )}
+      </div>
+      <div class="intro">
+        <div class="chips" data-reveal="up">
+          <Chip strong={!alumni}>
+            {!alumni && <span class="dot" aria-hidden="true" />}
+            {STATUS_LABELS[data.status]}
+          </Chip>
+        </div>
+        <SplitTitle segments={segments} class="p-title" />
+        <p class="p-lead" data-reveal="up">
+          {roleLine}
+        </p>
+        <dl class="facts" data-reveal="up">
+          {facts.map((f) => (
+            <div>
+              <dt class="dsc-label">{f.label}</dt>
+              <dd>{f.href ? <a href={f.href}>{f.value}</a> : f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {data.bio && (
+          <p class="bio" data-reveal="up">
+            {data.bio}
+          </p>
+        )}
+      </div>
+    </div>
+
+    {contacts.length > 0 && (
+      <section class="contacts" aria-labelledby="contact-title" data-reveal="up">
+        <h2 class="dsc-label" id="contact-title">
+          Get in touch
+        </h2>
+        <ul class="contact-list">
+          {contacts.map((c) => (
+            <li>
+              <Button
+                href={c.href}
+                variant="ghost"
+                external
+                aria-label={`${c.label} ${c.value} (opens in a new tab)`}
+              >
+                {c.label} · {c.value}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="history-title">
+    <ScanLine />
+    <p class="dsc-label">{next()} History</p>
+    <h2 class="p-h" id="history-title">
+      Roles at <em class="dsc-neon">DSC.</em>
+    </h2>
+    <table class="history" data-reveal="up">
+      <thead>
+        <tr>
+          <th scope="col" class="dsc-label">
+            Period
+          </th>
+          <th scope="col" class="dsc-label">
+            Department
+          </th>
+          <th scope="col" class="dsc-label">
+            Role
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {history.map((r) => {
+          const name = deptName(r.departmentId);
+          return (
+            <tr>
+              <td>
+                {r.period ? (
+                  r.period
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span class="visually-hidden">Period not set</span>
+                  </>
+                )}
+              </td>
+              <td>
+                {name ? <a href={departmentHref(r.departmentId!)}>{name}</a> : '—'}
+                {!name && <span class="visually-hidden">No department</span>}
+              </td>
+              <td>
+                {r.role}
+                {r.current && <span class="visually-hidden"> (current)</span>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section frame" aria-labelledby="record-title">
+    <ScanLine />
+    <p class="dsc-label">{next()} Record</p>
+    <h2 class="p-h" id="record-title">
+      Work at <em class="dsc-neon">DSC.</em>
+    </h2>
+    <div class="record">
+      <div data-reveal="up">
+        <h3 class="dsc-label">Events organized</h3>
+        {events.length > 0 ? (
+          <ul class="rec-list">
+            {events.map(({ event, role }) => (
+              <li>
+                <a href={`/events/${event.id}`} data-label="Event">
+                  <span class="rec-title">{event.data.title}</span>
+                  <span class="rec-meta">
+                    {[
+                      role,
+                      formatEventRange(event.data.date, event.data.endDate),
+                      event.data.type && EVENT_TYPE_LABELS[event.data.type],
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No committee records yet.</p>
+        )}
+      </div>
+      <div data-reveal="up">
+        <h3 class="dsc-label">Publications</h3>
+        {pubs.length > 0 ? (
+          <ul class="rec-list">
+            {pubs.map((p) => (
+              <li>
+                <a href={`/research/${p.id}`} data-label="Research">
+                  <span class="rec-title">{p.data.title}</span>
+                  <span class="rec-meta">
+                    {p.data.date.getUTCFullYear()} · {TYPE_LABELS[p.data.type]}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No publications yet.</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section frame" aria-labelledby="more-title">
+    <ScanLine />
+    <p class="dsc-label">
+      {next()} {department ? 'Same department' : 'The team'}
+    </p>
+    <div class="more-head">
+      <h2 class="p-h" id="more-title">
+        {colleagues.length > 0 ? (
+          <>
+            More from <em class="dsc-neon">{department}</em>
+          </>
+        ) : (
+          <>
+            Back to the <em class="dsc-neon">team</em>
+          </>
+        )}
+      </h2>
+      <a class="text-link" href={backHref} data-label="Team">
+        Back to the team
+      </a>
+    </div>
+    {colleagues.length > 0 && (
+      <ul class="cards">
+        {colleagues.map((c) => (
+          <li>
+            <PersonCard person={c} headingLevel={3} />
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</PageShell>
+
+<style>
+  .p-hero {
+    display: grid;
+    gap: var(--space-lg);
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-xs);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+  }
+
+  .who {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 18rem);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(
+      160deg,
+      var(--surface-raised),
+      var(--surface-deep) 70%,
+      var(--surface-deeper)
+    );
+  }
+
+  .portrait :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .initials {
+    font: var(--figure-xl);
+    font-size: clamp(3.5rem, 10vw, 6rem);
+    letter-spacing: var(--figure-xl-tracking);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--line-control);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  /* The live dot marks the current board; the words carry the state. */
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+  }
+
+  .p-hero :global(.p-title) {
+    max-width: 72rem;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+  }
+
+  .p-lead {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-xl);
+  }
+
+  .facts dd {
+    margin: 4px 0 0;
+    color: var(--text-primary);
+  }
+
+  .facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin-block: -10px;
+    color: var(--text-primary);
+  }
+
+  .bio {
+    max-width: 44rem;
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .contacts {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .contact-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  .p-h {
+    margin-block: var(--space-sm) var(--space-lg);
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+  }
+
+  .p-h em {
+    font-style: normal;
+  }
+
+  .history {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .history th,
+  .history td {
+    padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+    border-bottom: 1px solid var(--line-strong);
+    vertical-align: top;
+  }
+
+  .history td {
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-primary);
+  }
+
+  .history a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin-block: -10px;
+    color: var(--text-primary);
+  }
+
+  .record {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .rec-list {
+    display: grid;
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .rec-list a {
+    display: grid;
+    gap: 2px;
+    min-height: var(--touch-target);
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .rec-list a:hover .rec-title {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .rec-title {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .rec-meta {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-secondary);
+  }
+
+  .empty {
+    margin-top: var(--space-xs);
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .p-hero :global(.p-title) {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+
+    .p-h {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .who {
+      grid-template-columns: 18rem 1fr;
+      gap: var(--space-xl);
+    }
+
+    .record {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
