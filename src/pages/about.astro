@@ -1,0 +1,321 @@
+---
+// /about (Browse level): hero with figures, who we are, pinned vision with words
+// lighting up, numbered missions, values as glass cards, campuses, partners marquee
+// and a call to /join. Values and partners are left out while `site` has none and
+// the numbering follows. Vision and mission use the current wording until the board
+// approves the polish (CONTENT-INVENTORY.md). docs/DESIGN.md#signature-interactions
+import PageShell from '../layouts/PageShell.astro';
+import PageHero from '../components/shell/PageHero.astro';
+import GlassCard from '../components/shell/GlassCard.astro';
+import Button from '../components/shell/Button.astro';
+import ScanLine from '../components/shell/ScanLine.astro';
+import VisionPin from '../components/about/VisionPin.astro';
+import PartnersMarquee from '../components/about/PartnersMarquee.astro';
+import { getSite } from '../lib/content';
+import { sectionNumbers } from '../lib/join';
+import { countWord } from '../lib/home';
+
+const site = await getSite();
+const n = sectionNumbers([
+  'hero',
+  'who',
+  'vision',
+  'mission',
+  site.values.length > 0 && 'values',
+  'campuses',
+  site.partners.length > 0 && 'partners',
+  'join',
+]);
+const figures = [
+  { label: 'Founded', value: site.founded },
+  { label: 'Missions', value: site.mission.length },
+  { label: 'Campuses', value: site.campuses.length },
+];
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<PageShell
+  title="About"
+  description={`The Data Science Club is a student organization at Bina Nusantara University, founded in ${site.founded}: workshops, seminars, competitions and industry visits for anyone who loves data.`}
+  level="browse"
+  dabby={{
+    appear: 'after-hero',
+    lines: [
+      `DSC started in ${site.founded}. I came along later.`,
+      'Beginners welcome. Experienced too.',
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <PageHero
+    label={`${n('hero')} About DSC`}
+    title={[{ text: 'A club for people' }, { text: 'who love data.', neon: true, break: true }]}
+    lead={`A student organization at Bina Nusantara University, founded in ${site.founded} to foster innovation, critical thinking and collaboration in data science.`}
+  >
+    <dl class="figs">
+      {figures.map((f) => (
+        <div data-reveal="up">
+          <dt class="dsc-label">{f.label}</dt>
+          <dd class="fig dsc-neon">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </PageHero>
+
+  <section class="section frame" id="who" aria-labelledby="who-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('who')} Who we are
+    </p>
+    <h2 class="section-title" id="who-title" data-reveal="up">
+      From the classroom <em>to the real world.</em>
+    </h2>
+    <div class="prose" data-reveal="up">
+      <p class="lead">
+        We bridge academic knowledge and real-world applications, for beginners and experienced
+        learners alike.
+      </p>
+      <p>
+        Our programs cover machine learning, data analytics and artificial intelligence through
+        workshops, seminars, bootcamps and competitions.
+      </p>
+      <p>
+        We work with professionals, companies and other student organizations, and build leadership,
+        teamwork and soft skills through internal programs and mentorship.
+      </p>
+    </div>
+  </section>
+
+  <VisionPin label={`${n('vision')} Vision`} text={site.vision} />
+
+  <section class="section frame" id="mission" aria-labelledby="mission-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('mission')} Mission
+    </p>
+    <h2 class="section-title" id="mission-title" data-reveal="up">
+      {countWord(site.mission.length)} things <em>we do.</em>
+    </h2>
+    <ol class="missions">
+      {site.mission.map((m, i) => (
+        <li class="mission" data-reveal="up">
+          <span class="num dsc-neon" aria-hidden="true">
+            {pad(i)}
+          </span>
+          <p>{m}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {site.values.length > 0 && (
+    <section class="section frame" id="values" aria-labelledby="values-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        {n('values')} Values
+      </p>
+      <h2 class="section-title" id="values-title" data-reveal="up">
+        What we <em>value.</em>
+      </h2>
+      <ul class="cards">
+        {site.values.map((v, i) => (
+          <li data-reveal="up">
+            <GlassCard tilt class="value">
+              <span class="dsc-label" aria-hidden="true">
+                {pad(i)}
+              </span>
+              <p class="value-text">{v}</p>
+            </GlassCard>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section frame" id="campuses" aria-labelledby="campuses-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('campuses')} Campuses
+    </p>
+    <h2 class="section-title" id="campuses-title" data-reveal="up">
+      Find us on {countWord(site.campuses.length).toLowerCase()}{' '}
+      <em>{site.campuses.length === 1 ? 'campus.' : 'campuses.'}</em>
+    </h2>
+    <ul class="cards">
+      {site.campuses.map((c) => (
+        <li data-reveal="up">
+          <GlassCard class="campus">
+            <p class="dsc-label">BINUS University</p>
+            <p class="campus-name">@{c}</p>
+          </GlassCard>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {site.partners.length > 0 && (
+    <section class="section partners" id="partners" aria-labelledby="partners-title">
+      <ScanLine />
+      <div class="frame">
+        <p class="dsc-label" data-reveal="scramble">
+          {n('partners')} Partners
+        </p>
+        <h2 class="section-title" id="partners-title" data-reveal="up">
+          Who we've <em>worked with.</em>
+        </h2>
+      </div>
+      <PartnersMarquee partners={site.partners} />
+    </section>
+  )}
+
+  <section class="section frame join" id="join" aria-labelledby="join-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('join')} Join
+    </p>
+    <h2 class="section-title" id="join-title" data-reveal="up">
+      Want to be <em>part of it?</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      Any BINUS student can join as a member.
+    </p>
+    <div class="cta" data-reveal="up">
+      <Button href="/join" data-label="Join">
+        How to join
+      </Button>
+      {site.email && (
+        <Button href={`mailto:${site.email}`} variant="ghost">
+          Email us
+        </Button>
+      )}
+    </div>
+  </section>
+</PageShell>
+
+<script>
+  import '../scripts/scenes';
+</script>
+
+<style>
+  .figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+
+  .figs dd {
+    margin: 0;
+  }
+
+  .fig {
+    font: var(--figure-xl);
+    letter-spacing: var(--figure-xl-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose {
+    display: grid;
+    gap: var(--space-md);
+    max-width: var(--prose-max-width);
+  }
+
+  .lead {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .missions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .mission {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--line-strong);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .num {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards > li {
+    display: grid;
+  }
+
+  .cards :global(.value),
+  .cards :global(.campus) {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .value-text {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .campus-name {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    color: var(--text-primary);
+  }
+
+  .partners {
+    overflow: hidden;
+  }
+
+  .join .lead {
+    margin-bottom: var(--space-lg);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 1024px) {
+    .figs {
+      justify-content: flex-end;
+      gap: var(--space-xl);
+    }
+
+    .mission {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      font: var(--headline-sm);
+      letter-spacing: var(--headline-sm-tracking);
+    }
+
+    .num {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+
+    .campus-name {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+  }
+</style>

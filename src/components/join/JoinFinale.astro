@@ -1,0 +1,140 @@
+---
+// Pinned JOIN at the end of /join: the outlined word scales up as you scroll through
+// the pin (src/scripts/scenes.ts), with Dabby at his biggest (96px, decorative; the
+// poke-able Dabby stays in the corner) and the register button. Reduced motion, no
+// JS or a short screen: no pin, the word at full size.
+import { Image } from 'astro:assets';
+import dabby from '../../assets/brand/dsc-mascot-dabby-hologram.png';
+import Button from '../shell/Button.astro';
+
+interface Props {
+  label: string;
+  joinUrl: string;
+  email?: string | undefined;
+}
+
+const { label, joinUrl, email } = Astro.props;
+---
+
+<section id="join" class="pin pin--join" data-pin="join" aria-labelledby="finale-title">
+  <div class="sticky frame">
+    <p class="dsc-label" data-reveal="scramble">
+      {label}
+    </p>
+    <div class="stage">
+      <h2 id="finale-title" class="word dsc-neon" data-scale-word>
+        Join
+      </h2>
+      <div class="mascot" aria-hidden="true">
+        <Image src={dabby} alt="" width={96} densities={[1, 2]} />
+      </div>
+    </div>
+    <p class="line" data-reveal="up">
+      Any BINUS student. Beginner or experienced.
+    </p>
+    <div class="cta" data-reveal="up">
+      <Button href={joinUrl} external>
+        Register on BINUS
+      </Button>
+      {email && (
+        <Button
+          href={`mailto:${email}?subject=${encodeURIComponent('Joining DSC')}`}
+          variant="ghost"
+        >
+          Ask us first
+        </Button>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pin {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-lg);
+    padding-block: var(--space-3xl);
+    text-align: center;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .word {
+    font: var(--display-outline);
+    letter-spacing: var(--display-outline-tracking);
+    font-size: 28vw;
+    line-height: 0.8;
+    text-transform: uppercase;
+  }
+
+  .mascot {
+    position: absolute;
+    right: -0.5rem;
+    top: -2.5rem;
+    width: 4rem;
+    animation: bob 3.2s var(--ease-in-out) infinite alternate;
+  }
+
+  .mascot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @keyframes bob {
+    to {
+      transform: translateY(-0.75rem) rotate(-6deg);
+    }
+  }
+
+  :global(html.static) .mascot {
+    animation: none;
+  }
+
+  .line {
+    max-width: none;
+    font: var(--body-cycle);
+    letter-spacing: var(--body-cycle-tracking);
+    color: var(--text-secondary);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-md);
+  }
+
+  :global(html.pins) .pin--join {
+    height: 180vh;
+  }
+
+  :global(html.pins) .pin--join .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: var(--space-2xl);
+    overflow: hidden;
+  }
+
+  :global(html.pins) .pin--join .word {
+    transform: scale(0.35);
+  }
+
+  @media (min-width: 640px) {
+    .mascot {
+      width: 6rem;
+      top: -3.5rem;
+    }
+  }
+</style>

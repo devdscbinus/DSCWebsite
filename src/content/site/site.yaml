@@ -49,6 +49,8 @@ joinUrl: https://student-activity.binus.ac.id/expo-ok/join/registration/286
 joinRedirect: false
 # joinSteps: TODO (text + optional screenshot per step)
 joinSteps: []
+# joinFaq: TODO (question, answer), written by the board
+joinFaq: []
 tiers:
   - name: Member
     requirement: Any BINUS student

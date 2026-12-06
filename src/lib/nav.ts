@@ -8,6 +8,7 @@ export interface NavItem {
 
 /** Header links (Home is the logo). Mockup order: About, Events, Team, Projects, Research. */
 export const MAIN_NAV: NavItem[] = [
+  { label: 'About', href: '/about' },
   { label: 'Events', href: '/events' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
@@ -16,6 +17,8 @@ export const MAIN_NAV: NavItem[] = [
 /** Footer links. Mockup adds Articles, Contact, Digital assets, About this site. */
 export const FOOTER_NAV: NavItem[] = [
   { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Join', href: '/join' },
   { label: 'Events', href: '/events' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },

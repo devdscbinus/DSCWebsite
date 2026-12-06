@@ -1,0 +1,96 @@
+---
+// Pinned vision: its words light up one by one as you scroll through the pin
+// (src/scripts/scenes.ts). Screen readers get the sentence once; the word spans are
+// decorative. Reduced motion, no JS or a short screen (html.pins off): no pin,
+// every word lit.
+interface Props {
+  label: string;
+  text: string;
+}
+
+const { label, text } = Astro.props;
+const words = text.split(/\s+/);
+---
+
+<section id="vision" class="pin pin--vision" data-pin="vision" aria-labelledby="vision-title">
+  <div class="sticky frame">
+    <h2 id="vision-title" class="dsc-label" data-reveal="scramble">
+      {label}
+    </h2>
+    <p class="words">
+      <span class="visually-hidden">{text}</span>
+      <span aria-hidden="true" data-words>
+        {words.map((w) => (
+          <span class="w" data-lit>
+            {w}{' '}
+          </span>
+        ))}
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .pin {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-md);
+    padding-block: var(--space-2xl);
+  }
+
+  .words {
+    max-width: 60rem;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+    color: var(--text-primary);
+  }
+
+  .w {
+    transition: text-shadow var(--duration-slow) var(--ease-out);
+  }
+
+  .w[data-lit] {
+    text-shadow: var(--glow-md);
+  }
+
+  :global(html.pins) .pin--vision {
+    height: 220vh;
+  }
+
+  :global(html.pins) .pin--vision .sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  :global(html.pins) .pin--vision .w {
+    opacity: var(--o, 0.16);
+  }
+
+  @media (min-width: 640px) {
+    .words {
+      font: var(--headline-lg);
+      letter-spacing: var(--headline-lg-tracking);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sticky {
+      padding-block: var(--space-3xl);
+    }
+
+    .words {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+  }
+</style>

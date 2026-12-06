@@ -23,7 +23,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 | 10 | Events list + event template (all 27 modules) (built, #11) | Presets work; deadline closes CTA; daily rebuild cron in place |
 | 11 | Articles | Reading progress bar |
 | 12 | Team, department pages, member profiles | Contact toggles + `noindex` behavior; committee and publication lists on profiles |
-| 13 | About, Join | Tiers, open recruitment block, BINUS button, `joinRedirect` |
+| 13 | About, Join (built, #14) | Tiers, open recruitment block, BINUS button, `joinRedirect` |
 | 14 | Contact, Assets, About this site | Contact route live; `/assets` `noindex` and excluded from sitemap |
 | 15 | SEO | Sitemap, canonical, OG tags, Organization/Event/ScholarlyArticle JSON-LD |
 | 16 | Analytics | Cloudflare Web Analytics |

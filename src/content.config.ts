@@ -751,6 +751,8 @@ const site = defineCollection({
     /** On → /join redirects to `joinUrl` at build time. */
     joinRedirect: z.boolean().default(false),
     joinSteps: z.array(z.object({ text })).default([]),
+    /** /join FAQ; the section is left out while empty. */
+    joinFaq: z.array(z.object({ question: text, answer: text })).default([]),
     tiers: z
       .array(
         z.object({

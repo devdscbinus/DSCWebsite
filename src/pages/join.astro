@@ -1,0 +1,512 @@
+---
+// /join (Browse level, the most energetic inner page): cycling line and the BINUS
+// register button, why join, three Tier cards with open Recruitment, how to register,
+// alumni quotes, FAQ and the pinned JOIN. Registration itself happens on the official
+// BINUS site (`site.joinUrl`, D11); this page never fills or automates it. With
+// `site.joinRedirect` on, /join builds as a redirect page to `joinUrl` instead.
+// Optional sections (benefits, steps, alumni, FAQ) are left out without content.
+// docs/DESIGN.md#signature-interactions
+import PageShell from '../layouts/PageShell.astro';
+import PageHero from '../components/shell/PageHero.astro';
+import GlassCard from '../components/shell/GlassCard.astro';
+import Button from '../components/shell/Button.astro';
+import ScanLine from '../components/shell/ScanLine.astro';
+import JoinFinale from '../components/join/JoinFinale.astro';
+import { getOpenRecruitment, getPublished, getSite, registrationOf } from '../lib/content';
+import { formatEventDate } from '../lib/events';
+import { countWord } from '../lib/home';
+import { joinRedirectTarget, recruitmentByTier, sectionNumbers } from '../lib/join';
+
+const site = await getSite();
+const redirect = joinRedirectTarget(site);
+if (redirect) return Astro.redirect(redirect, 302);
+
+const open = (await getOpenRecruitment()).map((e) => {
+  const reg = registrationOf(e)!;
+  return { event: e, reg, tier: e.data.tier, deadline: reg.deadline };
+});
+const byTier = recruitmentByTier(open);
+const testimonials = (await getPublished('testimonials')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const n = sectionNumbers([
+  'hero',
+  site.benefits.length > 0 && 'why',
+  'tiers',
+  'register',
+  testimonials.length > 0 && 'alumni',
+  site.joinFaq.length > 0 && 'faq',
+  'join',
+]);
+const finds = ['your people', 'your first project', 'a competition team', 'your future'];
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+// TODO(#15): add the "Once you're in" block linking to /assets once that page exists
+// (the CI link check fails on links to missing pages).
+---
+
+<PageShell
+  title="Join"
+  description="Join the Data Science Club BINUS University: any BINUS student can register as a member on the official BINUS site, then grow into Activist and Pengurus."
+  level="browse"
+  dabby={{
+    appear: 'after-hero',
+    lines: [
+      'Registration runs on the BINUS site. I will wait here.',
+      'Everyone starts as a member. Even me.',
+      'Poke me again. I like it.',
+    ],
+  }}
+>
+  <PageHero
+    label={`${n('hero')} Join DSC`}
+    title={[{ text: 'Your place in' }, { text: 'data science.', neon: true, break: true }]}
+  >
+    <p class="cycle" data-reveal="up">
+      <span class="visually-hidden">
+        Find your people, your first project, a competition team and your future.
+      </span>
+      <!-- prettier-ignore -->
+      <span aria-hidden="true">Find <span class="find dsc-neon" data-cycle={finds.join('|')}>{finds[0]}</span>.</span>
+    </p>
+    <p class="hero-lead" data-reveal="up">
+      Any BINUS student can join, beginner or experienced. Registration runs on the official BINUS
+      student-activity site.
+    </p>
+    <div class="cta" data-reveal="up">
+      <Button href={site.joinUrl} external>
+        Register on BINUS
+      </Button>
+      <Button href="#register" variant="ghost">
+        How to register
+      </Button>
+    </div>
+  </PageHero>
+
+  {site.benefits.length > 0 && (
+    <section class="section frame" id="why" aria-labelledby="why-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        {n('why')} Why join
+      </p>
+      <h2 class="section-title" id="why-title" data-reveal="up">
+        {countWord(site.benefits.length)} reasons <em>to start.</em>
+      </h2>
+      <ol class="benefits">
+        {site.benefits.map((b, i) => (
+          <li data-reveal="up">
+            <GlassCard tilt class="benefit">
+              <span class="dsc-label" aria-hidden="true">
+                {pad(i)}
+              </span>
+              <h3 class="card-title">{b.title}</h3>
+              <p class="small">{b.description}</p>
+            </GlassCard>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="section frame" id="tiers" aria-labelledby="tiers-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('tiers')} Tiers
+    </p>
+    <h2 class="section-title" id="tiers-title" data-reveal="up">
+      Three ways <em>to grow.</em>
+    </h2>
+    <p class="lead" data-reveal="up">
+      Everyone starts as a member. Each tier is a step up from the one before.
+    </p>
+    <ol class="tiers">
+      {site.tiers.map((t, i) => {
+        const intakes = byTier.get(t.name) ?? [];
+        return (
+          <li data-reveal="up">
+            <GlassCard tilt lit={i === 0} class="tier">
+              <p class="dsc-label">Step {pad(i)}</p>
+              <h3 class="tier-name">{t.name}</h3>
+              <dl class="facts">
+                <div>
+                  <dt class="dsc-label">Who can apply</dt>
+                  <dd>{t.requirement}</dd>
+                </div>
+                <div>
+                  <dt class="dsc-label">How to apply</dt>
+                  <dd>{t.applyMethod}</dd>
+                </div>
+              </dl>
+              <div class="tier-action">
+                {t.name === 'Member' ? (
+                  <Button href={site.joinUrl} external size="sm">
+                    Register on BINUS
+                  </Button>
+                ) : intakes.length > 0 ? (
+                  <ul class="intakes">
+                    {intakes.map(({ event, reg }) => (
+                      <li>
+                        <p class="dsc-label">Open recruitment</p>
+                        <p class="intake-title">{event.data.title}</p>
+                        <p class="small">
+                          Apply by{' '}
+                          <time datetime={reg.deadline.toISOString()}>
+                            {formatEventDate(reg.deadline)}
+                          </time>
+                        </p>
+                        <Button href={reg.formUrl} external size="sm">
+                          {reg.buttonLabel}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="small">
+                    No open recruitment right now.
+                    {site.socials.instagram && (
+                      <>
+                        {' '}
+                        Watch{' '}
+                        <a href={site.socials.instagram} rel="noopener noreferrer" target="_blank">
+                          Instagram<span class="visually-hidden"> (opens in a new tab)</span>
+                        </a>{' '}
+                        for the next intake.
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
+            </GlassCard>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section class="section frame" id="register" aria-labelledby="register-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {n('register')} How to register
+    </p>
+    <h2 class="section-title" id="register-title" data-reveal="up">
+      {site.joinSteps.length > 0 ? (
+        <>
+          Register in {countWord(site.joinSteps.length).toLowerCase()}{' '}
+          <em>{site.joinSteps.length === 1 ? 'step.' : 'steps.'}</em>
+        </>
+      ) : (
+        <>
+          Register on <em>BINUS.</em>
+        </>
+      )}
+    </h2>
+    {site.joinSteps.length > 0 && (
+      <ol class="steps">
+        {site.joinSteps.map((s, i) => (
+          <li class="step" data-reveal="up">
+            <span class="step-n dsc-neon" aria-hidden="true">
+              {pad(i)}
+            </span>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    )}
+    <div class="register-cta" data-reveal="up">
+      <Button href={site.joinUrl} external>
+        Go to the BINUS site
+      </Button>
+      <p class="small">Opens the official BINUS student-activity site in a new tab.</p>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section class="section frame" id="alumni" aria-labelledby="alumni-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        {n('alumni')} From alumni
+      </p>
+      <h2 class="section-title" id="alumni-title" data-reveal="up">
+        In their <em>words.</em>
+      </h2>
+      <ul class="quotes">
+        {testimonials.map((t) => (
+          <li data-reveal="up">
+            <GlassCard as="article" class="quote-card">
+              <blockquote class="quote">
+                <p>“{t.data.quote}”</p>
+              </blockquote>
+              <p class="quote-name">{t.data.name}</p>
+              <p class="dsc-label">
+                {t.data.formerRole}, {t.data.period}
+              </p>
+              <p class="small">Now: {t.data.currentRole}</p>
+            </GlassCard>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {site.joinFaq.length > 0 && (
+    <section class="section frame" id="faq" aria-labelledby="faq-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        {n('faq')} FAQ
+      </p>
+      <h2 class="section-title" id="faq-title" data-reveal="up">
+        Good <em>questions.</em>
+      </h2>
+      <div class="faq">
+        {site.joinFaq.map((q) => (
+          <details class="qa">
+            <summary>{q.question}</summary>
+            <p>{q.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <JoinFinale label={`${n('join')} Join DSC`} joinUrl={site.joinUrl} email={site.email} />
+</PageShell>
+
+<script>
+  import '../scripts/scenes';
+</script>
+
+<style>
+  .cycle {
+    max-width: none;
+    font: var(--body-cycle);
+    letter-spacing: var(--body-cycle-tracking);
+    color: var(--text-secondary);
+  }
+
+  .find {
+    display: inline-block;
+  }
+
+  .hero-lead,
+  .lead {
+    max-width: var(--prose-max-width);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .hero-lead {
+    margin-block: var(--space-sm) var(--space-lg);
+  }
+
+  .lead {
+    margin-bottom: var(--space-lg);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .small {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+
+  .small a {
+    color: var(--text-primary);
+  }
+
+  /* Why join */
+  .benefits,
+  .tiers,
+  .quotes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .benefits > li,
+  .tiers > li,
+  .quotes > li {
+    display: grid;
+  }
+
+  .benefits :global(.benefit),
+  .quotes :global(.quote-card) {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .card-title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    margin-top: var(--space-xs);
+  }
+
+  /* Tiers */
+  .tiers :global(.tier) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .tier-name {
+    font: var(--headline-lg);
+    letter-spacing: var(--headline-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+  }
+
+  .facts dd {
+    margin: var(--space-xs) 0 0;
+  }
+
+  .tier-action {
+    margin-top: auto;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .intakes {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .intakes > li {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+  }
+
+  .intake-title {
+    color: var(--text-primary);
+  }
+
+  /* How to register */
+  .steps {
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--line-strong);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .step-n {
+    font: var(--headline-md);
+    letter-spacing: var(--headline-md-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .register-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  /* Alumni */
+  .quote {
+    margin: 0 0 var(--space-sm);
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .quote-name {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  /* FAQ */
+  .faq {
+    max-width: 52rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .qa {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .qa summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--touch-target);
+    padding-block: var(--space-md);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .qa summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qa summary::after {
+    content: '+';
+    flex: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .qa[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .qa summary:hover {
+    text-shadow: var(--glow-md);
+  }
+
+  .qa p {
+    max-width: var(--prose-max-width);
+    padding-bottom: var(--space-md);
+  }
+
+  @media (min-width: 640px) {
+    .benefits,
+    .quotes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .benefits {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tiers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .step {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+  }
+</style>

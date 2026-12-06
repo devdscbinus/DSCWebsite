@@ -92,6 +92,14 @@ collections:
             required: false
             fields:
               - { name: text, label: Step, widget: string }
+          - name: joinFaq
+            label: Join FAQ
+            widget: list
+            required: false
+            hint: Questions on /join. The FAQ section is hidden while this is empty.
+            fields:
+              - { name: question, label: Question, widget: string }
+              - { name: answer, label: Answer, widget: text }
           - name: tiers
             label: Tiers
             widget: list
