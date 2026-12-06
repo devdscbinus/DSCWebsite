@@ -1,0 +1,277 @@
+---
+// /team/<department> (Browse level) for every Department, active or retired: head,
+// current people, past generations and the events it runs.
+// docs/CONTENT-MODEL.md (departments, people)
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
+import PageShell from '../../layouts/PageShell.astro';
+import SplitTitle from '../../components/shell/SplitTitle.astro';
+import Chip from '../../components/shell/Chip.astro';
+import ListRow from '../../components/shell/ListRow.astro';
+import ScanLine from '../../components/shell/ScanLine.astro';
+import OgMeta from '../../components/shell/OgMeta.astro';
+import PersonGrid from '../../components/team/PersonGrid.astro';
+import { getDepartments, getPeople, eventsRunBy } from '../../lib/people';
+import { getSite } from '../../lib/content';
+import { EVENT_TYPE_LABELS, formatEventRange, pickOgImage } from '../../lib/events';
+import { currentMembers, departmentHead, pastGenerations } from '../../lib/team';
+
+export const getStaticPaths = (async () => {
+  const departments = await getDepartments();
+  return departments.map((department) => ({
+    params: { department: department.id },
+    props: { department },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { department } = Astro.props;
+const { data } = department;
+
+const [people, events, site] = await Promise.all([
+  getPeople(),
+  eventsRunBy(department.id),
+  getSite(),
+]);
+const head = departmentHead(people, department.id);
+const members = currentMembers(people, department.id);
+const rest = members.filter((p) => p.id !== head?.id);
+const past = pastGenerations(people, department.id);
+const isExecutive = department.id === 'executive';
+
+let n = 0;
+const num = () => `(${String(++n).padStart(2, '0')})`;
+const headNum = head ? num() : '';
+const currentNum = num();
+const pastNum = num();
+const eventsNum = num();
+
+const description =
+  data.description ?? `${data.name} at the Data Science Club BINUS University: people and events.`;
+const og = pickOgImage({
+  siteDefault: site.defaultOgImage,
+  siteDefaultAlt: site.defaultOgImageAlt,
+});
+---
+
+<PageShell
+  title={`${data.name} · Team`}
+  description={description}
+  level="browse"
+  dabby={{
+    appear: 'after-hero',
+    lines: ["Click a portrait to see someone's profile.", 'More on /team.'],
+  }}
+>
+  <Fragment slot="head">
+    <OgMeta title={`${data.name} · Team`} description={description} image={og} />
+  </Fragment>
+
+  <section class="d-hero frame" data-hero>
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs dsc-label">
+        <li>
+          <a href="/team" data-label="Team">
+            Team
+          </a>
+        </li>
+        <li aria-current="page">{data.name}</li>
+      </ol>
+    </nav>
+    {!data.active && (
+      <div class="chips" data-reveal="up">
+        <Chip>Retired</Chip>
+      </div>
+    )}
+    {data.logo && data.logoAlt && (
+      <Image class="logo" src={data.logo} alt={data.logoAlt} width={192} />
+    )}
+    <SplitTitle segments={[{ text: data.name }]} class="d-title" />
+    {data.description && (
+      <p class="d-lead" data-reveal="up">
+        {data.description}
+      </p>
+    )}
+  </section>
+
+  {head && (
+    <section class="section frame" aria-labelledby="head-title">
+      <ScanLine />
+      <p class="dsc-label" data-reveal="scramble">
+        {headNum} Head
+      </p>
+      <h2 class="section-title" id="head-title" data-reveal="up">
+        Department <em>head.</em>
+      </h2>
+      <PersonGrid people={[{ person: head }]} single />
+    </section>
+  )}
+
+  <section class="section frame" aria-labelledby="current-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {currentNum} Current people
+    </p>
+    <h2 class="section-title" id="current-title" data-reveal="up">
+      {isExecutive ? 'Core ' : 'Current '}
+      <em>{isExecutive ? 'board.' : 'people.'}</em>
+    </h2>
+    {rest.length > 0 ? (
+      <PersonGrid people={rest.map((person) => ({ person }))} size={isExecutive ? 'lg' : 'md'} />
+    ) : !head ? (
+      <p class="empty" data-reveal="up">
+        No current members listed yet.
+      </p>
+    ) : (
+      <p class="empty" data-reveal="up">
+        No other current members listed yet.
+      </p>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="past-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {pastNum} Past generations
+    </p>
+    <h2 class="section-title" id="past-title" data-reveal="up">
+      Past <em>generations.</em>
+    </h2>
+    {past.length > 0 ? (
+      past.map((g) => (
+        <div class="period">
+          <h3 class="period-title dsc-label">{g.period || 'Earlier'}</h3>
+          <PersonGrid
+            people={g.people.map(({ person, role }) => ({ person, role }))}
+            headingLevel={4}
+          />
+        </div>
+      ))
+    ) : (
+      <p class="empty" data-reveal="up">
+        Earlier boards are being added.
+      </p>
+    )}
+  </section>
+
+  <section class="section frame" aria-labelledby="events-title">
+    <ScanLine />
+    <p class="dsc-label" data-reveal="scramble">
+      {eventsNum} Events
+    </p>
+    <h2 class="section-title" id="events-title" data-reveal="up">
+      Events it <em>runs.</em>
+    </h2>
+    {events.length > 0 ? (
+      <ul class="rows">
+        {events.map((e) => (
+          <ListRow
+            href={`/events/${e.id}`}
+            meta={[
+              formatEventRange(e.data.date, e.data.endDate),
+              ...(e.data.type ? [EVENT_TYPE_LABELS[e.data.type]] : []),
+            ]}
+            title={e.data.title}
+            lines={[e.data.summary]}
+            cursor="Open"
+          />
+        ))}
+      </ul>
+    ) : (
+      <p class="empty" data-reveal="up">
+        No events listed yet.
+      </p>
+    )}
+    <p class="back">
+      <a class="text-link" href={`/team#department-${department.id}`}>
+        Back to the team
+      </a>
+    </p>
+  </section>
+</PageShell>
+
+<style>
+  .d-hero {
+    display: grid;
+    align-content: end;
+    gap: var(--space-md);
+    min-height: 60svh;
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-xs);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-primary);
+  }
+
+  .chips {
+    display: flex;
+  }
+
+  .d-hero :global(.logo) {
+    width: 6rem;
+    height: auto;
+  }
+
+  .d-hero :global(.d-title) {
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+    max-width: 72rem;
+  }
+
+  .d-lead {
+    max-width: 40rem;
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+    color: var(--text-primary);
+  }
+
+  .rows {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .period + .period {
+    margin-top: var(--space-xl);
+  }
+
+  .period-title {
+    margin-bottom: var(--space-md);
+  }
+
+  .empty {
+    font: var(--body-lg);
+    letter-spacing: var(--body-lg-tracking);
+  }
+
+  .back {
+    margin-top: var(--space-xl);
+  }
+
+  @media (min-width: 640px) {
+    .d-hero :global(.d-title) {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+  }
+</style>

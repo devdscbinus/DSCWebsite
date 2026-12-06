@@ -1,0 +1,79 @@
+---
+// A department name that lights up with neon as it scrolls into view (the /team
+// signature). The readable name stays on top of the page at normal contrast; a
+// duplicate "fill" layer (aria-hidden) fades from 0 to 1 over it, driven by the
+// shared frame loop. Without JS or with reduced motion the fill is simply on.
+// Animates opacity only.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'h2'> {
+  name: string;
+}
+
+const { name, class: className, ...rest } = Astro.props;
+---
+
+<h2 class:list={['lit', className]} data-lit {...rest}>
+  <span class="base">{name}</span>
+  <span class="fill" aria-hidden="true">
+    {name}
+  </span>
+</h2>
+
+<script>
+  import { isStatic, onFrame } from '../../scripts/motion';
+
+  const els = [...document.querySelectorAll<HTMLElement>('[data-lit]')];
+  if (els.length && !isStatic()) {
+    const fills = els.map((el) => ({
+      el,
+      fill: el.querySelector<HTMLElement>('.fill')!,
+      last: -1,
+    }));
+    onFrame(() => {
+      const vh = innerHeight;
+      for (const f of fills) {
+        const top = f.el.getBoundingClientRect().top;
+        // 0 while the name is below the fold, 1 once it is in the upper half.
+        const p = Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.5)));
+        const v = Math.round(p * 100) / 100;
+        if (v === f.last) continue;
+        f.last = v;
+        f.fill.style.opacity = String(v);
+      }
+    });
+  }
+</script>
+
+<style>
+  .lit {
+    position: relative;
+    font: var(--headline-xl-mobile);
+    letter-spacing: var(--headline-xl-mobile-tracking);
+    overflow-wrap: anywhere;
+  }
+
+  .base {
+    display: block;
+    color: var(--text-secondary);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    color: var(--text-primary);
+    text-shadow: var(--neon-text);
+    pointer-events: none;
+  }
+
+  :global(html.js:not(.static)) .fill {
+    opacity: 0;
+  }
+
+  @media (min-width: 640px) {
+    .lit {
+      font: var(--headline-xl);
+      letter-spacing: var(--headline-xl-tracking);
+    }
+  }
+</style>

@@ -13,6 +13,7 @@ import GlassCard from '../../components/shell/GlassCard.astro';
 import Chip from '../../components/shell/Chip.astro';
 import ScanLine from '../../components/shell/ScanLine.astro';
 import ArticleCard from '../../components/articles/ArticleCard.astro';
+import { profileHref } from '../../lib/team';
 import { authorOf, formatDate, getArticles, relatedEventOf } from '../../lib/articles';
 import { keepReading, readingMinutes } from '../../lib/article-filter';
 
@@ -98,7 +99,11 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
       {author && (
         <div>
           <dt class="dsc-label">Author</dt>
-          <dd>{author.name}</dd>
+          <dd>
+            <a class="au-link" href={profileHref(author.id)}>
+              {author.name}
+            </a>
+          </dd>
         </div>
       )}
       <div>
@@ -191,7 +196,9 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
               {initials(author.name)}
             </span>
             <p>
-              <span class="au-name">{author.name}</span>
+              <a class="au-name au-link" href={profileHref(author.id)} data-label="Profile">
+                {author.name}
+              </a>
               <span class="au-role">{author.role}</span>
             </p>
           </div>
@@ -567,6 +574,15 @@ const next = () => `(${String(++n).padStart(2, '0')})`;
     font: var(--headline-sm);
     letter-spacing: var(--headline-sm-tracking);
     color: var(--text-primary);
+  }
+
+  .au-link {
+    text-decoration: none;
+  }
+
+  .au-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 
   .au-role,

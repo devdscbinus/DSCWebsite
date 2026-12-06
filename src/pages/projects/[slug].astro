@@ -16,6 +16,7 @@ import ListRow from '../../components/shell/ListRow.astro';
 import ScanLine from '../../components/shell/ScanLine.astro';
 import StatusBadge from '../../components/shell/StatusBadge.astro';
 import { PROJECT_TYPE_LABELS, getProjects, membersOf, publicationsAbout } from '../../lib/projects';
+import { profileHref } from '../../lib/team';
 import { TYPE_LABELS, formatDate, getPublications, statusOf } from '../../lib/research';
 
 export const getStaticPaths = (async () => {
@@ -171,7 +172,9 @@ const initials = (name: string) =>
               <span class="avatar" aria-hidden="true">
                 {initials(m.name)}
               </span>
-              <span class="m-name">{m.name}</span>
+              <a class="m-name" href={profileHref(m.slug)} data-label="Profile">
+                {m.name}
+              </a>
               <span class="m-role">{m.role}</span>
             </li>
           ))}
@@ -467,6 +470,10 @@ const initials = (name: string) =>
   }
 
   .m-name {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    text-decoration: none;
     font: var(--headline-sm);
     letter-spacing: var(--headline-sm-tracking);
     color: var(--text-primary);
