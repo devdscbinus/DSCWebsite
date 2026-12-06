@@ -21,7 +21,7 @@ Prototype on a free `*.workers.dev` URL first; buy the domain and ask BINUS for 
 | 8 | Home (Show level) (built, #9) | Hero, pinned scenes, Dabby, loader; reduced motion works; Lighthouse checked on a mid-range phone |
 | 9 | `/projects`, `/projects/<slug>` (built, #10) | Case-study detail |
 | 10 | Events list + event template (all 27 modules) | Presets work; deadline closes CTA; daily rebuild cron in place |
-| 11 | Articles | Reading progress bar |
+| 11 | Articles (built, #12) | Reading progress bar |
 | 12 | Team, department pages, member profiles | Contact toggles + `noindex` behavior; committee and publication lists on profiles |
 | 13 | About, Join | Tiers, open recruitment block, BINUS button, `joinRedirect` |
 | 14 | Contact, Assets, About this site | Contact route live; `/assets` `noindex` and excluded from sitemap |

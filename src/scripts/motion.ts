@@ -48,7 +48,7 @@ addEventListener(
   { passive: true },
 );
 
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 // ---------------------------------------------------------------------------
 // Reveals (each plays once)

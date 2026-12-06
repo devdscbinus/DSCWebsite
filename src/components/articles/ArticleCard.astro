@@ -1,0 +1,98 @@
+---
+// Article card (Latest runners-up, Keep reading): 16:10 cover that unclips upward,
+// eyebrow (tag · date), title. The whole card is one link.
+import { Image } from 'astro:assets';
+import { eyebrowOf, type Article } from '../../lib/articles';
+
+interface Props {
+  article: Article;
+  /** Heading level of the title inside its section. */
+  level?: 3 | 4;
+}
+
+const { article, level = 3 } = Astro.props;
+const { data } = article;
+const Heading = `h${level}` as const;
+---
+
+<li class="item" data-reveal="up">
+  <a class="card tilt" href={`/articles/${article.id}`} data-label="Article" data-cursor="Read">
+    <div class="cover" data-reveal="photo">
+      <div class="cover-in">
+        {data.cover && data.coverAlt ? (
+          <Image src={data.cover} alt={data.coverAlt} width={720} />
+        ) : (
+          <span class="placeholder dsc-label">Article</span>
+        )}
+      </div>
+    </div>
+    <div class="body">
+      <p class="dsc-label">{eyebrowOf(article)}</p>
+      <Heading class="title">{data.title}</Heading>
+    </div>
+  </a>
+</li>
+
+<style>
+  .item {
+    display: flex;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--surface-glass);
+    border: 1px solid var(--line-strong);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .card:hover {
+    border-color: var(--text-primary);
+    box-shadow: var(--glow-panel);
+  }
+
+  .cover {
+    aspect-ratio: 16 / 10;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .cover-in {
+    height: 100%;
+  }
+
+  .cover-in > :global(*) {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover :global(img) {
+    object-fit: cover;
+  }
+
+  .placeholder {
+    align-items: flex-end;
+    padding: var(--space-md);
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding: var(--space-md);
+  }
+
+  .title {
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .card:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+</style>

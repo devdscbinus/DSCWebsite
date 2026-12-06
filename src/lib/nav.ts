@@ -15,6 +15,7 @@ export const MAIN_NAV: NavItem[] = [
 /** Footer links. Mockup adds Articles, Contact, Digital assets, About this site. */
 export const FOOTER_NAV: NavItem[] = [
   { label: 'Home', href: '/' },
+  { label: 'Articles', href: '/articles' },
   { label: 'Projects', href: '/projects' },
   { label: 'Research', href: '/research' },
 ];
