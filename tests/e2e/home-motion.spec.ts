@@ -79,7 +79,8 @@ test.describe('home split text with motion', () => {
   test('why-join title types in and ignites; rows enter one after another', async ({ page }) => {
     await skipLoader(page);
     await page.goto('/');
-    await page.locator('#why-join').scrollIntoViewIfNeeded();
+    await page.locator('#why-title').scrollIntoViewIfNeeded();
+    await page.locator('#why-join .row').first().scrollIntoViewIfNeeded();
 
     const second = page.locator('#why-title [data-ignite]');
     await expect(second).toHaveAttribute('data-in', '');
