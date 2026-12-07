@@ -119,6 +119,22 @@ test.describe('/events/<slug>', () => {
     expect(errors).toEqual([]);
   });
 
+  test('contact module lists the main contact, then fallbacks in order', async ({ page }) => {
+    await page.goto('/events/sample-flagship');
+    const section = page.locator('section#contact');
+    const people = section.locator('[data-contact]');
+    await expect(people).toHaveCount(2);
+    await expect(people.nth(0)).toContainText('Sample Contact');
+    await expect(people.nth(0)).not.toHaveClass(/fallback/);
+    await expect(section.getByText('If no reply')).toBeVisible();
+    await expect(people.nth(1)).toHaveClass(/fallback/);
+    await expect(people.nth(1)).toContainText('Sample Fallback');
+    await expect(people.nth(1).getByRole('link', { name: /Email/ })).toHaveAttribute(
+      'href',
+      'mailto:sample-fallback@example.com',
+    );
+  });
+
   test('open registration: form button, chip, countdown', async ({ page }) => {
     await page.goto('/events/sample-flagship');
     const register = page.locator('#register');

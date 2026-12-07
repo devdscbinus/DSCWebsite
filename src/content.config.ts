@@ -305,15 +305,22 @@ function eventModules({ image }: SchemaContext) {
         .min(1),
     }),
     mod('faq', { items: z.array(z.object({ question: text, answer: markdown })).min(1) }),
+    // People in fallback order: the first is the main contact.
     mod('contact', {
-      name: text,
-      role: z.string().optional(),
-      email: z.email().optional(),
-      instagram: z.string().optional(),
-      whatsapp: z
-        .string()
-        .regex(/^\d{8,15}$/, 'International format, digits only')
-        .optional(),
+      people: z
+        .array(
+          z.object({
+            name: text,
+            role: z.string().optional(),
+            email: z.email().optional(),
+            instagram: z.string().optional(),
+            whatsapp: z
+              .string()
+              .regex(/^\d{8,15}$/, 'International format, digits only')
+              .optional(),
+          }),
+        )
+        .min(1),
     }),
     mod('social-embed', {
       url: z

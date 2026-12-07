@@ -68,7 +68,7 @@ Pages: `/events` and `/events/<slug>` (published only). A developer can replace 
 | 20 | Participant testimonials | `testimonials` | quotes[] (name, role, quote, photo + photoAlt) | After |
 | 21 | Committee | `committee` | people[] (`person` relation to `people` **or** plain `name`, role, photo?); linked people get the event on their profile. Names need consent (UU PDP). | All |
 | 22 | FAQ | `faq` | items[] (question, answer) | Before |
-| 23 | Contact person | `contact` | name, role, email / instagram / whatsapp | Before |
+| 23 | Contact person | `contact` | people[] (name, role, email / instagram / whatsapp), at least one, in fallback order: the first is the main contact, the rest show under "If no reply" | Before |
 | 24 | Social embed | `social-embed` | post url (Instagram / TikTok) | All |
 | 25 | Related | `related` | events[], articles[] (relations) | After |
 | 26 | Interactive showpiece | `showpiece` | component (PascalCase name registered in `src/components/showpieces/index.ts`; an unknown name fails the build), props[] (key, value) | All |

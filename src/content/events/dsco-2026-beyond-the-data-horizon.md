@@ -48,12 +48,11 @@ modules:
     closedMessage: Registration is closed.
   - type: contact
     hidden: false
-    name: Floren
-    whatsapp: '6281271272583'
-  - type: contact
-    hidden: false
-    name: Ghiza
-    whatsapp: '6282246801302'
+    people:
+      - name: Floren
+        whatsapp: '6281271272583'
+      - name: Ghiza
+        whatsapp: '6282246801302'
   - type: social-embed
     hidden: false
     url: https://www.instagram.com/p/Dc1L1pDtcvC/

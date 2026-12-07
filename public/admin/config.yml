@@ -815,15 +815,23 @@ collections:
             label: Contact person
             fields:
               - { name: hidden, label: Hidden, widget: boolean, default: false, required: false }
-              - { name: name, label: Name, widget: string }
-              - { name: role, label: Role, widget: string, required: false }
-              - { name: email, label: Email, widget: string, type: email, required: false }
-              - { name: instagram, label: Instagram handle, widget: string, required: false }
-              - name: whatsapp
-                label: WhatsApp number
-                widget: string
-                required: false
-                pattern: ['^\d{8,15}$', 'International format, digits only (e.g. 62812…)']
+              - name: people
+                label: People
+                label_singular: Person
+                widget: list
+                min: 1
+                hint: The first person is the main contact; the others are fallbacks, in order. Drag to reorder.
+                summary: '{{name}} · {{role}}'
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: role, label: Role, widget: string, required: false }
+                  - { name: email, label: Email, widget: string, type: email, required: false }
+                  - { name: instagram, label: Instagram handle, widget: string, required: false }
+                  - name: whatsapp
+                    label: WhatsApp number
+                    widget: string
+                    required: false
+                    pattern: ['^\d{8,15}$', 'International format, digits only (e.g. 62812…)']
           - name: social-embed
             label: Social embed
             fields:

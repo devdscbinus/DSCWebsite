@@ -131,9 +131,13 @@ modules:
       - question: Is it free?
         answer: Yes, this fictional event is free.
   - type: contact
-    name: Sample Contact
-    role: Public Relation
-    instagram: dsclub.binus
+    people:
+      - name: Sample Contact
+        role: Public Relation
+        instagram: dsclub.binus
+      - name: Sample Fallback
+        role: Competition
+        email: sample-fallback@example.com
   - type: social-embed
     url: https://www.instagram.com/p/sample/
   - type: related
