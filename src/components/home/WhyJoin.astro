@@ -3,6 +3,7 @@
 // up on hover; the description is always there (no hover-only content). Rows are not
 // links until /join exists (slice 13).
 import ScanLine from '../shell/ScanLine.astro';
+import SplitText from '../shell/SplitText.astro';
 import { countWord } from '../../lib/home';
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
 }
 
 const { label, benefits } = Astro.props;
+// The title types in letter by letter; the second line starts as the first ends.
+const line1 = `${countWord(benefits.length)} reasons`;
+const LINE_STEP = 32;
 ---
 
 <section id="why-join" class="why frame" data-section aria-labelledby="why-title">
@@ -19,11 +23,21 @@ const { label, benefits } = Astro.props;
     {label}
   </p>
   <h2 id="why-title" class="title">
-    {countWord(benefits.length)} reasons
+    <span class="visually-hidden">{line1} to start.</span>
+    <SplitText text={line1} step={LINE_STEP} announce={false} prox />
     <br />
-    <span class="dsc-neon">to start.</span>
+    <span class="dsc-neon">
+      <SplitText
+        text="to start."
+        d={[...line1].length * LINE_STEP}
+        step={40}
+        announce={false}
+        ignite
+        prox
+      />
+    </span>
   </h2>
-  <ol class="list">
+  <ol class="list" data-stagger="70">
     {benefits.map((b, i) => (
       <li class="row" data-reveal="up">
         <span class="n dsc-label" aria-hidden="true">

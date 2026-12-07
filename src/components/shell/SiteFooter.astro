@@ -4,6 +4,7 @@
 // system gap (docs/ROADMAP.md); this follows the Research mockup.
 import { FOOTER_NAV } from '../../lib/nav';
 import { getSite } from '../../lib/content';
+import SplitText from './SplitText.astro';
 
 const site = await getSite();
 const SOCIAL_LABELS = {
@@ -45,12 +46,8 @@ const word = 'DSC BINUS';
     )}
   </div>
 
-  <p class="word dsc-neon" aria-hidden="true" data-reveal="chars">
-    {[...word].map((c, i) => (
-      <span class="ch" style={`--i:${i}`}>
-        {c === ' ' ? ' ' : c}
-      </span>
-    ))}
+  <p class="word dsc-neon" aria-hidden="true">
+    <SplitText text={word} step={55} announce={false} />
   </p>
 
   <div class="base">
@@ -110,6 +107,10 @@ const word = 'DSC BINUS';
     letter-spacing: var(--display-xl-tracking);
     text-transform: uppercase;
     white-space: nowrap;
+    /* Letters rise from below the line, without a turn. */
+    --ch-y: 110%;
+    --ch-r: 0deg;
+    --ch-s: 1;
   }
 
   .base {

@@ -29,7 +29,7 @@ const path = Astro.url.pathname;
       ))}
       <li>
         <a
-          class="join"
+          class="join magnet"
           href="/join"
           aria-current={isCurrent('/join', path) ? 'page' : undefined}
           data-label="Join"
@@ -131,7 +131,8 @@ const path = Astro.url.pathname;
     transition:
       background-color var(--duration-slow) var(--ease-out),
       color var(--duration-slow) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
   }
 
   .join:hover {

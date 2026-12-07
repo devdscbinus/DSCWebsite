@@ -1,0 +1,71 @@
+---
+// Text split at build time for the reveals (data-reveal="chars"): per letter, or per
+// word for longer text. Screen readers get the plain text once (a visually hidden
+// copy); the animated spans are aria-hidden. Delays: `d` (ms) before the first unit,
+// `step` (ms) between units. motion.ts reads data-d / data-step, plays the reveal when
+// it scrolls in and drops the delay afterwards. `ignite` flickers it on like a neon
+// sign once revealed; `prox` makes letters near the pointer glow (fine pointers only).
+// With reduced motion the text just shows.
+import { splitText } from '../../lib/split-text';
+
+interface Props {
+  text: string;
+  mode?: 'chars' | 'words';
+  /** Delay before the first unit, ms. */
+  d?: number;
+  /** Delay between units, ms. */
+  step?: number;
+  /** Element to render (default span). */
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+  ignite?: boolean;
+  prox?: boolean;
+  /** Add the visually hidden copy. Off when the parent already exposes the text. */
+  announce?: boolean;
+}
+
+const {
+  text,
+  mode = 'chars',
+  d,
+  step,
+  as: Tag = 'span',
+  class: className,
+  ignite = false,
+  prox = false,
+  announce = true,
+} = Astro.props;
+const { plain, words, count } = splitText(text, mode);
+---
+
+{announce && <span class="visually-hidden">{plain}</span>}
+<Tag
+  class:list={['split', className]}
+  data-reveal="chars"
+  data-split={mode}
+  data-d={d}
+  data-step={step}
+  data-ignite={ignite ? '' : undefined}
+  data-prox={prox ? '' : undefined}
+  style={`--rv-n:${count}`}
+  aria-hidden="true"
+>
+  {words.map((glyphs, wi) => (
+    <>
+      {wi > 0 && ' '}
+      {mode === 'words' ? (
+        <span class="ch" style={`--i:${glyphs[0]!.i}`}>
+          {glyphs[0]!.c}
+        </span>
+      ) : (
+        <span class="ch-word">
+          {glyphs.map(({ c, i }) => (
+            <span class="ch" style={`--i:${i}`}>
+              {c}
+            </span>
+          ))}
+        </span>
+      )}
+    </>
+  ))}
+</Tag>

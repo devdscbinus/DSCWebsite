@@ -36,12 +36,14 @@ const { title, description, noindex, level, dabby, ogType, ogImage } = Astro.pro
   <Fragment slot="header">
     <div class="ambient" aria-hidden="true">
       <div class="spot"></div>
-      <svg class="atom" viewBox="0 0 400 400" fill="none">
-        <ellipse cx="200" cy="200" rx="190" ry="72"></ellipse>
-        <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(60 200 200)"></ellipse>
-        <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(120 200 200)"></ellipse>
-        <circle cx="200" cy="200" r="30"></circle>
-      </svg>
+      <div class="drift" data-atom-drift>
+        <svg class="atom" viewBox="0 0 400 400" fill="none">
+          <ellipse cx="200" cy="200" rx="190" ry="72"></ellipse>
+          <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(60 200 200)"></ellipse>
+          <ellipse cx="200" cy="200" rx="190" ry="72" transform="rotate(120 200 200)"></ellipse>
+          <circle cx="200" cy="200" r="30"></circle>
+        </svg>
+      </div>
     </div>
     <SiteHeader />
   </Fragment>
@@ -67,6 +69,7 @@ const { title, description, noindex, level, dabby, ogType, ogImage } = Astro.pro
 
 <script>
   import '../scripts/motion';
+  import '../scripts/proximity';
 </script>
 
 <style>
@@ -102,6 +105,12 @@ const { title, description, noindex, level, dabby, ogType, ogImage } = Astro.pro
       transparent 60%
     );
     transform: translate(var(--spot-x, -100vw), var(--spot-y, -100vh));
+  }
+
+  /* Carries the pointer and scroll drift (motion.ts); the atom inside keeps its spin. */
+  .drift {
+    position: absolute;
+    inset: 0;
   }
 
   .atom {
