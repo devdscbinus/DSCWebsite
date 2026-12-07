@@ -17,10 +17,12 @@ const { label, stats } = Astro.props;
   <h2 id="numbers-title" class="dsc-label" data-reveal="scramble">
     {label}
   </h2>
-  <dl class="grid">
-    {stats.map((s) => (
+  <dl class="grid" data-stagger="110">
+    {stats.map((s, i) => (
       <div class="stat tilt" data-reveal="up">
-        <dt class="dsc-label">{s.label}</dt>
+        <dt class="dsc-label" data-reveal="scramble" data-d={200 + i * 120}>
+          {s.label}
+        </dt>
         <dd class="figure dsc-neon">
           <span class="visually-hidden">{s.value}</span>
           <span aria-hidden="true" data-count-from={s.from} data-count-to={s.value}>

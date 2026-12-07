@@ -3,6 +3,7 @@
 // with a cycling line and the two calls to action. "Partner with us" opens /contact
 // with the Partnership enquiry type picked.
 import Button from '../shell/Button.astro';
+import SplitText from '../shell/SplitText.astro';
 
 interface Props {
   label: string;
@@ -19,7 +20,7 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
       {label}
     </p>
     <h2 id="join-title" class="word dsc-neon" data-join-word>
-      Join
+      <SplitText text="Join" step={90} ignite prox />
     </h2>
     <p class="cycle" data-reveal="up">
       <span class="visually-hidden">
@@ -28,13 +29,17 @@ const finds = ['your people', 'your first project', 'a competition team', 'your 
       <!-- prettier-ignore -->
       <span aria-hidden="true">Find <span class="find dsc-neon" data-cycle={finds.join('|')}>{finds[0]}</span>.</span>
     </p>
-    <div class="cta" data-reveal="up">
-      <Button href={joinUrl} external>
-        Join us now
-      </Button>
-      <Button href="/contact?type=Partnership#message" variant="ghost">
-        Partner with us
-      </Button>
+    <div class="cta">
+      <span data-reveal="up" data-d="500">
+        <Button href={joinUrl} external>
+          Join us now
+        </Button>
+      </span>
+      <span data-reveal="up" data-d="700">
+        <Button href="/contact?type=Partnership#message" variant="ghost">
+          Partner with us
+        </Button>
+      </span>
     </div>
   </div>
 </section>

@@ -249,6 +249,19 @@ html.js:not(.static) [data-reveal='up']:not([data-in]) {
   transform: translateY(40px);
 }
 
+/* Delays: motion.ts turns data-d (ms) into --rv-delay and data-step into --rv-step once,
+   and data-stagger on a parent gives its reveal items growing delays. The delay goes
+   (data-settled) once the transitions are done, so hover and tilt are never late. */
+html.js:not(.static) [data-reveal]:not([data-settled]) {
+  transition-delay: var(--rv-delay, 0ms);
+}
+
+html.js:not(.static) [data-reveal='scramble'] {
+  transition: opacity 150ms linear;
+}
+
+/* Letters (SplitText.astro): each rises with a slight turn, as from a blur, but with
+   opacity and scale only. --ch-y, --ch-r and --ch-s change where they start from. */
 html.js:not(.static) [data-reveal='chars']:not([data-in]) {
   opacity: 1;
 }
@@ -257,13 +270,69 @@ html.js:not(.static) [data-reveal='chars'] .ch {
   display: inline-block;
   transition:
     opacity var(--duration-slow) var(--ease-char),
-    transform var(--duration-slow) var(--ease-char);
-  transition-delay: calc(var(--i, 0) * 40ms);
+    transform var(--duration-slower) var(--ease-char);
+  transition-delay: calc(var(--rv-delay, 0ms) + var(--i, 0) * var(--rv-step, 40ms));
+}
+
+html.js:not(.static) [data-reveal='chars'][data-settled] .ch {
+  transition-delay: 0ms;
 }
 
 html.js:not(.static) [data-reveal='chars']:not([data-in]) .ch {
   opacity: 0;
-  transform: translateY(0.7em) rotate(8deg);
+  transform: translateY(var(--ch-y, 0.7em)) rotate(var(--ch-r, 8deg)) scale(var(--ch-s, 0.88));
+}
+
+/* Words (SplitText mode="words"): a gentler rise, no turn. */
+[data-split='words'] {
+  --ch-y: 0.5em;
+  --ch-r: 0deg;
+  --ch-s: 0.96;
+}
+
+/* Ignite (data-ignite): the revealed text flickers on like a neon sign, then glows.
+   Two short flashes in under a second (well below three a second); none when static. */
+@keyframes ignite {
+  0% {
+    opacity: 0.08;
+  }
+  14% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.3;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+
+html.js:not(.static) [data-ignite][data-in] {
+  animation: ignite 1.8s steps(1) both;
+  animation-delay: calc(var(--rv-delay, 0ms) + var(--rv-n, 0) * var(--rv-step, 40ms) * 0.6);
+}
+
+/* Proximity glow (data-prox, proximity.ts sets --k 0..1 per letter): near the
+   pointer a letter lifts, grows a little and gets a hot glow. */
+html.js:not(.static) [data-prox][data-reveal='chars'][data-settled] .ch {
+  transform: translateY(calc(var(--k, 0) * -16%)) scale(calc(1 + var(--k, 0) * 0.12))
+    rotate(calc(var(--k, 0) * var(--rot, 0deg)));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    text-shadow var(--duration-fast) var(--ease-out);
+}
+
+[data-prox] .ch:nth-child(odd) {
+  --rot: -3deg;
+}
+
+[data-prox] .ch:nth-child(even) {
+  --rot: 3deg;
+}
+
+html.js:not(.static) [data-prox] .ch.hot {
+  text-shadow: var(--neon-text), var(--glow-lg);
 }
 
 html.js:not(.static) [data-reveal='line'] {

@@ -3,6 +3,7 @@
 // and spread as you scroll, the spaced subtitle, a cycling line, and the live data
 // network behind. Lead and campuses come from `site` settings.
 import Button from '../shell/Button.astro';
+import SplitText from '../shell/SplitText.astro';
 import HomeNetwork, { type NetworkNode } from './HomeNetwork.astro';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 const { tagline, founded, campuses, joinUrl, nodes } = Astro.props;
 const words = ['learn', 'build', 'compete', 'connect', 'grow'];
+const leadText = `${tagline}. A student club at BINUS University, since ${founded}.`;
 const kinds = new Set(nodes.map((n) => n.kind));
 ---
 
@@ -22,10 +24,10 @@ const kinds = new Set(nodes.map((n) => n.kind));
   <HomeNetwork nodes={nodes} />
 
   <div class="top">
-    <p class="lead" data-reveal="up">
-      {tagline}. A student club at BINUS University, since {founded}.
+    <p class="lead">
+      <SplitText text={leadText} mode="words" d={200} step={45} />
     </p>
-    <p class="campuses dsc-label" data-reveal="up">
+    <p class="campuses dsc-label" data-reveal="up" data-d="500">
       {campuses.map((c) => (
         <span>{c}</span>
       ))}
@@ -46,9 +48,9 @@ const kinds = new Set(nodes.map((n) => n.kind));
       </span>
     </h1>
     <p class="sub" aria-hidden="true">
-      Data Science Club · BINUS
+      <SplitText text="Data Science Club · BINUS" d={600} step={35} announce={false} />
     </p>
-    <p class="cycle" data-reveal="up">
+    <p class="cycle" data-reveal="up" data-d="1100">
       <span class="visually-hidden">We learn, build, compete, connect and grow with data.</span>
       <span aria-hidden="true">
         We{' '}
@@ -61,11 +63,11 @@ const kinds = new Set(nodes.map((n) => n.kind));
   </div>
 
   <div class="bottom">
-    <p class="cue dsc-label" aria-hidden="true">
+    <p class="cue dsc-label" aria-hidden="true" data-reveal="up" data-d="1300">
       <i></i>Scroll
     </p>
     {nodes.length > 0 && (
-      <ul class="legend" aria-label="In the network">
+      <ul class="legend" aria-label="In the network" data-reveal="up" data-d="1450">
         {kinds.has('event') && (
           <li>
             <i class="node node--event" />
@@ -86,9 +88,11 @@ const kinds = new Set(nodes.map((n) => n.kind));
         )}
       </ul>
     )}
-    <Button href={joinUrl} external class="cta">
-      Join us now
-    </Button>
+    <span class="cta-wrap" data-reveal="up" data-d="1600">
+      <Button href={joinUrl} external>
+        Join us now
+      </Button>
+    </span>
   </div>
 </section>
 
@@ -297,7 +301,7 @@ const kinds = new Set(nodes.map((n) => n.kind));
     }
 
     /* The call to action comes before the legend; the scroll cue goes. */
-    .bottom :global(.cta) {
+    .cta-wrap {
       order: -1;
     }
 

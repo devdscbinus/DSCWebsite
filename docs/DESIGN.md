@@ -83,11 +83,12 @@ Built in slice 7 (issue #8), in `src/components/shell/`: `SiteHeader`, `SiteFoot
 Motion is the brand: showy, but smooth.
 
 - One `requestAnimationFrame` loop for scroll and cursor, smoothed scroll (lerp ~0.12). Measure layout only on load, resize, font load. Animate only transform, opacity, color, shadows.
-- Entrances: letter-by-letter headline rise (`ease-char`, ~40ms/letter), label scramble, number count-up, lines draw, photos unclip, `Reveal` for other blocks. Stagger 80–140ms; each plays once.
+- Entrances: letter-by-letter headline rise (`ease-char`, ~40ms/letter; each letter also turns 8° and scales up from 0.88 as the stand-in for the mockup's blur), word-by-word rise for longer text, label scramble, number count-up, lines draw, photos unclip, `Reveal` for other blocks. Delays: `data-d` (ms before an element), `data-step` (ms per letter or word), `data-stagger` on a parent (ms per item, ranked among those revealed together). Stagger 70–140ms; each plays once. On Home the reveals wait for the loader to lift.
+- Ignite (`data-ignite`): once revealed, a headline flickers on like a neon sign and settles glowing: two short flashes in under a second, never more than three a second; none with reduced motion.
 - Home pinned scenes: statement words light up, featured event cards slide and stop, JOIN scales up.
-- Cursor (fine pointers only): 44px glowing ring → 96px disc labelled VIEW / OPEN / POKE over links; hero letters tilt toward it. Nothing on touch.
+- Cursor (fine pointers only): 44px glowing ring → 96px disc labelled VIEW / OPEN / POKE over links; hero letters tilt toward it; headline letters near it (`data-prox`, 240px box, 220px falloff) lift, grow a little and glow; buttons and the header's Join us drift toward it. Nothing on touch.
 - Page change: deep-blue wipe (`duration-wipe` 700ms). D S C loader with 000–100 counter on Home only.
-- Ambient: faint cyan cursor spotlight, large atom outline rotating at 16% opacity.
+- Ambient: faint cyan cursor spotlight, large atom outline rotating at 16% opacity, drifting ±30px with the pointer and rising at 0.08× the scroll.
 - Durations `duration-fast` 250ms … `duration-slower` 1300ms; easings `ease-out`, `ease-in-out`, `ease-char`, `ease-spring`.
 - **`prefers-reduced-motion`:** everything shows at once; no pins, cursor, counting, flicker or Dabby flight.
 - Risk: test on a mid-range phone early; trim effects on inner pages if Lighthouse performance drops below target.
@@ -145,11 +146,11 @@ Built in slice 8 (issue #9), in `src/components/home/` with `src/scripts/home.ts
 - **Hero:** lead from `site.tagline` + `site.founded`, campuses from `site.campuses`. Network nodes are real content only: featured events, active Departments and Publications; only Publications link (their pages exist), with one keyboard link each. Labels on the canvas from 640px.
 - **Sections, in order:** (01) statement = `site.heroText`, pinned, words light up; (02) numbers derived from content (`site.founded`, published events, current board, campuses; a zero is left out), counting up; (03) featured events, pinned: up to four upcoming then recent published events (recruitment excluded), sliding sideways and stopping, prev/next and one bar per card; (04) why join = `site.benefits`; (05) open recruitment (`getOpenRecruitment()`; otherwise "No open recruitment right now" + Instagram); (06) alumni from published testimonials, with a marquee of where they went; (07) JOIN, pinned, scales up. Sections with no content (events, why join, alumni) are left out and the numbering follows. Event cards and benefit rows are not links until `/events` and `/join` exist; "Partner with us" opens `/contact?type=Partnership#message`.
 - **Section dots:** plain in-page links (work without JS), from 1024px.
-- **Dabby's journey:** from 1280px he flies between one right-edge waypoint per section with that section's line; below 1280px and with reduced motion he waits in the lower-right corner until the hero is passed. Pokes spin him and tell a fact (announced in a polite live region; the bubble itself is decorative). No dust or aura canvas (performance).
+- **Dabby's journey:** from 1280px he flies between one right-edge waypoint per section with that section's line; below 1280px and with reduced motion he waits in the lower-right corner until the hero is passed. Pokes spin him and tell a fact (announced in a polite live region; the bubble itself is decorative). No full-screen dust canvas (performance); see D40 for the lighter Dabby aura.
 - **Reduced motion:** no loader, pins, counting, flicker, cycling or flight; the network is drawn once; every word is lit.
 - **Pins** need a screen at least 520px tall (`html.pins`, set by `home.ts`); on a landscape phone the scenes flow normally so their controls are never clipped. While the loader shows, the page behind it is `inert`.
 - **Latest articles** (PLAN.md, Home row) is left out until there are published articles and an `/articles` page (slice 11). Socials are in the footer.
-- Left out of the mockup for now: click sparks in the hero, hover tooltips on benefits and alumni, the scroll-velocity marquee skew, letter proximity glow.
+- Motion brought back from the mockup (D40): staggered entrances, letter and word reveals, ignite, letter proximity glow on the "Eight reasons" and JOIN headlines, atom parallax. Left out: hover tooltips on benefits and alumni, the scroll-velocity marquee skew, the full-screen dust canvas. Blur and `clip-path` stay out (D32); transform/opacity stand-ins replace them.
 
 ## Logo and mascot
 
