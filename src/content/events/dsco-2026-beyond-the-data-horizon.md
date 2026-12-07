@@ -11,6 +11,7 @@ cover: ../../assets/events/pasted-image-1796655344550.png
 coverAlt: DSCO 2026 Cover Image
 seoDescription: Data Science Competition 2026 From Data Science Club Binus University Kemanggisan Jakarta.
 ogImage: /og/events/untitled-design-3.png
+ogImageAlt: DSCO 2026 Share Image
 layout: flagship
 theme:
   accent: neon-ice
