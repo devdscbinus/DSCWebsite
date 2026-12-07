@@ -146,3 +146,43 @@ const WORDS = [
 
 /** "Eight" for headings like "Eight reasons to start."; numerals above twelve. */
 export const countWord = (n: number) => WORDS[n] ?? String(n);
+
+// ---------------------------------------------------------------------------
+// Events word and alumni marquee
+// ---------------------------------------------------------------------------
+
+/** The mockup widened EVENTS from -0.02em to 0.12em of letter-spacing through the pin. */
+const EVENTS_SPREAD_EM = 0.14;
+
+/**
+ * How far letter `i` of `n` sits from where it started, in em, once the pin is `progress`
+ * through: letters move outward from the centre (what letter-spacing does), by transform.
+ */
+export function eventsLetterOffset(i: number, n: number, progress: number): number {
+  const em = (i - (n - 1) / 2) * clamp(progress, 0, 1) * EVENTS_SPREAD_EM;
+  return Math.round(em * 10000) / 10000 || 0;
+}
+
+/** Marquee speed in px per 60fps frame: a slow drift that picks up with the scroll speed. */
+export function marqueeSpeed(velocity: number): number {
+  return 1.1 + Math.min(Math.abs(velocity) * 0.5, 30);
+}
+
+/** Scrolling down runs the marquee left (-1), scrolling up right (1); standing still keeps it. */
+export function marqueeDirection(previous: 1 | -1, velocity: number): 1 | -1 {
+  if (Math.abs(velocity) < 0.5) return previous;
+  return velocity > 0 ? -1 : 1;
+}
+
+/** One frame of the marquee: advances `x` and wraps it into (-half, 0] (the track is two equal sets). */
+export function marqueeAdvance(
+  x: number,
+  velocity: number,
+  direction: 1 | -1,
+  half: number,
+  frames = 1,
+): number {
+  if (half <= 0) return 0;
+  const next = x + marqueeSpeed(velocity) * direction * frames;
+  return next - Math.ceil(next / half) * half;
+}

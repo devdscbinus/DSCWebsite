@@ -8,7 +8,10 @@ import { isStatic, onFrame, pointer, scramble } from './motion';
 import {
   clamp,
   dabbyLeg,
+  eventsLetterOffset,
   lerp,
+  marqueeAdvance,
+  marqueeDirection,
   pinProgress,
   trackPosition,
   trackStopProgress,
@@ -47,6 +50,7 @@ const layout = {
   sections: [] as { key: string; top: number }[],
   letters: [] as { el: HTMLElement; x: number; y: number }[],
   cardShifts: [] as number[],
+  marquee: null as { top: number; height: number; half: number } | null,
 };
 
 function measure() {
@@ -66,6 +70,16 @@ function measure() {
     // Without the current transform: close enough for a pointer tilt.
     return { el, x: r.left + r.width / 2, y: r.top + y + r.height / 2 };
   });
+  const marquee = $('[data-marquee]');
+  const marqueeTrack = marquee?.firstElementChild as HTMLElement | null | undefined;
+  layout.marquee =
+    marquee && marqueeTrack
+      ? {
+          top: marquee.getBoundingClientRect().top + y,
+          height: marquee.offsetHeight,
+          half: marqueeTrack.scrollWidth / 2,
+        }
+      : null;
   const track = $('[data-track]');
   layout.cardShifts = $$('[data-card]').map((card, i) => {
     const shift = card.offsetLeft + card.offsetWidth / 2 - layout.vw / 2;
@@ -156,17 +170,30 @@ function initCycles() {
 
 function initCountUp() {
   const figures = $$('[data-count-to]');
-  if (isStatic() || !figures.length || !('IntersectionObserver' in window)) return;
+  if (isStatic() || !figures.length) return;
+  const stops = new Map<HTMLElement, () => void>();
   const run = (el: HTMLElement) => {
+    stops.get(el)?.();
     const from = Number(el.dataset.countFrom);
     const to = Number(el.dataset.countTo);
     const start = performance.now();
+    el.textContent = String(from);
     const stop = onFrame((t) => {
       const p = clamp((t - start) / 2000, 0, 1);
       el.textContent = String(Math.round(lerp(from, to, 1 - (1 - p) ** 4)));
-      if (p === 1) stop();
+      if (p === 1) {
+        stop();
+        stops.delete(el);
+      }
     });
+    stops.set(el, stop);
   };
+  // Each card's button replays its own count (click, Enter or Space).
+  for (const button of $$('[data-replay]')) {
+    const figure = button.closest('.stat')?.querySelector<HTMLElement>('[data-count-to]');
+    if (figure) button.addEventListener('click', () => run(figure));
+  }
+  if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -220,6 +247,7 @@ function initDots() {
 // ---------------------------------------------------------------------------
 
 let eventIndex = -1;
+let liveTimer = 0;
 
 function initEventControls() {
   const box = () => layout.pins.get('events');
@@ -247,6 +275,14 @@ function setEventIndex(i: number) {
   $$('[data-ev-go]').forEach((bar, k) => bar.setAttribute('aria-current', String(k === i)));
   const label = $('[data-ev-index]');
   if (label) label.textContent = String(i + 1).padStart(2, '0');
+  // The live region speaks once the scene settles, not for every card that passes.
+  const live = $('[data-ev-live]');
+  if (live) {
+    clearTimeout(liveTimer);
+    liveTimer = window.setTimeout(() => {
+      live.textContent = `Event ${i + 1} of ${$$('[data-card]').length}`;
+    }, 700);
+  }
   const prev = $<HTMLButtonElement>('[data-ev-prev]');
   const next = $<HTMLButtonElement>('[data-ev-next]');
   // A step button that becomes disabled while focused hands focus to the other one.
@@ -255,6 +291,43 @@ function setEventIndex(i: number) {
   if (next) next.disabled = i >= $$('[data-card]').length - 1;
   if (hadFocus === prev && prev?.disabled) next?.focus();
   if (hadFocus === next && next?.disabled) prev?.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Alumni marquee: drifts slowly, speeds up with the scroll and runs the way you scroll
+// ---------------------------------------------------------------------------
+
+function initMarquee() {
+  const marquee = $('[data-marquee]');
+  const track = marquee?.firstElementChild as HTMLElement | null | undefined;
+  if (!marquee || !track || isStatic()) return;
+  // The CSS loop is the no-JS fallback; from here the frame loop drives the track.
+  marquee.setAttribute('data-driven', '');
+  let x = 0;
+  let dir: 1 | -1 = -1;
+  let vel = 0;
+  let lastY = scrollY;
+  let lastT = 0;
+  let shown = '';
+  onFrame((t) => {
+    // Scroll velocity, smoothed, in px per 60fps frame (read every frame, so it
+    // keeps up even while the marquee is out of view).
+    const frames = lastT ? Math.min((t - lastT) / (1000 / 60), 4) : 1;
+    lastT = t;
+    const dy = scrollY - lastY;
+    lastY = scrollY;
+    vel = lerp(vel, dy / Math.max(frames, 0.5), 0.2);
+    const box = layout.marquee;
+    if (!box || box.half <= 0) return;
+    // Only near the screen.
+    if (scrollY + layout.vh < box.top - 200 || scrollY > box.top + box.height + 200) return;
+    dir = marqueeDirection(dir, vel);
+    x = marqueeAdvance(x, vel, dir, box.half, frames);
+    const value = `translateX(${x.toFixed(1)}px)`;
+    if (value === shown) return;
+    shown = value;
+    track.style.transform = value;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -366,6 +439,10 @@ function initScenes() {
   const track = $('[data-track]');
   const fill = $('[data-ev-fill]');
   const joinWord = $('[data-join-word]');
+  const evEls = $$('[data-ev-l]');
+  const evIndex = evEls.map((el) => Number(el.dataset.evL));
+  const evCount = new Set(evIndex).size;
+  let lastEvP = -1;
   const dabby = initDabby();
   initEventControls();
 
@@ -417,6 +494,8 @@ function initScenes() {
         track?.style.removeProperty('--shift');
         joinWord?.style.removeProperty('transform');
         fill?.style.removeProperty('--fill');
+        lastEvP = -1;
+        for (const el of evEls) el.style.removeProperty('transform');
       }
       dabby?.(t, sy);
       return;
@@ -436,7 +515,8 @@ function initScenes() {
       }
     }
 
-    // Events: the track slides and stops; EVENTS fills and widens.
+    // Events: the track slides and stops; EVENTS fills and widens (each letter moves out
+    // from the centre by transform; letter-spacing is never animated).
     const events = layout.pins.get('events');
     if (events && track) {
       const p = pinProgress(sy, events, vh);
@@ -444,6 +524,13 @@ function initScenes() {
       track.style.setProperty('--shift', String(shift));
       setEventIndex(index);
       if (fill) fill.style.setProperty('--fill', (0.15 + p * 0.85).toFixed(3));
+      if (Math.abs(p - lastEvP) > 0.0005) {
+        lastEvP = p;
+        evEls.forEach((el, k) => {
+          const off = eventsLetterOffset(evIndex[k]!, evCount, p);
+          el.style.transform = off ? `translateX(${off}em)` : '';
+        });
+      }
     }
 
     // JOIN scales up and drifts a little with the cursor.
@@ -469,5 +556,6 @@ if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.bod
 runLoader();
 initCycles();
 initCountUp();
+initMarquee();
 initDots();
 initScenes();

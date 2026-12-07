@@ -1,7 +1,8 @@
 ---
-// (04) Why join: the benefits from `site` settings as numbered rows. Each row lights
-// up on hover; the description is always there (no hover-only content). Rows are not
-// links until /join exists (slice 13).
+// (04) Why join: the benefits from `site` settings as numbered rows, each linking to
+// /join (the title's link covers the row). On hover or keyboard focus the row lights
+// up, shifts, shows an arrow and scrambles its title (a decorative copy; screen readers
+// get the plain title). The description is always there (no hover-only content).
 import ScanLine from '../shell/ScanLine.astro';
 import SplitText from '../shell/SplitText.astro';
 import { countWord } from '../../lib/home';
@@ -40,13 +41,32 @@ const LINE_STEP = 32;
   <ol class="list" data-stagger="70">
     {benefits.map((b, i) => (
       <li class="row" data-reveal="up">
-        <span class="n dsc-label" aria-hidden="true">
-          {String(i + 1).padStart(2, '0')}
-        </span>
-        <div>
-          <h3 class="name">{b.title}</h3>
-          <p class="text">{b.description}</p>
-        </div>
+        <a
+          class="link"
+          href="/join"
+          aria-labelledby={`why-${i}-title`}
+          data-scramble-hover
+          data-cursor="Join"
+          data-label="Join"
+        >
+          <span class="n dsc-label" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <h3 class="name">
+              <span class="visually-hidden" id={`why-${i}-title`}>
+                {b.title}
+              </span>
+              <span aria-hidden="true" data-scramble-text>
+                {b.title}
+              </span>
+            </h3>
+            <p class="text">{b.description}</p>
+          </div>
+          <span class="go" aria-hidden="true">
+            →
+          </span>
+        </a>
       </li>
     ))}
   </ol>
@@ -74,15 +94,27 @@ const LINE_STEP = 32;
 
   .row {
     position: relative;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  /* The link is the whole row: the shift moves its children, so it never moves itself. */
+  .link {
     display: flex;
     align-items: baseline;
     gap: var(--space-md);
     padding: var(--space-md) 0;
-    border-bottom: 1px solid var(--line-strong);
+    color: inherit;
+    text-decoration: none;
   }
 
-  .row > * {
+  .link > :not(.go) {
     transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--text-primary);
+    outline-offset: 2px;
+    box-shadow: var(--focus-halo);
   }
 
   .row::before {
@@ -96,12 +128,36 @@ const LINE_STEP = 32;
     transition: transform var(--duration-base) var(--ease-out);
   }
 
-  .row:hover::before {
+  .row:hover::before,
+  .row:has(.link:focus-visible)::before {
     transform: none;
   }
 
-  .row:hover .name {
+  .row:hover .name,
+  .row:has(.link:focus-visible) .name {
     text-shadow: var(--glow-md);
+  }
+
+  .go {
+    flex: none;
+    margin-left: auto;
+    padding-right: var(--space-xs);
+    font: var(--headline-sm);
+    opacity: 0;
+    transform: translateX(calc(var(--space-md) * -1));
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .row:hover .go,
+  .row:has(.link:focus-visible) .go {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(html.static) .go {
+    transform: none;
   }
 
   .n {
@@ -136,12 +192,12 @@ const LINE_STEP = 32;
       letter-spacing: var(--headline-md-tracking);
     }
 
-    .row {
+    .link {
       display: grid;
-      grid-template-columns: 2.5rem minmax(0, 1fr);
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto;
     }
 
-    .row > div {
+    .link > div {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       align-items: baseline;
@@ -152,7 +208,8 @@ const LINE_STEP = 32;
       margin-top: 0;
     }
 
-    .row:hover > * {
+    :global(html:not(.static)) .link:hover > :not(.go),
+    :global(html:not(.static)) .link:focus-visible > :not(.go) {
       transform: translateX(var(--space-md));
     }
   }

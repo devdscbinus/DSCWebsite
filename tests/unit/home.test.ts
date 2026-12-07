@@ -3,7 +3,11 @@ import { describe, test } from 'node:test';
 import {
   countWord,
   dabbyLeg,
+  eventsLetterOffset,
   homeStats,
+  marqueeAdvance,
+  marqueeDirection,
+  marqueeSpeed,
   pickFeaturedEvents,
   pinProgress,
   trackPosition,
@@ -165,5 +169,37 @@ describe('count words', () => {
 
   test('larger counts stay numerals', () => {
     assert.equal(countWord(13), '13');
+  });
+});
+
+describe('events word and marquee', () => {
+  test('letters spread outward from the centre as the pin progresses', () => {
+    assert.equal(eventsLetterOffset(0, 6, 0), 0);
+    assert.equal(eventsLetterOffset(0, 6, 1), -0.35);
+    assert.equal(eventsLetterOffset(5, 6, 1), 0.35);
+    assert.equal(eventsLetterOffset(2, 5, 1), 0);
+    assert.equal(eventsLetterOffset(0, 6, 2), eventsLetterOffset(0, 6, 1));
+  });
+
+  test('marquee speed grows with scroll speed, capped', () => {
+    assert.equal(marqueeSpeed(0), 1.1);
+    assert.equal(marqueeSpeed(-10), 6.1);
+    assert.equal(marqueeSpeed(1000), 31.1);
+  });
+
+  test('direction follows the scroll and holds when still', () => {
+    assert.equal(marqueeDirection(-1, 8), -1);
+    assert.equal(marqueeDirection(-1, -8), 1);
+    assert.equal(marqueeDirection(1, 0.1), 1);
+    assert.equal(marqueeDirection(-1, 0), -1);
+  });
+
+  test('advance wraps into one set width', () => {
+    assert.ok(Math.abs(marqueeAdvance(0, 0, -1, 100) - -1.1) < 1e-9);
+    const wrapped = marqueeAdvance(-99.5, 0, -1, 100);
+    assert.ok(Math.abs(wrapped - -0.6) < 1e-9);
+    const right = marqueeAdvance(-0.5, 0, 1, 100);
+    assert.ok(right <= 0 && right > -100);
+    assert.equal(marqueeAdvance(5, 0, 1, 0), 0);
   });
 });

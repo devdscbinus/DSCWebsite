@@ -369,12 +369,14 @@ function initPointerEffects() {
   });
 
   for (const card of document.querySelectorAll<HTMLElement>('.tilt')) {
+    // ±3° by default; data-tilt="7" gives a stronger card (Home numbers, event cards).
+    const deg = (Number(card.dataset.tilt) || 3) * 2;
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
-      card.style.setProperty('--ry', `${(x - 0.5) * 6}deg`);
-      card.style.setProperty('--rx', `${(0.5 - y) * 6}deg`);
+      card.style.setProperty('--ry', `${((x - 0.5) * deg).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - y) * deg).toFixed(2)}deg`);
       card.style.setProperty('--gx', `${x * 100}%`);
       card.style.setProperty('--gy', `${y * 100}%`);
       card.style.setProperty('--glare', '1');
@@ -460,7 +462,15 @@ function initNavScramble() {
   if (isStatic()) return;
   for (const el of document.querySelectorAll<HTMLElement>('[data-scramble-hover]')) {
     const text = el.querySelector<HTMLElement>('[data-scramble-text]') ?? el;
-    el.addEventListener('pointerenter', () => scramble(text));
+    // Hover and keyboard focus alike; a second trigger within the scramble is ignored.
+    let last = -Infinity;
+    const run = () => {
+      if (performance.now() - last < 500) return;
+      last = performance.now();
+      scramble(text);
+    };
+    el.addEventListener('pointerenter', run);
+    el.addEventListener('focus', run);
   }
 }
 

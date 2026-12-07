@@ -1,7 +1,10 @@
 ---
 // Alumni: where they went (a marquee of the organizations in their current roles)
 // and their testimonials as rows. Only published testimonials, quoted exactly
-// (CONTENT-MODEL.md). The marquee is decorative; the rows carry the same facts.
+// (CONTENT-MODEL.md). The marquee is decorative; the rows carry the same facts. The
+// marquee runs on the frame loop (home.ts: faster and in the scroll's direction as you
+// scroll; the CSS loop is the no-JS fallback). Rows are not links, so their hover (a
+// shift, a faint panel, a glow, an arrow) is decoration only and takes no focus stop.
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -26,7 +29,7 @@ const places = [
   </h2>
 
   {places.length > 0 && (
-    <div class="marquee" aria-hidden="true">
+    <div class="marquee" aria-hidden="true" data-marquee>
       <div class="track">
         {[0, 1].map(() => (
           <p class="set">
@@ -45,6 +48,9 @@ const places = [
   <ul class="rows frame" data-stagger="110">
     {testimonials.map((t) => (
       <li class="row" data-reveal="up">
+        <span class="go" aria-hidden="true">
+          →
+        </span>
         <p class="name">{t.data.name}</p>
         <p class="dsc-label">
           {t.data.formerRole}, {t.data.period}
@@ -93,6 +99,17 @@ const places = [
     -webkit-text-stroke: 1.5px var(--text-primary);
   }
 
+  .item {
+    transition:
+      color var(--duration-base) var(--ease-out),
+      text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .item:hover {
+    color: var(--text-primary);
+    text-shadow: var(--glow-lg);
+  }
+
   .item:nth-of-type(3n + 1) {
     color: var(--text-primary);
     -webkit-text-stroke: 0;
@@ -106,6 +123,11 @@ const places = [
     background: var(--text-primary);
     box-shadow: var(--glow-sm);
     transform: rotate(45deg);
+  }
+
+  .marquee[data-driven] .track {
+    animation: none;
+    will-change: transform;
   }
 
   @keyframes marquee {
@@ -135,6 +157,7 @@ const places = [
   }
 
   .row {
+    position: relative;
     display: grid;
     gap: var(--space-xs) var(--space-lg);
     padding-block: var(--space-md);
@@ -143,6 +166,60 @@ const places = [
 
   .row:last-child {
     border-bottom: 1px solid var(--line-strong);
+  }
+
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface-hover);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .row > :not(.go) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .name {
+    transition: text-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .go {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-sm);
+    font: var(--headline-sm);
+    opacity: 0;
+    transform: translateX(calc(var(--space-sm) * -1));
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  :global(html.static) .go {
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .row:hover::before {
+      opacity: 0.5;
+    }
+
+    :global(html:not(.static)) .row:hover > :not(.go) {
+      transform: translateX(var(--space-md));
+    }
+
+    .row:hover .name {
+      text-shadow: var(--glow-md);
+    }
+
+    .row:hover .go {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .name {
