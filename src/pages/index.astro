@@ -17,7 +17,9 @@ import Alumni from '../components/home/Alumni.astro';
 import JoinScene from '../components/home/JoinScene.astro';
 import SectionDots from '../components/home/SectionDots.astro';
 import HomeDabby from '../components/home/HomeDabby.astro';
-import type { NetworkNode } from '../components/home/HomeNetwork.astro';
+import { pickNetworkNodes, type NetworkNode } from '../lib/network';
+import { getProjects } from '../lib/projects';
+import { departmentHref } from '../lib/team';
 import { getOpenRecruitment, getPublished, getSite } from '../lib/content';
 import { getPublications } from '../lib/research';
 import { homeStats, pickFeaturedEvents } from '../lib/home';
@@ -29,6 +31,7 @@ const departments = (await getCollection('departments'))
   .sort((a, b) => a.data.order - b.data.order);
 const board = (await getCollection('people')).filter((p) => p.data.status === 'current');
 const publications = await getPublications();
+const projects = await getProjects();
 const testimonials = (await getPublished('testimonials')).sort(
   (a, b) => a.data.order - b.data.order,
 );
@@ -43,16 +46,13 @@ const stats = homeStats({
   events: events.length,
 });
 
-// Only Publications have pages yet; the other nodes are labels (DESIGN.md, Home hero).
-const nodes: NetworkNode[] = [
-  ...featured.map((e) => ({ kind: 'event' as const, label: e.data.title })),
-  ...departments.map((d) => ({ kind: 'department' as const, label: d.data.name })),
-  ...publications.map((p) => ({
-    kind: 'publication' as const,
-    label: p.data.title,
-    href: `/research/${p.id}`,
-  })),
-];
+// Every node opens a page: balanced across the kinds that have content (lib/network.ts).
+const nodes: NetworkNode[] = pickNetworkNodes({
+  event: featured.map((e) => ({ label: e.data.title, href: `/events/${e.id}` })),
+  department: departments.map((d) => ({ label: d.data.name, href: departmentHref(d.id) })),
+  project: projects.map((p) => ({ label: p.data.title, href: `/projects/${p.id}` })),
+  publication: publications.map((p) => ({ label: p.data.title, href: `/research/${p.id}` })),
+});
 
 // Optional sections show only with content; numbering and the dots follow.
 const show = {

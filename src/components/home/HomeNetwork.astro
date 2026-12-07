@@ -1,34 +1,38 @@
 ---
 // Home hero: live data network behind the D S C letters. Faint dust nodes drift and
-// lean toward the pointer; content nodes sit around the edges with a label: Events
-// (filled), Departments (filled, ice) and Publications (ring, the only ones with a
-// page yet: hover shows "Open", click opens). Keyboard users get one link per
-// Publication node. Drawn only while the hero is on screen; reduced motion draws it
-// once and leaves it still.
+// lean toward the pointer; content nodes sit around the edges with a label. Every node
+// opens a page: Events and Departments are filled (Departments in ice), Projects are
+// rings, Publications are rings with a dot. Hover shows a tip and the "Open" cursor;
+// clicking opens the page through the wipe, clicking empty hero space sparks (fine
+// pointer, motion on). Keyboard users get one link per node, and focusing it lights
+// the node. Drawn only while the hero is on screen; reduced motion draws it once.
+import { NODE_KIND_LABELS, type NetworkNode } from '../../lib/network';
 
-export interface NetworkNode {
-  kind: 'event' | 'department' | 'publication';
-  label: string;
-  href?: string;
-}
+export type { NetworkNode };
 
 interface Props {
   nodes: NetworkNode[];
 }
 
 const { nodes } = Astro.props;
-const linked = nodes.filter((n) => n.href);
 ---
 
 <div class="network" data-home-network={JSON.stringify(nodes)}>
   <canvas aria-hidden="true"></canvas>
-  {linked.length > 0 && (
+  <div class="tip" data-network-tip aria-hidden="true">
+    <div class="tip-box">
+      <span class="tip-kind"></span>
+      <span class="tip-title"></span>
+      <span class="tip-body">Click to open.</span>
+    </div>
+  </div>
+  {nodes.length > 0 && (
     <nav class="node-links" aria-label="Explore DSC">
       <ul>
-        {linked.map((n) => (
+        {nodes.map((n, i) => (
           <li>
-            <a href={n.href} data-node-href={n.href} data-label="Paper" data-cursor="Open">
-              Publication: {n.label}
+            <a href={n.href} data-node-index={i} data-label={n.label} data-cursor="Open">
+              {NODE_KIND_LABELS[n.kind]}: {n.label}
             </a>
           </li>
         ))}
@@ -39,7 +43,7 @@ const linked = nodes.filter((n) => n.href);
 
 <script>
   import { isStatic, onFrame, pointer, setCursor } from '../../scripts/motion';
-  import type { NetworkNode } from './HomeNetwork.astro';
+  import { NODE_KIND_LABELS, nearestNode, type NetworkNode } from '../../lib/network';
 
   // Home spots around the edges (fractions of the hero), clear of the letters.
   const SPOTS: [number, number][] = [
@@ -59,6 +63,11 @@ const linked = nodes.filter((n) => n.href);
     [0.88, 0.12],
   ];
 
+  const HIT = 26; // px around a node that counts as on it
+  const SPARKS = 36;
+  const MAX_SPARKS = 144;
+  const WAVE = 260; // px a click pushes dust
+
   function seeded(seed: number) {
     let s = seed;
     return () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -68,6 +77,9 @@ const linked = nodes.filter((n) => n.href);
   const canvas = root?.querySelector('canvas');
   const ctx = canvas?.getContext('2d');
   if (root && canvas && ctx) {
+    const hero = root.closest<HTMLElement>('[data-hero]') ?? root;
+    const tip = root.querySelector<HTMLElement>('[data-network-tip]');
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-node-index]')];
     const content: NetworkNode[] = JSON.parse(root.dataset.homeNetwork ?? '[]').slice(
       0,
       SPOTS.length,
@@ -90,16 +102,23 @@ const linked = nodes.filter((n) => n.href);
       ph: number;
       glow: number;
     };
+    type Spark = { x: number; y: number; vx: number; vy: number; life: number };
     let w = 0;
     let h = 0;
     let dust: P[] = [];
     let nodes: C[] = [];
-    let hover: C | null = null;
+    let sparks: Spark[] = [];
+    let hover = -1;
+    let focused = -1;
     let top = 0;
 
     const build = () => {
       const rand = seeded(5);
-      const count = Math.round(Math.max(20, Math.min(56, (w * h) / 22000)));
+      // Denser on wide screens (the reference's area / 18000); lighter on phones.
+      const wide = w >= 900;
+      const count = Math.round(
+        Math.max(wide ? 26 : 18, Math.min(wide ? 70 : 34, (w * h) / (wide ? 18000 : 26000))),
+      );
       dust = Array.from({ length: count }, () => {
         const x = rand() * w;
         const y = rand() * h;
@@ -128,10 +147,27 @@ const linked = nodes.filter((n) => n.href);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sparks = [];
       build();
     };
 
     const showLabels = () => w >= 640;
+    const lit = (i: number) => i === hover || i === focused;
+
+    const setHover = (i: number) => {
+      if (i === hover) return;
+      hover = i;
+      root.toggleAttribute('data-hovering', i >= 0);
+      setCursor(i >= 0 ? 'Open' : null);
+      if (tip) {
+        const n = nodes[i];
+        if (n) {
+          tip.querySelector('.tip-kind')!.textContent = NODE_KIND_LABELS[n.node.kind];
+          tip.querySelector('.tip-title')!.textContent = n.node.label;
+        }
+        tip.toggleAttribute('data-on', i >= 0);
+      }
+    };
 
     const draw = (t: number, still: boolean) => {
       ctx.clearRect(0, 0, w, h);
@@ -146,13 +182,13 @@ const linked = nodes.filter((n) => n.href);
             const dy = my - p.y;
             const d = Math.hypot(dx, dy);
             if (d < 200 && d > 1) {
-              p.vx += (dx / d) * 0.02;
-              p.vy += (dy / d) * 0.02;
+              p.vx += (dx / d) * 0.03;
+              p.vy += (dy / d) * 0.03;
             }
           }
           p.vx *= 0.985;
           p.vy *= 0.985;
-          if (Math.abs(p.vx) + Math.abs(p.vy) < 0.1) {
+          if (p.vx * p.vx + p.vy * p.vy < 0.015) {
             p.vx += (Math.random() - 0.5) * 0.05;
             p.vy += (Math.random() - 0.5) * 0.05;
           }
@@ -160,21 +196,34 @@ const linked = nodes.filter((n) => n.href);
           p.y += p.vy;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
+          p.x = Math.max(0, Math.min(w, p.x));
+          p.y = Math.max(0, Math.min(h, p.y));
         }
-        for (const n of nodes) {
-          const tx = n.hx + Math.sin(t / 1600 + n.ph) * 14;
-          const ty = n.hy + Math.cos(t / 2000 + n.ph) * 10;
+        nodes.forEach((n, i) => {
+          let tx = n.hx + Math.sin(t / 1600 + n.ph) * 14;
+          let ty = n.hy + Math.cos(t / 2000 + n.ph) * 10;
+          if (near) {
+            const dx = mx - tx;
+            const dy = my - ty;
+            const d = Math.hypot(dx, dy);
+            if (d < 160) {
+              tx += dx * 0.18 * (1 - d / 160);
+              ty += dy * 0.18 * (1 - d / 160);
+            }
+          }
           n.x += (tx - n.x) * 0.08;
           n.y += (ty - n.y) * 0.08;
-          n.glow += ((n === hover ? 1 : 0) - n.glow) * 0.15;
-        }
+          n.glow += ((lit(i) ? 1 : 0) - n.glow) * 0.15;
+        });
+      } else {
+        nodes.forEach((n, i) => (n.glow = lit(i) ? 1 : 0));
       }
 
-      // Lines between nearby dust, and from dust to content nodes.
+      // Lines between nearby dust, from dust to content nodes, and to the pointer.
       ctx.lineWidth = 1;
-      ctx.strokeStyle = LINE;
       for (let i = 0; i < dust.length; i++) {
         const a = dust[i]!;
+        ctx.strokeStyle = LINE;
         for (let j = i + 1; j < dust.length; j++) {
           const b = dust[j]!;
           const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
@@ -197,6 +246,41 @@ const linked = nodes.filter((n) => n.href);
           }
         }
       }
+      if (near) {
+        ctx.strokeStyle = CYAN;
+        const toPointer = (x: number, y: number) => {
+          const d = (x - mx) ** 2 + (y - my) ** 2;
+          if (d < 36100) {
+            ctx.globalAlpha = 0.65 * (1 - d / 36100);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(mx, my);
+            ctx.stroke();
+          }
+        };
+        for (const p of dust) toPointer(p.x, p.y);
+        for (const n of nodes) toPointer(n.x, n.y);
+      }
+
+      // Dashed links between nodes of the same kind.
+      ctx.strokeStyle = TEXT;
+      ctx.setLineDash([4, 6]);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i]!;
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j]!;
+          if (a.node.kind !== b.node.kind) continue;
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < w * 0.45) {
+            ctx.globalAlpha = 0.12 + Math.max(a.glow, b.glow) * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.setLineDash([]);
       ctx.globalAlpha = 1;
 
       ctx.shadowColor = CYAN;
@@ -211,22 +295,30 @@ const linked = nodes.filter((n) => n.href);
       ctx.font = LABEL_FONT;
       ctx.textBaseline = 'middle';
       for (const n of nodes) {
-        const color = n.node.kind === 'department' ? ICE : TEXT;
-        const r = 5 + n.glow * 4;
+        const kind = n.node.kind;
+        const color = kind === 'department' ? ICE : TEXT;
+        const pulse = still ? 0 : Math.sin(t / 500 + n.ph) * 0.8;
+        const r = 5 + n.glow * 4 + pulse;
         ctx.shadowBlur = 12 + n.glow * 18;
         ctx.globalAlpha = 0.35 + n.glow * 0.6;
         ctx.strokeStyle = TEXT;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, r + 7, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, r + 7 + n.glow * 6, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-        if (n.node.kind === 'publication') {
+        if (kind === 'project' || kind === 'publication') {
           ctx.lineWidth = 2;
           ctx.strokeStyle = color;
           ctx.stroke();
           ctx.lineWidth = 1;
+          if (kind === 'publication') {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else {
           ctx.fillStyle = color;
           ctx.fill();
@@ -248,32 +340,58 @@ const linked = nodes.filter((n) => n.href);
         ctx.shadowBlur = 8;
         ctx.fillStyle = TEXT;
       }
+
+      // Click sparks.
+      ctx.shadowBlur = 8;
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]!;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.96;
+        s.vy *= 0.96;
+        s.life -= 0.02;
+        if (s.life <= 0) {
+          sparks[i] = sparks[sparks.length - 1]!;
+          sparks.pop();
+          continue;
+        }
+        ctx.globalAlpha = s.life;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.2 * s.life + 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
       if (!still) {
-        let best: C | null = null;
-        let bestD = 26 * 26;
-        if (near) {
-          for (const n of nodes) {
-            if (!n.node.href) continue;
-            const d = (n.x - mx) ** 2 + (n.y - my) ** 2;
-            if (d < bestD) {
-              bestD = d;
-              best = n;
-            }
-          }
-        }
-        if (best !== hover) {
-          hover = best;
-          root.toggleAttribute('data-hovering', !!hover);
-          setCursor(hover ? 'Open' : null);
+        setHover(near ? nearestNode(nodes, mx, my, HIT) : -1);
+        const n = nodes[hover];
+        if (tip && n) {
+          tip.toggleAttribute('data-flip', n.x > w - 300);
+          tip.style.transform = `translate(${n.x.toFixed(1)}px, ${n.y.toFixed(1)}px)`;
         }
       }
     };
 
+    // Focusing a node's link lights the node on the canvas.
+    root.addEventListener('focusin', (e) => {
+      const i = links.indexOf((e.target as Element).closest('a') as HTMLAnchorElement);
+      if (i < 0) return;
+      focused = i;
+      if (isStatic()) draw(0, true);
+    });
+    root.addEventListener('focusout', () => {
+      focused = -1;
+      if (isStatic()) draw(0, true);
+    });
+
     resize();
     addEventListener('resize', resize, { passive: true });
-    document.fonts?.ready.then(resize);
+    // Resizing clears the canvas; a still network is drawn again right after.
+    document.fonts?.ready.then(() => {
+      resize();
+      if (isStatic()) draw(0, true);
+    });
 
     if (isStatic()) {
       draw(0, true);
@@ -284,9 +402,37 @@ const linked = nodes.filter((n) => n.href);
       onFrame((t) => {
         if (visible) draw(t, false);
       });
-      root.addEventListener('click', (e) => {
-        if (!hover?.node.href || (e.target as Element).closest('a, button')) return;
-        root.querySelector<HTMLAnchorElement>(`a[data-node-href="${hover.node.href}"]`)?.click();
+
+      // A click on a node opens it (through the page wipe); on empty space it sparks.
+      hero.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a, button, input, select, textarea, summary')) return;
+        const x = e.clientX - root.getBoundingClientRect().left;
+        const y = e.clientY - (top - scrollY);
+        const hit = nearestNode(
+          nodes,
+          x,
+          y,
+          (e as PointerEvent).pointerType === 'touch' ? 34 : HIT,
+        );
+        if (hit >= 0) {
+          links[hit]?.click();
+          return;
+        }
+        if (!matchMedia('(pointer: fine)').matches) return;
+        for (let i = 0; i < SPARKS && sparks.length < MAX_SPARKS; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 2 + Math.random() * 6;
+          sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 });
+        }
+        for (const p of dust) {
+          const dx = p.x - x;
+          const dy = p.y - y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < WAVE) {
+            p.vx += (dx / d) * 4 * (1 - d / WAVE);
+            p.vy += (dy / d) * 4 * (1 - d / WAVE);
+          }
+        }
       });
     }
   }
@@ -308,7 +454,66 @@ const linked = nodes.filter((n) => n.href);
     height: 100%;
   }
 
-  /* One keyboard link per linked node, visible on focus. */
+  /* Hover tip: kind, name and an instruction, so it never relies on color. Pointer devices only. */
+  .tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: none;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  .tip-box {
+    display: grid;
+    max-width: 260px;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-deeper);
+    border: 1px solid var(--line-strong);
+    transform: translate(var(--space-lg), -50%);
+  }
+
+  .tip-kind {
+    font: var(--label-sm);
+    letter-spacing: var(--label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--neon-ice);
+  }
+
+  .tip-title {
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    color: var(--text-primary);
+  }
+
+  .tip-body {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-secondary);
+  }
+
+  .tip[data-flip] .tip-box {
+    transform: translate(calc(-100% - var(--space-lg)), -50%);
+    text-align: right;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tip {
+      display: block;
+    }
+
+    .tip[data-on] {
+      opacity: 1;
+    }
+  }
+
+  :global(html.static) .tip {
+    display: none;
+  }
+
+  /* One keyboard link per node, visible on focus. */
   .node-links ul {
     margin: 0;
     padding: 0;
