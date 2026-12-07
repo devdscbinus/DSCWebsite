@@ -462,7 +462,7 @@ function initNavScramble() {
   if (isStatic()) return;
   for (const el of document.querySelectorAll<HTMLElement>('[data-scramble-hover]')) {
     const text = el.querySelector<HTMLElement>('[data-scramble-text]') ?? el;
-    // Hover and keyboard focus alike; a second trigger within the scramble is ignored.
+    // A second trigger within the scramble is ignored.
     let last = -Infinity;
     const run = () => {
       if (performance.now() - last < 500) return;
@@ -470,7 +470,9 @@ function initNavScramble() {
       scramble(text);
     };
     el.addEventListener('pointerenter', run);
-    el.addEventListener('focus', run);
+    // On focus only where the scrambled copy is hidden from screen readers, so the
+    // link's name is never read mid-scramble (nav links scramble on hover only).
+    if (text.closest('[aria-hidden="true"]')) el.addEventListener('focus', run);
   }
 }
 
