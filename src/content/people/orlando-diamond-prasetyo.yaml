@@ -3,15 +3,17 @@ role: Head Of Website Development
 department: web-team
 generation: '5'
 period: 2026 - 2027
+photo: ../../assets/people/pasted-image-1796606130325.png
 status: current
 indexable: false
 order: 20
 contacts:
   instagram:
-    enabled: false
+    enabled: true
+    handle: prasetyoorlando
   whatsapp:
     enabled: true
-    number: '085810008115'
+    number: '6285810008115'
     keepForAlumni: false
   line:
     enabled: true
