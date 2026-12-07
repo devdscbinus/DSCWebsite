@@ -103,7 +103,7 @@ In place (`.github/workflows/ci.yml`, on every PR and push to `main`; actions pi
 | --- | --- |
 | Format, lint, check, build, links | `prettier --check`, ESLint (Astro + TypeScript + jsx-a11y-x strict accessibility rules), `astro check`, unit tests (`node --test tests/unit/`), `astro build`, lychee on `dist/` (internal links and fragments, offline) |
 | Secret scan | gitleaks 8.30.1 binary (checksum verified) over the full git history |
-| Smoke tests | Playwright against `astro preview`, desktop and mobile Chromium (`tests/e2e/`) |
+| Smoke tests | Playwright against `astro preview`, desktop and mobile Chromium (`tests/e2e/`), run in the official Playwright container image (browsers preinstalled). Bumping `@playwright/test` means bumping the image tag and digest in `ci.yml` too (Dependabot version bumps are off); a guard step fails on a mismatch |
 | Lighthouse | `@lhci/cli`, 3 runs on the built site with mobile emulation, median must reach SEO ≥ 0.95, accessibility ≥ 0.95, performance ≥ 0.9; reports kept as a workflow artifact, not uploaded publicly |
 
 Locally: `.githooks/pre-commit` runs gitleaks on staged changes when gitleaks is installed (`npm install` points `core.hooksPath` at `.githooks`). Dependabot is set to security updates only (`.github/dependabot.yml`); `CODEOWNERS` names the web lead on decisions, handover, content schemas and `.github/`.
