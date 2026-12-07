@@ -20,8 +20,11 @@ function tick() {
 
   document.querySelectorAll<HTMLElement>('[data-registration]').forEach((reg) => {
     const closed = at(reg, 'deadline').getTime() < now.getTime();
-    reg.querySelector<HTMLElement>('[data-reg-open]')!.hidden = closed;
-    reg.querySelector<HTMLElement>('[data-reg-closed]')!.hidden = !closed;
+    // The sidebar has only the open part; the chip already says "Registration closed".
+    const openPart = reg.querySelector<HTMLElement>('[data-reg-open]');
+    const closedPart = reg.querySelector<HTMLElement>('[data-reg-closed]');
+    if (openPart) openPart.hidden = closed;
+    if (closedPart) closedPart.hidden = !closed;
   });
 
   document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((box) => {

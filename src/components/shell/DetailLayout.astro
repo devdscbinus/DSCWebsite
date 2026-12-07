@@ -28,8 +28,10 @@ const { sideLabel = 'Details' } = Astro.props;
     min-width: 0;
   }
 
+  /* Stacked: the panel comes first, so it needs its own room below the hero. */
   .side {
     order: -1;
+    padding-top: var(--space-lg);
   }
 
   @media (min-width: 1024px) {

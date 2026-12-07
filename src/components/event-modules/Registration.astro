@@ -59,7 +59,7 @@ const open = module.deadline.getTime() >= Date.now();
 </Section>
 
 <style>
-  .mod-body :global(.reg) {
+  :global(.glass.reg) {
     display: grid;
     gap: var(--space-lg);
     padding: var(--space-md);
@@ -85,17 +85,25 @@ const open = module.deadline.getTime() >= Date.now();
     color: var(--text-primary);
   }
 
+  /* Closed: the message sits under the facts, set off by a hairline. */
   .closed-msg {
+    margin: 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line-subtle);
     font: var(--body-lg);
     letter-spacing: var(--body-lg-tracking);
-    color: var(--text-primary);
+    color: var(--text-secondary);
   }
 
   @media (min-width: 1024px) {
-    .mod-body :global(.reg) {
-      grid-template-columns: 1fr auto;
+    :global(.glass.reg) {
       align-items: center;
       padding: var(--space-lg);
+    }
+
+    /* Open: facts left, form button right. */
+    :global(.glass.reg:has([data-reg-open]:not([hidden]))) {
+      grid-template-columns: 1fr auto;
     }
   }
 </style>

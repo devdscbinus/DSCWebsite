@@ -104,7 +104,9 @@ const jsonLd = eventJsonLd({
     dabby={{
       appear: 0.7,
       lines: [
-        registration ? 'Register before the deadline.' : 'See you at the next one.',
+        registration && registration.deadline.getTime() >= Date.now()
+          ? 'Register before the deadline.'
+          : 'See you at the next one.',
         'More on /events.',
       ],
     }}
@@ -169,11 +171,17 @@ const jsonLd = eventJsonLd({
               )}
             </dl>
             {registration && (
-              <div class="side-reg">
+              <div
+                class="side-reg"
+                data-registration
+                data-deadline={registration.deadline.toISOString()}
+              >
                 <RegistrationChip deadline={registration.deadline} />
-                <Button href="#register" block>
-                  {registration.buttonLabel}
-                </Button>
+                <div data-reg-open hidden={registration.deadline.getTime() < Date.now()}>
+                  <Button href="#register" block>
+                    {registration.buttonLabel}
+                  </Button>
+                </div>
               </div>
             )}
           </GlassCard>
