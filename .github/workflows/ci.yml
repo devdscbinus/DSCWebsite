@@ -37,10 +37,16 @@ jobs:
         with:
           args: --offline --no-progress --include-fragments --root-dir "${{ github.workspace }}/dist/client" "dist/client/**/*.html"
           fail: true
+      # `astro preview` (@astrojs/cloudflare) needs .wrangler/deploy/config.json, which points at
+      # dist/server/wrangler.json, and dist/client/.assetsignore is hidden too; upload both.
+      # With two paths the artifact root is the repo root, so jobs download it to `.`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
-          path: dist/
+          path: |
+            dist/
+            .wrangler/deploy/config.json
+          include-hidden-files: true
           retention-days: 3
 
   secrets:
@@ -76,7 +82,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/
+          path: .
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()
@@ -100,7 +106,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/
+          path: .
       - run: npm run lhci
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
