@@ -17,6 +17,7 @@ import {
   trackStopProgress,
   wordOpacity,
 } from '../lib/home';
+import { auraIntensity, burstParticles, decayBoost, trailOpacity } from '../lib/dabby';
 import type { Waypoint } from '../components/home/HomeDabby.astro';
 
 const root = document.documentElement;
@@ -341,6 +342,15 @@ function initDabby() {
   const body = el.querySelector<HTMLElement>('[data-dabby-body]')!;
   const bubble = el.querySelector<HTMLElement>('[data-bubble]')!;
   const said = el.querySelector<HTMLElement>('[data-said]')!;
+  const aura = el.querySelector<HTMLElement>('[data-aura]');
+  const burst = el.querySelector<HTMLElement>('[data-burst]');
+  const trail = $$<HTMLElement>('[data-trail] i');
+  const TRAIL_LAG = 3; // frames between trail dots
+  const history: { x: number; y: number }[] = [];
+  let trailShown = false;
+  let boost = 0;
+  let auraShown = -1;
+  let burstTimer = 0;
   const path: Record<string, Waypoint> = JSON.parse(el.dataset.path ?? '{}');
   const facts: string[] = JSON.parse(el.dataset.facts ?? '[]');
   let fact = 0;
@@ -364,8 +374,41 @@ function initDabby() {
       button.classList.remove('spin');
       void button.offsetWidth;
       button.classList.add('spin');
+      boost = 1;
+      sparkBurst();
     }
   });
+
+  // Poke burst: ~40 DOM particles, each a CSS transform animation (no per-frame script,
+  // no canvas); made on the poke and removed after they finish.
+  function sparkBurst() {
+    if (!burst) return;
+    burst.replaceChildren();
+    for (const p of burstParticles(40)) {
+      const dot = document.createElement('i');
+      if (p.spark) dot.className = 'spark';
+      dot.style.cssText = `--dx:${p.dx}px;--dy:${p.dy}px;--sz:${p.size}px;--dl:${p.delay}ms`;
+      burst.append(dot);
+    }
+    clearTimeout(burstTimer);
+    burstTimer = window.setTimeout(() => burst.replaceChildren(), 1500);
+  }
+
+  // Aura strength follows his speed and the poke; written only when the snapped value changes.
+  const setAura = (speed: number) => {
+    boost = decayBoost(boost);
+    const v = auraIntensity(speed, boost);
+    if (aura && v !== auraShown) {
+      auraShown = v;
+      aura.style.setProperty('--aura', String(v));
+    }
+  };
+
+  const hideTrail = () => {
+    if (!trailShown) return;
+    trailShown = false;
+    for (const d of trail) d.style.opacity = '0';
+  };
 
   // Corner mode: appears once the hero is scrolled past.
   const hero = $('[data-hero]');
@@ -392,7 +435,12 @@ function initDabby() {
   // Flight state, smoothed toward the waypoint blend every frame.
   const f = { x: -200, y: -200, s: 1, rot: 0, placed: false };
   return (t: number, sy: number) => {
-    if (!flying()) return;
+    if (!flying()) {
+      // Corner mode: only the poke lifts the (lighter) aura.
+      if (boost > 0 || auraShown !== -1) setAura(0);
+      hideTrail();
+      return;
+    }
     const { vw, vh } = layout;
     const leg = dabbyLeg(sy + vh * 0.5, layout.sections);
     const a = path[leg.from];
@@ -410,6 +458,7 @@ function initDabby() {
     }
     if (!f.placed) Object.assign(f, { x: tx, y: ty, s: ts, placed: true });
     const px = f.x;
+    const py = f.y;
     f.x = lerp(f.x, tx, 0.045);
     f.y = lerp(f.y, ty, 0.045);
     f.s = lerp(f.s, ts, 0.05);
@@ -418,6 +467,20 @@ function initDabby() {
     el.style.transform = `translate(${(f.x - w / 2).toFixed(1)}px, ${(f.y - w / 2).toFixed(1)}px)`;
     body.style.transform = `rotate(${f.rot.toFixed(2)}deg) scale(${f.s.toFixed(3)})`;
     el.toggleAttribute('data-right', f.x < vw * 0.45);
+
+    const speed = Math.hypot(f.x - px, f.y - py);
+    setAura(speed);
+    // Trail: a few dots at his earlier positions, only while he moves fast.
+    history.unshift({ x: f.x, y: f.y });
+    if (history.length > trail.length * TRAIL_LAG + 1) history.pop();
+    if (speed >= 3) {
+      trailShown = true;
+      trail.forEach((d, i) => {
+        const at = history[(i + 1) * TRAIL_LAG] ?? history[history.length - 1]!;
+        d.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+        d.style.opacity = String(trailOpacity(i, trail.length, speed));
+      });
+    } else hideTrail();
 
     const key = leg.k > 0.5 ? leg.to : leg.from;
     if (key !== lastKey) {

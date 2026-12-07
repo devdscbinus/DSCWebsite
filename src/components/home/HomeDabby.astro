@@ -2,9 +2,12 @@
 // Dabby's journey (Home only, DESIGN.md#logo-and-mascot): from 1280px he floats
 // beside the content, ≤ 96px, kept to the edges, flying between one waypoint per
 // section and saying that section's line (src/scripts/home.ts, dabbyLeg). Poke him
-// and he spins and tells a fact. Below 1280px, and with reduced motion, he sits in
-// the lower right corner like on inner pages: no flight, no automatic lines.
-// The bubble is decorative; only what a poke says is announced.
+// and he spins, bursts into sparks and tells a fact. A holographic aura (CSS rings,
+// ticks and orbiting bits) wraps him; home.ts sets --aura (0 to 1) from his speed and
+// pokes. Below 1280px, and with reduced motion, he sits in the lower right corner like
+// on inner pages: no flight, no automatic lines, no aura animation, no burst (a lighter
+// single ring below 1280px with motion). The aura, burst and trail are decorative
+// (aria-hidden); the bubble too, only what a poke says is announced.
 import { Image } from 'astro:assets';
 import dabby from '../../assets/brand/dsc-mascot-dabby-hologram.png';
 
@@ -34,11 +37,35 @@ const { path, facts } = Astro.props;
 >
   <button type="button" class="poke" data-cursor="Poke" aria-label="Poke Dabby, the DSC mascot">
     <span class="body" data-dabby-body>
+      <span class="aura" data-aura aria-hidden="true">
+        <i class="ring r1"></i>
+        <i class="ring r2"></i>
+        <i class="ring r3"></i>
+        <i class="ticks"></i>
+        <i class="orbit o1">
+          <b></b>
+        </i>
+        <i class="orbit o2">
+          <b></b>
+        </i>
+        <i class="orbit o3">
+          <b></b>
+        </i>
+        <i class="orbit o4">
+          <b></b>
+        </i>
+      </span>
       <Image src={dabby} alt="" width={96} densities={[1, 2]} loading="eager" />
+      <span class="burst" data-burst aria-hidden="true"></span>
     </span>
   </button>
   <p class="bubble" data-bubble aria-hidden="true"></p>
   <p class="visually-hidden" role="status" data-said></p>
+</div>
+<div class="trail" data-trail aria-hidden="true">
+  {Array.from({ length: 6 }, () => (
+    <i></i>
+  ))}
 </div>
 
 <style>
@@ -82,10 +109,232 @@ const { path, facts } = Astro.props;
   }
 
   .body {
+    position: relative;
     display: block;
   }
 
+  /* Holographic aura: broken rings tilted like orbits, HUD ticks and a few bits that
+     circle him. Only transform and opacity animate. --aura (0 to 1) is written by
+     home.ts, rarely. Decorative, never takes a click. */
+  .aura {
+    --aura: 0.3;
+    position: absolute;
+    inset: -30%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: calc(0.3 + var(--aura) * 0.7);
+    transform: scale(calc(0.9 + var(--aura) * 0.18));
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .aura i {
+    position: absolute;
+    inset: 0;
+    display: block;
+    animation: aura-spin var(--t, 12s) linear infinite;
+  }
+
+  .ring {
+    --tilt: 62deg;
+    --spin: 360deg;
+    border: 1px solid;
+    border-radius: 50%;
+    border-color: var(--dabby-amber) transparent var(--dabby-amber) transparent;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--dabby-orange) 40%, transparent);
+  }
+
+  .r1 {
+    --t: 9s;
+    --tilt: 68deg;
+  }
+
+  .r2 {
+    --t: 14s;
+    --tilt: 38deg;
+    --spin: -360deg;
+    inset: 6%;
+    border-color: transparent var(--dabby-orange) transparent var(--dabby-orange);
+  }
+
+  .r3 {
+    --t: 21s;
+    --tilt: 82deg;
+    inset: -6%;
+    border-style: dashed;
+    border-color: var(--dabby-amber);
+    box-shadow: none;
+  }
+
+  .ticks {
+    --t: 30s;
+    --tilt: 0deg;
+    --spin: -360deg;
+    inset: 3%;
+    background: repeating-conic-gradient(var(--dabby-amber) 0 1.2deg, transparent 1.2deg 15deg);
+    -webkit-mask: radial-gradient(circle, transparent 66%, #000 67%, #000 74%, transparent 75%);
+    mask: radial-gradient(circle, transparent 66%, #000 67%, #000 74%, transparent 75%);
+    opacity: 0.7;
+  }
+
+  .orbit {
+    --tilt: 60deg;
+    --spin: 360deg;
+  }
+
+  .orbit b {
+    position: absolute;
+    top: -0.125rem;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin-left: -0.125rem;
+    background: var(--dabby-amber);
+    box-shadow: 0 0 8px var(--dabby-orange);
+  }
+
+  .o1 {
+    --t: 6s;
+    --tilt: 64deg;
+  }
+
+  .o2 {
+    --t: 8.5s;
+    --tilt: 40deg;
+    --spin: -360deg;
+    inset: 8%;
+  }
+
+  .o2 b {
+    width: 0.375rem;
+    height: 0.1875rem;
+    background: none;
+    border: 1px solid var(--dabby-amber);
+    box-shadow: none;
+  }
+
+  .o3 {
+    --t: 11s;
+    --tilt: 78deg;
+    inset: -4%;
+  }
+
+  .o4 {
+    --t: 7.5s;
+    --tilt: 24deg;
+    --spin: -360deg;
+    inset: 12%;
+  }
+
+  @keyframes aura-spin {
+    from {
+      transform: rotateX(var(--tilt)) rotate(0deg);
+    }
+    to {
+      transform: rotateX(var(--tilt)) rotate(var(--spin));
+    }
+  }
+
+  /* Below 1280px he sits in the corner: one ring and two bits are enough. */
+  @media (max-width: 1279.98px) {
+    .r2,
+    .r3,
+    .ticks,
+    .o2,
+    .o3,
+    .o4 {
+      display: none;
+    }
+  }
+
+  /* Idle in the corner before he shows (hero not passed): nothing to animate. */
+  :global(html.js) .dabby:not([data-shown]):not([data-flying]) .aura {
+    display: none;
+  }
+
+  /* Reduced motion: no aura at all. */
+  :global(html.static) .aura,
+  :global(html.static) .burst,
+  :global(html.static) .trail {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aura,
+    .burst,
+    .trail {
+      display: none;
+    }
+  }
+
+  /* Poke burst: particles are made by home.ts for about a second, then removed. Each
+     flies out by transform and fades; no per-frame script. */
+  .burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .burst :global(i) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--sz);
+    height: var(--sz);
+    margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+    background: var(--neon-ice);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--neon-cyan);
+    animation: burst var(--duration-slower) var(--ease-out) var(--dl, 0ms) both;
+  }
+
+  .burst :global(i.spark) {
+    background: var(--text-primary);
+    border-radius: 0;
+  }
+
+  @keyframes burst {
+    from {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) scale(0.2);
+    }
+  }
+
+  /* Trail: a few dots left behind while he flies fast (viewport coordinates). */
+  .trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 29;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .trail i {
+    position: absolute;
+    top: -0.1875rem;
+    left: -0.1875rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--dabby-amber);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--dabby-orange);
+    opacity: 0;
+  }
+
   .poke :global(img) {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: auto;
     animation: bob 4s var(--ease-in-out) infinite;

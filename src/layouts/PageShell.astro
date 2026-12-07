@@ -75,7 +75,9 @@ const { title, description, noindex, level, dabby, ogType, ogImage } = Astro.pro
 <style>
   .page {
     position: relative;
-    z-index: 1;
+    /* Above the footer (z-index 1, later in the DOM) so Home's Dabby, which lives in
+       the page, can fly over it. They never overlap in the flow. */
+    z-index: 2;
   }
 
   /* Read pages sit on deeper ground (contrast for running text). */
