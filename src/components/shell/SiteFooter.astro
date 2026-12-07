@@ -90,11 +90,31 @@ const word = 'DSC BINUS';
     text-transform: uppercase;
     color: var(--text-primary);
     text-decoration: none;
+    transition: text-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  a:hover,
+  a:focus-visible {
+    text-shadow: var(--glow-md);
   }
 
   a:hover {
     text-decoration: underline;
     text-underline-offset: 6px;
+  }
+
+  /* Letters lift, turn a little and glow under the pointer (decorative, fine pointers). */
+  :global(html.js:not(.static) .site-footer .word [data-settled] .ch) {
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      text-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    :global(html.js:not(.static) .site-footer .word [data-settled] .ch:hover) {
+      transform: translateY(-14%) rotate(-4deg);
+      text-shadow: var(--neon-text), var(--glow-lg);
+    }
   }
 
   .word {

@@ -2,8 +2,12 @@
 // Pinned scene (03): featured events. While the section is pinned the cards slide
 // sideways and stop one at a time (src/scripts/home.ts, trackPosition); the outlined
 // EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
-// Each card links to its event page (the title's link covers the card). Reduced motion, no JS or a
-// short screen (html.pins is off): no pin, the cards wrap in a grid.
+// Each card links to its event page (the title's link covers the card), tilts up to 7° with
+// a glare, and reveals as it slides in: a cover slides off the photo, then the meta and
+// title rise (transform and opacity only). EVENTS widens through the pin by moving each
+// letter outward from the centre (home.ts). The counter is a polite live region that
+// speaks once the scene settles. Reduced motion, no JS or a short screen (html.pins is
+// off): no pin, the cards wrap in a grid, everything shown.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
@@ -16,6 +20,7 @@ interface Props {
 
 const { label, events } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+const letters = [...'Events'];
 ---
 
 <section
@@ -31,16 +36,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
         {label}
       </h2>
       {events.length > 1 && (
-        <p class="count dsc-neon" aria-hidden="true">
-          <span data-ev-index>01</span> / {pad(events.length)}
+        <p class="count dsc-neon">
+          <span aria-hidden="true">
+            <span data-ev-index>01</span> / {pad(events.length)}
+          </span>
+          <span class="visually-hidden" aria-live="polite" aria-atomic="true" data-ev-live>
+            Event 1 of {events.length}
+          </span>
         </p>
       )}
     </div>
 
-    <ol class="track" data-track>
+    <ol class="track" data-track data-stagger="140">
       {events.map((e, i) => (
-        <li class="card" data-card>
-          <div class="photo tilt">
+        <li class="card tilt" data-tilt="7" data-card data-reveal="card">
+          <div class="photo">
             {e.data.cover && e.data.coverAlt ? (
               <Image src={e.data.cover} alt={e.data.coverAlt} width={640} />
             ) : (
@@ -86,9 +96,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
     )}
 
     <p class="word" aria-hidden="true">
-      <span class="out">Events</span>
+      <span class="out">
+        {letters.map((c, i) => (
+          <span class="l" data-ev-l={i}>
+            {c}
+          </span>
+        ))}
+      </span>
       <span class="fill dsc-neon" data-ev-fill>
-        Events
+        {letters.map((c, i) => (
+          <span class="l" data-ev-l={i}>
+            {c}
+          </span>
+        ))}
       </span>
     </p>
   </div>
@@ -217,6 +237,46 @@ const pad = (n: number) => String(n).padStart(2, '0');
     box-shadow: var(--glow-panel);
   }
 
+  /* Reveal: a cover over the photo slides up and away (scaleY, from the top), then the
+     meta and title rise 450ms later. The card itself stays put for the tilt. */
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: var(--surface-deeper);
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  :global(html.js:not(.static)) .card[data-reveal]:not([data-in]) {
+    opacity: 1;
+  }
+
+  :global(html.js:not(.static)) .card .photo::after {
+    transition: transform var(--duration-slower) var(--ease-in-out);
+    transition-delay: var(--rv-delay, 0ms);
+  }
+
+  :global(html.js:not(.static)) .card:not([data-in]) .photo::after {
+    transform: scaleY(1);
+  }
+
+  :global(html.js:not(.static)) .card .meta,
+  :global(html.js:not(.static)) .card .title {
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-slower) var(--ease-out);
+    transition-delay: calc(450ms + var(--rv-delay, 0ms));
+  }
+
+  :global(html.js:not(.static)) .card:not([data-in]) .meta,
+  :global(html.js:not(.static)) .card:not([data-in]) .title {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
   .ctrl {
     display: none;
   }
@@ -231,6 +291,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  .l {
+    display: inline-block;
   }
 
   .out {
