@@ -4,7 +4,8 @@
 // network behind. Lead and campuses come from `site` settings.
 import Button from '../shell/Button.astro';
 import SplitText from '../shell/SplitText.astro';
-import HomeNetwork, { type NetworkNode } from './HomeNetwork.astro';
+import HomeNetwork from './HomeNetwork.astro';
+import { NODE_KIND_PLURALS, kindsPresent, type NetworkNode } from '../../lib/network';
 
 interface Props {
   tagline: string;
@@ -17,7 +18,7 @@ interface Props {
 const { tagline, founded, campuses, joinUrl, nodes } = Astro.props;
 const words = ['learn', 'build', 'compete', 'connect', 'grow'];
 const leadText = `${tagline}. A student club at BINUS University, since ${founded}.`;
-const kinds = new Set(nodes.map((n) => n.kind));
+const kinds = kindsPresent(nodes);
 ---
 
 <section id="home" class="hero frame" data-hero data-section aria-labelledby="hero-title">
@@ -67,26 +68,20 @@ const kinds = new Set(nodes.map((n) => n.kind));
       <i></i>Scroll
     </p>
     {nodes.length > 0 && (
-      <ul class="legend" aria-label="In the network" data-reveal="up" data-d="1450">
-        {kinds.has('event') && (
-          <li>
-            <i class="node node--event" />
-            Events
-          </li>
-        )}
-        {kinds.has('department') && (
-          <li>
-            <i class="node node--department" />
-            Departments
-          </li>
-        )}
-        {kinds.has('publication') && (
-          <li>
-            <i class="node node--publication" />
-            Publications
-          </li>
-        )}
-      </ul>
+      <div class="key" data-reveal="up" data-d="1450">
+        <ul class="legend" aria-label="In the network">
+          {kinds.map((k) => (
+            <li>
+              <i class={`node node--${k}`} />
+              {NODE_KIND_PLURALS[k]}
+            </li>
+          ))}
+        </ul>
+        <p class="hint">
+          <span class="hint-fine">Hover a node to explore. Click anywhere else for sparks.</span>
+          <span class="hint-touch">Tap a node to open.</span>
+        </p>
+      </div>
     )}
     <span class="cta-wrap" data-reveal="up" data-d="1600">
       <Button href={joinUrl} external>
@@ -281,8 +276,41 @@ const kinds = new Set(nodes.map((n) => n.kind));
     box-shadow: var(--glow-sm);
   }
 
+  /* Rings, so the kinds differ by shape and not by color alone. */
+  .node--project {
+    border: 2px solid var(--text-primary);
+  }
+
   .node--publication {
     border: 2px solid var(--text-primary);
+    background: radial-gradient(circle, var(--text-primary) 0 2px, transparent 2.5px);
+  }
+
+  .hint {
+    max-width: none;
+    margin-top: var(--space-xs);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--text-secondary);
+  }
+
+  .hint-touch {
+    display: none;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .hint-fine {
+      display: none;
+    }
+
+    .hint-touch {
+      display: inline;
+    }
+  }
+
+  /* Hover and sparks are off under reduced motion; the links stay. */
+  :global(html.static) .hint {
+    display: none;
   }
 
   @media (max-width: 639px) {

@@ -65,12 +65,52 @@ test.describe('home', () => {
     await expect(page.locator('#alumni')).toContainText('Sample Alumnus');
   });
 
-  test('network: publications are keyboard links, nothing else is', async ({ page }) => {
+  test('network: every node is a keyboard link with a real page behind it', async ({
+    page,
+    request,
+  }) => {
+    const errors = collectErrors(page);
     await skipLoader(page);
     await page.goto('/');
     const links = page.getByRole('navigation', { name: 'Explore DSC' }).getByRole('link');
-    await expect(links).toHaveCount(4);
-    await expect(links.first()).toHaveAttribute('href', /^\/research\//);
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length).toBeGreaterThan(4);
+    expect(hrefs.length).toBeLessThanOrEqual(12);
+    for (const prefix of ['/events/', '/team/', '/projects/', '/research/']) {
+      expect(hrefs.some((h) => h.startsWith(prefix))).toBe(true);
+    }
+    for (const href of hrefs) {
+      expect(href).toMatch(/^\/(events|team|projects|research)\/[a-z0-9-]+$/);
+      expect((await request.get(href)).status()).toBe(200);
+    }
+    await links.first().focus();
+    await expect(links.first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('network: the legend names the kinds and the hint fits the pointer', async ({
+    page,
+    isMobile,
+  }) => {
+    await skipLoader(page);
+    await page.goto('/');
+    await expect(page.locator('#home .legend')).toContainText('Events');
+    await expect(page.locator('#home .legend')).toContainText('Projects');
+    const hint = page.locator('#home .hint span:visible');
+    await expect(hint).toHaveText(
+      isMobile ? 'Tap a node to open.' : 'Hover a node to explore. Click anywhere else for sparks.',
+    );
+  });
+
+  test('network: clicking empty hero space does not error', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Sparks are for fine pointers');
+    const errors = collectErrors(page);
+    await skipLoader(page);
+    await page.goto('/');
+    await page.mouse.click(300, 400);
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(/\/$/);
+    expect(errors).toEqual([]);
   });
 
   test('section dots link to every section', async ({ page, isMobile }) => {
@@ -138,6 +178,25 @@ test.describe('home with reduced motion', () => {
     await expect(page.locator('#numbers [data-count-to]').first()).toHaveText('2022');
     // Dabby waits in his corner, not flying.
     await expect(page.locator('[data-home-dabby]')).not.toHaveAttribute('data-flying', '');
+    expect(errors).toEqual([]);
+  });
+
+  test('network: drawn once, no hint or tip, links still open pages', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    const drawn = await page
+      .locator('[data-home-network] canvas')
+      .evaluate((c: HTMLCanvasElement) => {
+        const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        return data.some((v, i) => i % 4 === 3 && v > 0);
+      });
+    expect(drawn).toBe(true);
+    await expect(page.locator('#home .hint')).toBeHidden();
+    const link = page.getByRole('navigation', { name: 'Explore DSC' }).getByRole('link').first();
+    const href = await link.getAttribute('href');
+    await link.focus();
+    await link.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${href}/?$`));
     expect(errors).toEqual([]);
   });
 });
