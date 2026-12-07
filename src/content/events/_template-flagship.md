@@ -61,7 +61,8 @@ modules:
       - name: TODO # only with the person's consent
         role: TODO
   - type: contact
-    name: TODO
+    people:
+      - name: TODO
   - type: results
     hidden: true
     winners:

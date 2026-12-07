@@ -43,8 +43,9 @@ modules:
       - question: TODO
         answer: TODO
   - type: contact
-    name: TODO
-    role: TODO
+    people:
+      - name: TODO
+        role: TODO
   - type: results
     hidden: true
     winners:
