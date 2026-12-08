@@ -49,20 +49,6 @@ const layout = {
   cardShifts: [] as number[],
 };
 
-// Safety net for short screens (as in the mockup): if the pinned events scene would push
-// the EVENTS word past the bottom, shrink the cards until it fits.
-function fitEvents(cards: HTMLElement[]) {
-  for (const card of cards) card.style.removeProperty('flex-basis');
-  const sticky = $('#events .sticky');
-  const word = $('#events .word');
-  if (!root.classList.contains('pins') || !sticky || !word || !cards.length) return;
-  const pad = parseFloat(getComputedStyle(sticky).paddingBottom) || 0;
-  const over = word.getBoundingClientRect().bottom - (sticky.getBoundingClientRect().bottom - pad);
-  if (over <= 0) return;
-  const width = Math.max(160, cards[0]!.offsetWidth - (over * 4) / 3 - 12);
-  for (const card of cards) card.style.flexBasis = `${width}px`;
-}
-
 function measure() {
   const y = scrollY;
   layout.vh = innerHeight;
@@ -86,13 +72,8 @@ function measure() {
     // Without the current transform: close enough for a pointer tilt.
     return { el, x: r.left + r.width / 2, y: r.top + y + r.height / 2 };
   });
-  const cards = $$('[data-card]');
-  fitEvents(cards);
-  // Each stop centres its card, the last one too (the track may run past its end).
-  layout.cardShifts = cards.map((card, i) => {
-    const shift = card.offsetLeft + card.offsetWidth / 2 - layout.vw / 2;
-    return i === 0 ? Math.min(0, shift) : shift;
-  });
+  // Events stage: one stop per event; trackPosition eases between their indices.
+  layout.cardShifts = $$('[data-card]').map((_, i) => i);
 }
 
 // ---------------------------------------------------------------------------
@@ -383,6 +364,7 @@ function initScenes() {
   const words = $$('[data-words] .w');
   const track = $('[data-track]');
   const fill = $('[data-ev-fill]');
+  const rail = $('[data-ev-rail]');
   const joinWord = $('[data-join-word]');
   const dabby = initDabby();
   initEventControls();
@@ -432,7 +414,7 @@ function initScenes() {
         resting = true;
         lastWordP = -1;
         for (const w of words) w.setAttribute('data-lit', '');
-        track?.style.removeProperty('--shift');
+        rail?.style.removeProperty('--rail');
         joinWord?.style.removeProperty('transform');
         fill?.style.removeProperty('--fill');
       }
@@ -454,12 +436,13 @@ function initScenes() {
       }
     }
 
-    // Events: the track slides and stops; EVENTS fills and widens.
+    // Events: the stage steps through the events; the index rail and EVENTS fill.
     const events = layout.pins.get('events');
     if (events && track) {
       const p = pinProgress(sy, events, vh);
       const { shift, index } = trackPosition(p, layout.cardShifts);
-      track.style.setProperty('--shift', String(shift));
+      const last = Math.max(1, layout.cardShifts.length - 1);
+      rail?.style.setProperty('--rail', (shift / last).toFixed(3));
       setEventIndex(index);
       if (fill) fill.style.setProperty('--fill', (0.15 + p * 0.85).toFixed(3));
     }

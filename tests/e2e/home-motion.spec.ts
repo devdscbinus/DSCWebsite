@@ -113,8 +113,12 @@ test.describe('home split text with motion', () => {
   });
 });
 
-// Pinned events scene (03): everything fits between the fixed header and the bottom of
-// the screen, even with a very long event title.
+// Pinned events scene (03): a stage for the current event and an index of the lineup.
+// Everything fits between the fixed header and the bottom of the screen, even with
+// a very long event title, and every title on screen gets the whole title or ends in "…".
+const LONG_TITLE =
+  'Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence';
+
 for (const size of [
   { width: 1366, height: 768 },
   { width: 1920, height: 900 },
@@ -126,14 +130,11 @@ for (const size of [
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/pins/);
 
-    // The longest real title (Rumpun Day of Penalaran 2026) and then some.
-    await page
-      .locator('#events .title a')
-      .last()
-      .evaluate((a) => {
-        a.textContent =
-          'Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence';
-      });
+    await page.evaluate((long) => {
+      for (const el of document.querySelectorAll('#events .title a, #events .row-title')) {
+        el.textContent = long;
+      }
+    }, LONG_TITLE);
     await page.evaluate(() => {
       const s = document.getElementById('events')!;
       const top = s.getBoundingClientRect().top + scrollY;
@@ -143,19 +144,37 @@ for (const size of [
 
     const box = await page.evaluate(() => {
       const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
-      const titles = [...document.querySelectorAll<HTMLElement>('#events .title')].map((t) => ({
-        height: t.getBoundingClientRect().height,
-        line: parseFloat(getComputedStyle(t).lineHeight),
-      }));
+      const lines = (sel: string) =>
+        [...document.querySelectorAll<HTMLElement>(sel)].map(
+          (t) => t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight),
+        );
       return {
         header: r('.site-header').bottom,
         head: r('#events .head').top,
-        ctrl: r('#events .ctrl').bottom,
-        titles,
+        stage: r('#events [data-card][data-on]').bottom,
+        side: r('#events .side').bottom,
+        titles: lines('#events [data-card][data-on] .title'),
+        rows: lines('#events .row-title'),
       };
     });
     expect(box.head).toBeGreaterThanOrEqual(box.header);
-    expect(box.ctrl).toBeLessThanOrEqual(size.height);
-    for (const t of box.titles) expect(t.height).toBeLessThanOrEqual(t.line * 3 + 1);
+    expect(box.stage).toBeLessThanOrEqual(size.height);
+    expect(box.side).toBeLessThanOrEqual(size.height);
+    for (const n of [...box.titles, ...box.rows]) expect(n).toBeLessThan(2.1);
   });
 }
+
+test('home events: an index row puts its event on the stage', async ({ page }) => {
+  await skipLoader(page);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await page.locator('#events').scrollIntoViewIfNeeded();
+  const slides = page.locator('#events [data-card]');
+  await expect(slides.first()).toHaveAttribute('data-on', '');
+  await page.locator('#events [data-ev-go="2"]').click();
+  await expect(slides.nth(2)).toHaveAttribute('data-on', '');
+  await expect(page.locator('#events [data-ev-go="2"]')).toHaveAttribute('aria-current', 'true');
+  // Only the event on stage can be reached: the others are hidden, links included.
+  await expect(slides.nth(2).getByRole('link')).toBeVisible();
+  await expect(slides.first().getByRole('link')).toBeHidden();
+});
