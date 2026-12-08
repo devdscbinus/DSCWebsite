@@ -3,10 +3,18 @@ title: "LDKA Batch 2: Strengthening Leadership Foundations – Building Collabor
 date: 2026-04-10
 venue: Online
 type: leadership
+cover: ../../assets/events/ldka-batch-2-strengthening-leadership-foundations-building-collaboration-and-growth/01.webp
+coverAlt: "Photo from LDKA Batch 2: Strengthening Leadership Foundations – Building Collaboration and Growth"
 summary: LDKA Batch 2, an online leadership program held on 10 April 2026 on collaboration, responsibility and communication.
 seoDescription: "LDKA Batch 2: an online leadership program on collaboration, responsibility and communication, 10 April 2026."
 layout: standard
 oldPath: /2026/04/10/ldka-batch-2-strengthening-leadership-foundations-building-collaboration-and-growth/
+modules:
+  - type: gallery
+    layout: grid
+    images:
+      - file: ../../assets/events/ldka-batch-2-strengthening-leadership-foundations-building-collaboration-and-growth/01.webp
+        alt: "LDKA Batch 2: Strengthening Leadership Foundations – Building Collaboration and Growth, photo 1 of 1"
 draft: false
 ---
 
