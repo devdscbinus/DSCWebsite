@@ -83,7 +83,8 @@ export const POST: APIRoute = async ({ request }) => {
   const messages = site.contactMessages;
 
   const length = Number(request.headers.get('Content-Length') ?? 0);
-  if (length > MAX_BODY_BYTES) return json(413, { ok: false, error: 'too_large' });
+  if (length > MAX_BODY_BYTES)
+    return json(413, { ok: false, error: 'too_large', message: messages.error });
 
   const fields = await readFields(request);
   if (!fields) return json(400, { ok: false, error: 'bad_request', message: messages.error });

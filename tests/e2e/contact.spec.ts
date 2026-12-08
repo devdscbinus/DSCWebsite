@@ -21,6 +21,14 @@ test.describe('contact route', () => {
     expect(response.headers()['allow']).toBe('POST');
   });
 
+  test('rejects an oversized body with a message', async ({ request }) => {
+    const response = await request.post(URL, { data: { ...valid, message: 'x'.repeat(20000) } });
+    expect(response.status()).toBe(413);
+    const body = await response.json();
+    expect(body).toMatchObject({ ok: false, error: 'too_large' });
+    expect(typeof body.message).toBe('string');
+  });
+
   test('rejects a body that is not JSON or a form', async ({ request }) => {
     const response = await request.post(URL, {
       headers: { 'Content-Type': 'application/json' },

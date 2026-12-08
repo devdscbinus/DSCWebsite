@@ -62,6 +62,16 @@ The rate limiter is a binding in `wrangler.jsonc`; nothing to set. Locally, put 
 
 Live test: after deploy, `curl -X POST https://dscwebsite.dev-dscbinus.workers.dev/api/contact -H "Content-Type: application/json" -d "{}"` returns 422 with field messages. A real send needs the form's Turnstile token (slice 14) or, briefly, the always-pass test secret.
 
+### Contact form live test
+
+Status 2026-12-08: route live, secrets not set (a valid POST without a token returns 503). To finish the spike (D29), the owner of the Resend account:
+
+1. Sets the Worker secrets `RESEND_API_KEY` and `TURNSTILE_SECRET` and the variables `CONTACT_TO` and `CONTACT_FROM` (`onboarding@resend.dev`) as in the table above. The sandbox sender delivers only to the Resend account owner, so `CONTACT_TO` must be that owner's address. Then deploys.
+2. Sets `site.turnstileSiteKey` in the CMS (the key of the widget whose secret is `TURNSTILE_SECRET`) and waits for the rebuild.
+3. Submits `/contact` once from the live site.
+4. Checks: the email arrives with subject `[DSC Website] <type> from <organization or name>` and Reply-To set to the sender; the Worker's CPU time for that request in Cloudflare observability (Worker → Observability) is under 10 ms; a 6th rapid request from one IP within a minute returns 429.
+5. Records the results in D29 and removes its TODOs.
+
 ## 6. Things to confirm and record in D27
 
 - [x] The repo connects and `main` deploys. Production URL: https://dscwebsite.dev-dscbinus.workers.dev.
