@@ -72,8 +72,22 @@ jobs:
     name: Smoke tests (Playwright)
     needs: verify
     runs-on: ubuntu-latest
+    # Browsers and their system deps come preinstalled in Playwright's image, so no
+    # `playwright install` per run. Pinned by tag and digest; the tag must match
+    # @playwright/test in package.json (checked below). Bump both together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the Playwright image matches @playwright/test
+        run: |
+          image=$(grep -o 'mcr.microsoft.com/playwright:v[0-9.]*' .github/workflows/ci.yml | head -n 1 | sed 's/.*:v//')
+          pkg=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+          if [ "$image" != "$pkg" ]; then
+            echo "::error::@playwright/test is $pkg but the e2e image is v$image: bump the Playwright image to v$pkg (tag and digest) in .github/workflows/ci.yml"
+            exit 1
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -83,7 +97,6 @@ jobs:
         with:
           name: dist
           path: .
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
