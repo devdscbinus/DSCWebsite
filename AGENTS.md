@@ -2,7 +2,7 @@
 
 Website for the Data Science Club (DSC) BINUS University: a static, English-only site on its own domain (planned `dscbinus.com`), replacing the BINUS WordPress subpage, mainly for search visibility. Non-developers edit it through Sveltia CMS. Goal, audience and sitemap: [docs/PLAN.md](docs/PLAN.md).
 
-Status: shared page shell, the `/research` pilot, Home (Show level), `/projects`, `/events`, `/articles`, `/about`, `/join`, `/contact`, `/assets`, `/about-site`, `/team`, `/people/<slug>` and SEO (sitemap, robots.txt, canonical, Open Graph, JSON-LD) built; next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Status: shared page shell, the `/research` pilot, Home (Show level), `/projects`, `/events`, `/articles`, `/about`, `/join`, `/contact`, `/assets`, `/about-site`, `/team`, `/people/<slug>`, SEO (sitemap, robots.txt, canonical, Open Graph, JSON-LD) and Cloudflare Web Analytics built; next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 

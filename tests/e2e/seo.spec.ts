@@ -86,3 +86,27 @@ test.describe('page head', () => {
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /\S/);
   });
 });
+
+// D9: Cloudflare Web Analytics is the only third-party script allowed.
+// (/contact is skipped: Turnstile is loaded lazily there.)
+test.describe('third-party scripts', () => {
+  test.skip(({ isMobile }) => isMobile, 'Markup, not layout: desktop only');
+
+  for (const path of ['/', '/join/', '/events/']) {
+    test(`${path} loads only same-origin scripts and the Cloudflare beacon`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.goto(path);
+      const srcs = await page
+        .locator('script[src]')
+        .evaluateAll((els) => els.map((el) => (el as HTMLScriptElement).src));
+      for (const src of srcs) {
+        const ok =
+          new URL(src).origin === new URL(baseURL!).origin ||
+          src === 'https://static.cloudflareinsights.com/beacon.min.js';
+        expect(ok, `unexpected script ${src}`).toBe(true);
+      }
+    });
+  }
+});
