@@ -117,6 +117,7 @@ Single-context: `GLOSSARY.md` (created lazily) plus `docs/DECISIONS.md` as the d
 - [docs/DESIGN.md](docs/DESIGN.md): tokens, type, layout, components, motion levels, page signatures, Dabby, accessibility.
 - [docs/DECISIONS.md](docs/DECISIONS.md): decision log and installed agent skills.
 - [docs/ROADMAP.md](docs/ROADMAP.md): ordered slices with acceptance criteria, open questions.
+- [docs/REDIRECTS.md](docs/REDIRECTS.md): old-URL to new-URL map for the BINUS admins (301s).
 - [docs/HANDOVER.md](docs/HANDOVER.md): maintainer handover (public parts).
 - [docs/CMS-SETUP.md](docs/CMS-SETUP.md): CMS login setup (Worker, GitHub App) and the spike test.
 - [docs/DEPLOY-SETUP.md](docs/DEPLOY-SETUP.md): Cloudflare Workers Builds setup, previews, deploy hook, rollback.

@@ -1,0 +1,19 @@
+# Slug matches the old /people/callista-gianna-then/ URL.
+# Department grouping is inferred from the old People page: confirm with the board.
+name: 'Callista Gianna Then'
+role: 'PIC Economic Funding'
+department: public-relation
+# generation: TODO
+# period: TODO
+photo: ../../assets/people/callista-gianna-then.jpg
+photoAlt: 'Portrait of Callista Gianna Then'
+status: current
+indexable: false
+order: 17
+contacts:
+  instagram:
+    enabled: false
+  whatsapp:
+    enabled: false
+  line:
+    enabled: false

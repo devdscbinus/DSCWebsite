@@ -3,10 +3,24 @@ title: Welcoming Party DSC 2026 – Gen 5
 date: 2026-10-04
 campus: Kemanggisan
 type: social
+cover: ../../assets/events/welcoming-party-dsc-2026-gen-5/01.webp
+coverAlt: Photo from Welcoming Party DSC 2026 – Gen 5
 summary: The welcoming party for DSC Gen 5 on 4 October 2026, with games and activities for new activists.
 seoDescription: "The DSC Gen 5 welcoming party, 4 October 2026: games and activities that welcome new activists."
 layout: standard
 oldPath: /2026/10/10/welcoming-party-dsc-2026-gen-5/
+modules:
+  - type: gallery
+    layout: grid
+    images:
+      - file: ../../assets/events/welcoming-party-dsc-2026-gen-5/01.webp
+        alt: Welcoming Party DSC 2026 – Gen 5, photo 1 of 4
+      - file: ../../assets/events/welcoming-party-dsc-2026-gen-5/02.webp
+        alt: Welcoming Party DSC 2026 – Gen 5, photo 2 of 4
+      - file: ../../assets/events/welcoming-party-dsc-2026-gen-5/03.webp
+        alt: Welcoming Party DSC 2026 – Gen 5, photo 3 of 4
+      - file: ../../assets/events/welcoming-party-dsc-2026-gen-5/04.webp
+        alt: Welcoming Party DSC 2026 – Gen 5, photo 4 of 4
 draft: false
 ---
 
