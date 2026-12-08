@@ -44,7 +44,7 @@ const layout = {
   vh: innerHeight,
   vw: innerWidth,
   pins: new Map<string, Box>(),
-  sections: [] as { key: string; top: number }[],
+  sections: [] as { key: string; top: number; hold?: number | undefined }[],
   letters: [] as { el: HTMLElement; x: number; y: number }[],
   cardShifts: [] as number[],
 };
@@ -57,10 +57,16 @@ function measure() {
     const r = el.getBoundingClientRect();
     layout.pins.set(el.dataset.pin!, { top: r.top + y, height: el.offsetHeight });
   }
-  layout.sections = $$('[data-section]').map((el) => ({
-    key: el.id,
-    top: el.getBoundingClientRect().top + y,
-  }));
+  // A pinned scene holds Dabby until its pin ends (probe = scroll + half the viewport).
+  layout.sections = $$('[data-section]').map((el) => {
+    const top = el.getBoundingClientRect().top + y;
+    const pinned = el.dataset.pin && root.classList.contains('pins');
+    return {
+      key: el.id,
+      top,
+      hold: pinned ? top + el.offsetHeight - layout.vh * 0.5 : undefined,
+    };
+  });
   layout.letters = $$('[data-letters] .letter').map((el) => {
     const r = el.getBoundingClientRect();
     // Without the current transform: close enough for a pointer tilt.

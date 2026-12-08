@@ -2,21 +2,25 @@
 // pinned-scene math and Dabby's journey. No Astro imports, so node:test runs it
 // directly (tests/unit/home.test.ts); pages and scripts pass plain values in.
 
-/** A content entry with event dates (`CollectionEntry<'events'>` fits). */
+/** A content entry with event dates and an optional cover (`CollectionEntry<'events'>` fits). */
 interface Dated {
-  data: { date: Date; endDate?: Date | undefined };
+  data: { date: Date; endDate?: Date | undefined; cover?: unknown };
 }
 
-/** Upcoming events (soonest first, running ones included), then the most recent past ones. */
+/**
+ * Upcoming events (soonest first, running ones included), then past ones: those with a
+ * cover photo first, newest first, and photo-less ones only to fill the remaining slots.
+ */
 export function pickFeaturedEvents<T extends Dated>(events: T[], now = new Date(), max = 4): T[] {
   const end = (e: T) => (e.data.endDate ?? e.data.date).getTime();
+  const newest = (a: T, b: T) => b.data.date.getTime() - a.data.date.getTime();
   const upcoming = events
     .filter((e) => end(e) >= now.getTime())
     .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
-  const past = events
-    .filter((e) => end(e) < now.getTime())
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-  return [...upcoming, ...past].slice(0, max);
+  const past = events.filter((e) => end(e) < now.getTime());
+  const withPhoto = past.filter((e) => e.data.cover).sort(newest);
+  const withoutPhoto = past.filter((e) => !e.data.cover).sort(newest);
+  return [...upcoming, ...withPhoto, ...withoutPhoto].slice(0, max);
 }
 
 export interface HomeStat {
@@ -105,11 +109,12 @@ const DABBY_REST = 0.55;
  * Dabby's journey: which two section waypoints he is between, and how far along (k).
  * `probe` is a page y (scroll + half the viewport); `stops` are section tops in page
  * order. He stays at a section's waypoint for its first half and flies to the next
- * one through the rest.
+ * one through the rest. A pinned section gives `hold`, the probe y where its pin ends:
+ * he stays put until then, so he never crosses the pinned scene's content.
  */
 export function dabbyLeg(
   probe: number,
-  stops: { key: string; top: number }[],
+  stops: { key: string; top: number; hold?: number | undefined }[],
 ): { from: string; to: string; k: number } {
   let from = stops[0]?.key ?? '';
   let to = from;
@@ -119,7 +124,8 @@ export function dabbyLeg(
     const next = stops[i + 1];
     from = stop.key;
     to = next?.key ?? stop.key;
-    t = next && next.top > stop.top ? clamp((probe - stop.top) / (next.top - stop.top), 0, 1) : 0;
+    const start = Math.min(stop.hold ?? stop.top, next?.top ?? stop.top);
+    t = next && next.top > start ? clamp((probe - start) / (next.top - start), 0, 1) : 0;
   });
   return {
     from,
