@@ -197,6 +197,7 @@ Seed real content from [CONTENT-INVENTORY.md](CONTENT-INVENTORY.md) before build
 
 - `site`, the six known departments and the 16 board members (contacts off, `indexable` off, grouping inferred, generation and period empty).
 - All 27 old events as drafts: real title, old-article date (approximate ones marked), guessed type and `oldPath`, with `TODO` summary and body until organizers confirm the type and the recap is copied.
+- Migration slice (#19) added the three posts the first read missed (Rumpun Day of Penalaran 2026, DSCO 2026 Participation, DSC x Hactiv8; the events are now published with the old article's facts) and the missing board member Callista Gianna Then. Old URLs: [REDIRECTS.md](REDIRECTS.md).
 - The five alumni testimonials as drafts (quotes not yet copied, consent not yet checked).
 - The ten asset entries, hidden until their links exist.
 

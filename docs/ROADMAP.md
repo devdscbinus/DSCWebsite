@@ -50,7 +50,7 @@ Buy the domain, connect to Cloudflare, verify in Resend, Search Console + sitema
 - [ ] Club Google Group + Drive folders; confirm a regular member can open them.
 - [ ] Shared password manager; 2FA and club-owned recovery on the club account.
 - [ ] Confirm department list (DPI?), logos, department grouping, generation/period of the board.
-- [ ] Confirm event types (DSCO, DSC Cascade, Expo, Outing).
+- [ ] Confirm event types (DSCO, DSC Cascade, Expo, Outing). All event types were guessed from titles; the old site has no type. Organizers to confirm in particular: DSC Cascade (guessed `seminar`, was TBC), the DSCO and Satria Data participation posts and Rumpun Day of Penalaran 2026 (`competition`), the Expo events (`expo`), the three Outventure events (`outing`), the three Welcoming Parties and Waktu DSC Berbuka (`social`), the three PKM-related events (`pkm`), and DSC x Hactiv8 (`workshop`). Also confirm what DSC's role was at Rumpun Day of Penalaran 2026 (organizer or participant) and the real date of the DSCO 2026 and Satria Data 2026 participations (the old posts only give a post date).
 - [x] Dabby on all inner pages, or only Home and Join? On inner pages, after the hero (D30).
 - [x] Placeholder papers in the Research network hero until real ones exist? No: empty state; fixtures only in dev/CI (D30).
 - [ ] Delete the Home option B mockup or keep as reference?
