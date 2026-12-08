@@ -62,6 +62,7 @@ Settings that change at launch, all outside the code:
 - `CONTACT_FROM` (Worker runtime secret) → an address on the verified domain instead of `onboarding@resend.dev`, once Resend shows the domain as verified.
 - `ALLOWED_DOMAINS` on the `sveltia-cms-auth` Worker → add the domain ([CMS-SETUP.md](CMS-SETUP.md)).
 - Turnstile → add the domain to the widget's hostnames.
+- Web Analytics → add the domain as a site, put its token in the CMS, turn off automatic setup for it (§9).
 
 ## 9. SEO and analytics
 
@@ -71,7 +72,10 @@ How it is built: [ARCHITECTURE.md](ARCHITECTURE.md#seo). The sitemap is `/sitema
 - **Check indexing:** Search Console → URL Inspection for one page (Request indexing after a big change); Pages report for what is excluded and why. `/assets` and Profiles whose `indexable` is off are excluded on purpose (`noindex`). A quick look: search `site:<domain>`.
 - **Is a page in the sitemap?** Open `/sitemap.xml`. A Profile appears only with "Show in search engines" on; drafts never appear.
 - **Old-URL redirect map:** *TODO* (#19); sent to the BINUS student-activity admins with the 301 request (#24).
-- **Cloudflare Web Analytics:** *TODO* (#17).
+- **Cloudflare Web Analytics, set up once:** in the club Cloudflare account open Web Analytics → Add a site → enter the club hostname → copy the `token` from the JavaScript snippet (only the token, not the script) → CMS → Site settings → `analyticsToken` → publish. Then turn off *automatic setup* for that hostname (or exclude it); a page may carry only one snippet, and without this visits are counted twice. Until the token is set, no beacon is sent.
+- **Reading it:** Cloudflare dashboard → Web Analytics → the site. Filter *Host* to the production domain; previews and `workers.dev` send beacons too. Views by path, country, referrer, device, browser and Core Web Vitals. The lookback is the previous six months; raw data is kept 7 days, then aggregated (about a 10% sample) ([Cloudflare FAQ](https://developers.cloudflare.com/web-analytics/faq/)).
+- **Not counted:** custom events and outbound link clicks, so clicks on the BINUS register button cannot be counted. Use `/join` page views (Path) as the stand-in for registrations. UTM query strings are not logged.
+- **Privacy:** no cookies and no personal visitor data, so no consent banner (D9).
 
 ## 10. Design system
 

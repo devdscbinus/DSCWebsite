@@ -26,7 +26,7 @@ GitHub Actions cron (daily) ──► Cloudflare deploy hook ──► rebuild (
 | Forms | Google Forms (registration, recruitment, research submission) linked out; URLs stored in the CMS, never in code | |
 | Contact | Astro API route via `@astrojs/cloudflare` + Resend | Free: 100 emails/day, 3,000/month. |
 | Spam | Honeypot, Cloudflare Turnstile, zod validation with length limits, per-IP rate limit | |
-| Analytics | Cloudflare Web Analytics only | No other third-party scripts. |
+| Analytics | Cloudflare Web Analytics only, manual beacon with the token from `site.analyticsToken` | No other third-party scripts. No beacon when the token is unset. If a CSP is ever added it needs `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com`. |
 | Search | Pagefind | Later, once there are many articles. |
 
 ## Contact route
@@ -52,6 +52,7 @@ Names only. Values live in Cloudflare env vars/secrets and the club password man
 | `CONTACT_FROM` | Verified sender address |
 | `TURNSTILE_SECRET` | Server-side Turnstile verification |
 | (public) Turnstile site key | Client widget. Set in the CMS as `site.turnstileSiteKey`, not as an env var; until it is set, `/contact` shows the club email instead of the form |
+| (public) Web Analytics token | Beacon in `BaseLayout.astro` on every page. Set in the CMS as `site.analyticsToken`, not as an env var; unset → no beacon |
 | `SITE_URL` (Workers Builds *build* variable) | The site's public origin, read by `astro.config.mjs` as `site`: canonical URLs, absolute OG images, JSON-LD, robots.txt and the sitemap. The `workers.dev` URL until launch, then the club domain. Unset (local, CI) → `https://example.com` |
 | `DSC_FIXTURES` | `1` loads the fictional edge-case fixtures (`src/content/*/_fixtures/`). Set in CI; never in the production build. `astro dev` loads them anyway |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (on the `sveltia-cms-auth` Worker, not this project) | CMS login, see [CMS-SETUP.md](CMS-SETUP.md) |

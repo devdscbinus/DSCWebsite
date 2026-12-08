@@ -777,6 +777,8 @@ const site = defineCollection({
     contactMessages: z.object({ success: text, error: text }),
     /** Public Turnstile site key for the /contact widget. Unset → the form is replaced by email. */
     turnstileSiteKey: z.string().trim().min(1).optional(),
+    /** Public Cloudflare Web Analytics site token. Unset → no beacon. */
+    analyticsToken: z.string().trim().min(1).optional(),
     /** Fallback OG image when an entry has neither `ogImage` nor `cover`. */
     defaultOgImage: ogImage.optional(),
     defaultOgImageAlt: z.string().optional(),

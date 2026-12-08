@@ -140,6 +140,11 @@ collections:
             widget: string
             required: false
             hint: Public key from Cloudflare → Turnstile. Until it is set, /contact shows the club email instead of the form.
+          - name: analyticsToken
+            label: Web Analytics token
+            widget: string
+            required: false
+            hint: Cloudflare dashboard → Analytics & Logs → Web Analytics → the site → Manage site → JS snippet; copy the token value. Turn off automatic setup for the hostname so visits are not counted twice. Until it is set, no analytics run.
           - name: defaultOgImage
             label: Default share image
             widget: string

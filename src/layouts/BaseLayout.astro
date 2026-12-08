@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import OgMeta from '../components/shell/OgMeta.astro';
+import { analyticsBeacon } from '../lib/analytics';
 import { getSite } from '../lib/content';
 import { absoluteUrl, jsonLdHtml, organizationJsonLd, pickOgImage, type OgImage } from '../lib/seo';
 import logo from '../assets/brand/dsc-logo-dark.png';
@@ -26,6 +27,7 @@ const fullTitle = isHome ? title : `${title} · DSC BINUS`;
 const site = Astro.site!;
 const canonical = absoluteUrl(Astro.url.pathname, site);
 const settings = await getSite();
+const beacon = analyticsBeacon(settings.analyticsToken);
 const og =
   ogImage ??
   pickOgImage({ siteDefault: settings.defaultOgImage, siteDefaultAlt: settings.defaultOgImageAlt });
@@ -72,5 +74,7 @@ const organization = organizationJsonLd({
       <slot />
     </main>
     <slot name="footer" />
+    {/* D9: Cloudflare Web Analytics is the only tracker; rendered only when the token is set. */}
+    {beacon && <script is:inline defer src={beacon.src} data-cf-beacon={beacon.dataCfBeacon} />}
   </body>
 </html>
