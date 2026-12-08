@@ -49,6 +49,20 @@ const layout = {
   cardShifts: [] as number[],
 };
 
+// Safety net for short screens (as in the mockup): if the pinned events scene would push
+// the EVENTS word past the bottom, shrink the cards until it fits.
+function fitEvents(cards: HTMLElement[]) {
+  for (const card of cards) card.style.removeProperty('flex-basis');
+  const sticky = $('#events .sticky');
+  const word = $('#events .word');
+  if (!root.classList.contains('pins') || !sticky || !word || !cards.length) return;
+  const pad = parseFloat(getComputedStyle(sticky).paddingBottom) || 0;
+  const over = word.getBoundingClientRect().bottom - (sticky.getBoundingClientRect().bottom - pad);
+  if (over <= 0) return;
+  const width = Math.max(160, cards[0]!.offsetWidth - (over * 4) / 3 - 12);
+  for (const card of cards) card.style.flexBasis = `${width}px`;
+}
+
 function measure() {
   const y = scrollY;
   layout.vh = innerHeight;
@@ -72,15 +86,13 @@ function measure() {
     // Without the current transform: close enough for a pointer tilt.
     return { el, x: r.left + r.width / 2, y: r.top + y + r.height / 2 };
   });
-  const track = $('[data-track]');
-  layout.cardShifts = $$('[data-card]').map((card, i) => {
+  const cards = $$('[data-card]');
+  fitEvents(cards);
+  // Each stop centres its card, the last one too (the track may run past its end).
+  layout.cardShifts = cards.map((card, i) => {
     const shift = card.offsetLeft + card.offsetWidth / 2 - layout.vw / 2;
     return i === 0 ? Math.min(0, shift) : shift;
   });
-  if (track && layout.cardShifts.length) {
-    const max = Math.max(0, track.scrollWidth - layout.vw);
-    layout.cardShifts = layout.cardShifts.map((s) => clamp(s, 0, max));
-  }
 }
 
 // ---------------------------------------------------------------------------

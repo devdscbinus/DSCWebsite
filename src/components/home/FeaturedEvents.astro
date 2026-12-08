@@ -4,11 +4,11 @@
 // EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
 // Each card links to its event page (the title's link covers the card). Reduced motion, no JS or a
 // short screen (html.pins is off): no pin, the cards wrap in a grid.
-// The pinned scene starts below the floating header and sizes its cards from the height
-// that is left, so the label, cards, controls and EVENTS all fit on one screen.
+// Follows the Home mockup (_design_refrence/Home-C.dc.html, "Selected events"): the active
+// card is centred and lit, the others dim; the scene starts below the floating header, and
+// home.ts shrinks the cards if a short screen would push EVENTS off the bottom.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import logo from '../../assets/brand/dsc-logo-dark.png';
 import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
 import { eventStatus } from '../../lib/content';
 
@@ -47,9 +47,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             {e.data.cover && e.data.coverAlt ? (
               <Image src={e.data.cover} alt={e.data.coverAlt} width={640} />
             ) : (
-              <span class="placeholder" aria-hidden="true">
-                <Image src={logo} alt="" height={128} />
-              </span>
+              <span class="dsc-label placeholder">Event photo</span>
             )}
             <span class="num" aria-hidden="true">
               {pad(i + 1)}
@@ -152,26 +150,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     object-fit: cover;
   }
 
-  /* No photo: the club mark on a faint dot grid, so the card reads as designed, not broken.
-     The mark sits bottom-left, clear of the number in the top-right corner. */
   .placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-    padding: var(--space-md);
-    background-image: radial-gradient(var(--line-subtle) 1px, transparent 1.5px);
-    background-size: var(--space-md) var(--space-md);
-  }
-
-  .placeholder :global(img) {
-    position: static;
-    width: auto;
-    max-width: 60%;
-    height: auto;
-    max-height: var(--space-xl);
-    opacity: 0.5;
+    position: relative;
   }
 
   .num {
@@ -180,21 +160,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
     top: var(--space-xs);
     right: var(--space-sm);
     font: var(--figure-xl);
+    font-size: clamp(var(--space-xl), 7vw, var(--space-3xl));
     letter-spacing: var(--figure-xl-tracking);
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--line-control);
+    color: var(--surface-hover);
     transition:
       color var(--duration-base) var(--ease-out),
       text-shadow var(--duration-base) var(--ease-out);
   }
 
-  /* A dark halo keeps the outlined number legible over any photo. */
-  .photo:has(:global(img)) .num {
-    text-shadow: var(--legible-text);
-  }
-
-  .card:hover .num,
-  .card[data-on] .num {
+  .card:hover .num {
     color: var(--text-primary);
     text-shadow: var(--glow-md);
   }
@@ -262,7 +236,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: auto;
     font: var(--display-outline);
     letter-spacing: var(--display-outline-tracking);
-    font-size: min(13vw, 14vh);
+    font-size: min(13vw, 17vh);
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
@@ -309,26 +283,38 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: translateX(calc(var(--shift, 0) * -1px));
   }
 
-  /* Card width from the height left after the header, label, text, controls and EVENTS
-     (about 400px plus the EVENTS word); the photo is 4:3. */
+  /* Card width as in the mockup; home.ts shrinks it if EVENTS would overflow. */
   :global(html.pins) .card {
-    flex: 0 0 max(200px, min(80vw, calc((82vh - 400px) * 1.333)));
+    flex: 0 0 max(200px, min(80vw, calc((76vh - 300px) * 1.333)));
   }
 
-  /* Cards away from the centre dim their photo only; text keeps its contrast. */
-  :global(html.pins) .photo::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: var(--surface-deeper);
-    opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-out);
-    pointer-events: none;
+  /* Cards away from the centre dim (photo and text), as in the mockup; hover and keyboard
+     focus bring a card back to full strength. */
+  :global(html.pins) .photo {
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  :global(html.pins) .card:not([data-on]) .photo::before {
+  :global(html.pins) .meta,
+  :global(html.pins) .title {
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  :global(html.pins) .card:not([data-on]) .photo {
     opacity: 0.45;
+    filter: saturate(0.5);
+  }
+
+  :global(html.pins) .card:not([data-on]) :is(.meta, .title) {
+    opacity: 0.4;
+  }
+
+  :global(html.pins) .card:not([data-on]):is(:hover, :focus-within) :is(.photo, .meta, .title) {
+    opacity: 1;
+    filter: none;
   }
 
   :global(html.pins) .ctrl {
@@ -403,21 +389,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: scaleY(2);
   }
 
-  /* Short screens: two-line titles leave the photos room. */
-  @media (max-height: 760px) {
-    .title {
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-    }
-  }
-
-  /* Very short screens: the decorative EVENTS word gives way to the controls. */
-  @media (max-height: 640px) {
-    :global(html.pins) .word {
-      display: none;
-    }
-  }
-
   @media (min-width: 640px) {
     .pin--events {
       --head-room: calc(var(--touch-target) + 2 * var(--space-md));
@@ -432,22 +403,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     :global(html.pins) .card {
-      flex-basis: max(200px, min(60vw, calc((82vh - 400px) * 1.333)));
+      flex-basis: max(200px, min(60vw, calc((76vh - 300px) * 1.333)));
     }
   }
 
   @media (min-width: 1024px) {
-    .track {
+    .track,
+    :global(html.pins) .track {
       padding-inline: var(--margin);
     }
 
-    /* The last card stops clear of the section dots and their label at the right edge. */
-    :global(html.pins) .track {
-      padding-inline: var(--margin) calc(var(--margin) + var(--space-2xl));
-    }
-
     :global(html.pins) .card {
-      flex-basis: max(200px, min(34vw, calc((82vh - 400px) * 1.333)));
+      flex-basis: max(200px, min(34vw, calc((76vh - 300px) * 1.333)));
     }
 
     .title {
