@@ -1,14 +1,15 @@
 ---
-// Pinned scene (03): featured events. While the section is pinned the cards slide
-// sideways and stop one at a time (src/scripts/home.ts, trackPosition); the outlined
-// EVENTS word fills as you go. Previous/next and one bar per card jump between stops.
-// Each card links to its event page (the title's link covers the card). Reduced motion, no JS or a
-// short screen (html.pins is off): no pin, the cards wrap in a grid.
-// Follows the Home mockup (_design_refrence/Home-C.dc.html, "Selected events"): the active
-// card is centred and lit, the others dim; the scene starts below the floating header, and
-// home.ts shrinks the cards if a short screen would push EVENTS off the bottom.
+// Pinned scene (03): featured events as a stage and an index. While the section is
+// pinned, scrolling steps through the events one at a time (src/scripts/home.ts,
+// trackPosition): the stage shows the current event large (photo, type and date, title,
+// summary, View event), and the index beside it lists the whole lineup with the current
+// one lit and a rail that fills as you go. Index rows and previous/next jump between
+// stops; the outlined EVENTS word fills through the pin. Each slide's link opens its event.
+// Reduced motion, no JS or a short screen (html.pins is off): no pin, no index; every
+// slide shows as a card in a grid.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import logo from '../../assets/brand/dsc-logo-dark.png';
 import { EVENT_TYPE_LABELS, formatEventDate } from '../../lib/events';
 import { eventStatus } from '../../lib/content';
 
@@ -19,6 +20,14 @@ interface Props {
 
 const { label, events } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+const meta = (e: CollectionEntry<'events'>) =>
+  [
+    e.data.type && EVENT_TYPE_LABELS[e.data.type],
+    formatEventDate(e.data.date),
+    eventStatus(e) === 'upcoming' && 'Upcoming',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 ---
 
 <section
@@ -40,53 +49,77 @@ const pad = (n: number) => String(n).padStart(2, '0');
       )}
     </div>
 
-    <ol class="track" data-track>
-      {events.map((e, i) => (
-        <li class="card" data-card>
-          <div class="photo tilt">
-            {e.data.cover && e.data.coverAlt ? (
-              <Image src={e.data.cover} alt={e.data.coverAlt} width={640} />
-            ) : (
-              <span class="dsc-label placeholder">Event photo</span>
-            )}
-            <span class="num" aria-hidden="true">
-              {pad(i + 1)}
-            </span>
-          </div>
-          <p class="meta dsc-label">
-            {e.data.type && `${EVENT_TYPE_LABELS[e.data.type]} · `}
-            <time datetime={e.data.date.toISOString()}>{formatEventDate(e.data.date)}</time>
-            {eventStatus(e) === 'upcoming' && ' · Upcoming'}
-          </p>
-          <h3 class="title">
-            <a href={`/events/${e.id}`} data-cursor="View" data-label={e.data.title}>
-              {e.data.title}
-            </a>
-          </h3>
-        </li>
-      ))}
-    </ol>
+    <div class="body frame">
+      <ol class="stage" data-track>
+        {events.map((e, i) => (
+          <li class="slide" data-card data-on={i === 0 ? '' : undefined}>
+            <div class="photo">
+              {e.data.cover && e.data.coverAlt ? (
+                <Image src={e.data.cover} alt={e.data.coverAlt} width={1280} />
+              ) : (
+                <span class="placeholder" aria-hidden="true">
+                  <Image src={logo} alt="" height={160} />
+                </span>
+              )}
+            </div>
+            <div class="caption">
+              <p class="meta dsc-label">
+                <span class="n" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <time datetime={e.data.date.toISOString()}>{meta(e)}</time>
+              </p>
+              <h3 class="title">
+                <a href={`/events/${e.id}`} data-cursor="View" data-label={e.data.title}>
+                  {e.data.title}
+                </a>
+              </h3>
+              {e.data.summary && <p class="summary">{e.data.summary}</p>}
+              <span class="go" aria-hidden="true">
+                View event <span class="arrow">→</span>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
 
-    {events.length > 1 && (
-      <div class="ctrl frame" data-ev-ctrl>
-        <button type="button" class="step" data-ev-prev aria-label="Previous event">
-          ←
-        </button>
-        <div class="bars">
-          {events.map((e, i) => (
-            <button
-              type="button"
-              class="bar"
-              data-ev-go={i}
-              aria-label={`Show event ${i + 1}: ${e.data.title}`}
-            />
-          ))}
+      {events.length > 1 && (
+        <div class="side" data-ev-ctrl>
+          <div class="index" style={`--count: ${events.length}`}>
+            <span class="rail" aria-hidden="true">
+              <span class="rail-fill" data-ev-rail />
+            </span>
+            <ol>
+              {events.map((e, i) => (
+                <li>
+                  <button
+                    type="button"
+                    class="row"
+                    data-ev-go={i}
+                    aria-current={i === 0 ? 'true' : 'false'}
+                    aria-label={`Show event ${i + 1}: ${e.data.title}`}
+                  >
+                    <span class="row-n">{pad(i + 1)}</span>
+                    <span class="row-text">
+                      <span class="row-title">{e.data.title}</span>
+                      <span class="row-meta">{meta(e)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="steps">
+            <button type="button" class="step" data-ev-prev aria-label="Previous event">
+              ←
+            </button>
+            <button type="button" class="step" data-ev-next aria-label="Next event">
+              →
+            </button>
+          </div>
         </div>
-        <button type="button" class="step" data-ev-next aria-label="Next event">
-          →
-        </button>
-      </div>
-    )}
+      )}
+    </div>
 
     <p class="word" aria-hidden="true">
       <span class="out">Events</span>
@@ -98,6 +131,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </section>
 
 <style>
+  /* ------------------------------------------------------------------
+   * Static (no pins): every event as a card in a grid.
+   * ---------------------------------------------------------------- */
   .pin {
     position: relative;
     z-index: 1;
@@ -122,24 +158,28 @@ const pad = (n: number) => String(n).padStart(2, '0');
     letter-spacing: var(--label-wide-tracking);
   }
 
-  .track {
+  .stage {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-lg);
     margin: 0;
-    padding: 0 var(--margin-mobile);
+    padding: 0;
     list-style: none;
+  }
+
+  .slide {
+    position: relative;
   }
 
   .photo {
     position: relative;
-    display: flex;
-    align-items: flex-end;
     aspect-ratio: 4 / 3;
-    padding: var(--space-md);
     overflow: hidden;
     background: linear-gradient(135deg, var(--surface-raised), var(--surface-deep));
     border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .photo :global(img) {
@@ -148,54 +188,43 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
   }
 
+  /* No photo: the club mark, faint, on a dot grid. */
   .placeholder {
-    position: relative;
-  }
-
-  .num {
     position: absolute;
-    z-index: 2;
-    top: var(--space-xs);
-    right: var(--space-sm);
-    font: var(--figure-xl);
-    font-size: clamp(var(--space-xl), 7vw, var(--space-3xl));
-    letter-spacing: var(--figure-xl-tracking);
-    color: var(--surface-hover);
-    transition:
-      color var(--duration-base) var(--ease-out),
-      text-shadow var(--duration-base) var(--ease-out);
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: radial-gradient(var(--line-subtle) 1px, transparent 1.5px);
+    background-size: var(--space-md) var(--space-md);
   }
 
-  .card:hover .num {
-    color: var(--text-primary);
-    text-shadow: var(--glow-md);
-  }
-
-  .card[data-on] .photo {
-    border-color: var(--text-primary);
-    box-shadow: var(--glow-panel);
+  .placeholder :global(img) {
+    position: static;
+    width: auto;
+    max-width: 50%;
+    height: auto;
+    max-height: var(--space-2xl);
+    opacity: 0.35;
   }
 
   .meta {
+    display: flex;
+    gap: var(--space-sm);
     margin-top: var(--space-sm);
   }
 
-  /* Long titles stop at three lines; the link keeps the full title as its name. */
-  .title {
-    display: -webkit-box;
-    margin-top: var(--space-xs);
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    font: var(--headline-sm);
-    letter-spacing: var(--headline-sm-tracking);
+  .n {
+    color: var(--text-primary);
   }
 
-  .card {
-    position: relative;
+  .title {
+    margin-top: var(--space-xs);
+    font: var(--headline-sm);
+    letter-spacing: var(--headline-sm-tracking);
   }
 
   .title a {
@@ -203,7 +232,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     text-decoration: none;
   }
 
-  /* The whole card is the link's target; the focus ring goes round the card. */
+  /* The whole slide is the link's target; the focus ring goes round the slide. */
   .title a::after {
     content: '';
     position: absolute;
@@ -215,18 +244,53 @@ const pad = (n: number) => String(n).padStart(2, '0');
     outline: none;
   }
 
-  .card:has(.title a:focus-visible) {
+  .slide:has(.title a:focus-visible) {
     outline: var(--focus-ring-width) solid var(--text-primary);
     outline-offset: 4px;
     box-shadow: var(--focus-halo);
   }
 
-  .card:hover .photo {
+  .summary {
+    display: -webkit-box;
+    margin-top: var(--space-xs);
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font: var(--body-md);
+    letter-spacing: var(--body-md-tracking);
+    color: var(--text-secondary);
+  }
+
+  .go {
+    display: inline-flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    font: var(--ui-sm);
+    letter-spacing: var(--ui-sm-tracking);
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .slide:hover .photo {
     border-color: var(--text-primary);
     box-shadow: var(--glow-panel);
   }
 
-  .ctrl {
+  .slide:hover .photo :global(img) {
+    transform: scale(1.03);
+  }
+
+  .slide:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .side {
     display: none;
   }
 
@@ -236,7 +300,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: auto;
     font: var(--display-outline);
     letter-spacing: var(--display-outline-tracking);
-    font-size: min(13vw, 17vh);
+    font-size: min(13vw, 13vh);
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
@@ -254,15 +318,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     opacity: var(--fill, 1);
   }
 
-  /* Live: pinned, one row of cards that slides sideways. */
+  /* ------------------------------------------------------------------
+   * Live (pinned): one event on stage, the lineup in the index.
+   * ---------------------------------------------------------------- */
+  .pin--events {
+    /* Room for the fixed header: its 44px row plus its padding (SiteHeader.astro). */
+    --head-room: calc(var(--touch-target) + 2 * var(--space-sm));
+  }
+
   :global(html.pins) .pin--events {
     height: 340vh;
     padding-block: 0;
-  }
-
-  /* Room for the fixed header: its 44px row plus its padding (SiteHeader.astro). */
-  .pin--events {
-    --head-room: calc(var(--touch-target) + 2 * var(--space-sm));
   }
 
   :global(html.pins) .pin--events .sticky {
@@ -274,57 +340,152 @@ const pad = (n: number) => String(n).padStart(2, '0');
     overflow: hidden;
   }
 
-  :global(html.pins) .track {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-xl);
-    width: max-content;
-    padding-inline: var(--margin-mobile);
-    transform: translateX(calc(var(--shift, 0) * -1px));
+  :global(html.pins) .body {
+    display: grid;
+    gap: var(--space-md);
+    min-height: 0;
   }
 
-  /* Card width as in the mockup; home.ts shrinks it if EVENTS would overflow. */
-  :global(html.pins) .card {
-    flex: 0 0 max(200px, min(80vw, calc((76vh - 300px) * 1.333)));
+  /* Slides stack in one cell; only the current one shows. */
+  :global(html.pins) .stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
-  /* Cards away from the centre dim (photo and text), as in the mockup; hover and keyboard
-     focus bring a card back to full strength. */
-  :global(html.pins) .photo {
+  :global(html.pins) .slide {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
     transition:
-      opacity var(--duration-slow) var(--ease-out),
-      transform var(--duration-base) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
   }
 
-  :global(html.pins) .meta,
-  :global(html.pins) .title {
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-
-  :global(html.pins) .card:not([data-on]) .photo {
-    opacity: 0.45;
-    filter: saturate(0.5);
-  }
-
-  :global(html.pins) .card:not([data-on]) :is(.meta, .title) {
-    opacity: 0.4;
-  }
-
-  :global(html.pins) .card:not([data-on]):is(:hover, :focus-within) :is(.photo, .meta, .title) {
+  :global(html.pins) .slide[data-on] {
+    visibility: visible;
     opacity: 1;
-    filter: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s;
   }
 
-  :global(html.pins) .ctrl {
+  /* The stage photo: wide, its height bounded so the scene fits one screen. */
+  :global(html.pins) .photo {
+    aspect-ratio: auto;
+    height: clamp(9rem, 100vh - 30rem, 34rem);
+  }
+
+  /* Entrance: the photo settles from a slight zoom, the caption rises. */
+  :global(html.pins) .slide :global(.photo img) {
+    transform: scale(1.06);
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  :global(html.pins) .slide[data-on] :global(.photo img) {
+    transform: none;
+  }
+
+  :global(html.pins) .caption {
+    transform: translateY(var(--space-sm));
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  :global(html.pins) .slide[data-on] .caption {
+    transform: none;
+  }
+
+  :global(html.pins) .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  :global(html.pins) .summary {
+    display: none;
+  }
+
+  /* Index: numbers only below 1024px, a row of jump targets under the stage. */
+  :global(html.pins) .side {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    justify-content: space-between;
+    gap: var(--space-sm);
   }
 
-  :global(html.pins) .fill {
-    opacity: var(--fill, 0.15);
+  .index {
+    position: relative;
+  }
+
+  .index ol {
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-xs);
+    background: none;
+    border: 0;
+    color: var(--text-secondary);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .row-n {
+    font: var(--label-wide);
+    letter-spacing: var(--label-wide-tracking);
+    margin-right: calc(var(--label-wide-tracking) * -1);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      text-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .row-text {
+    display: none;
+  }
+
+  .row:hover,
+  .row[aria-current='true'] {
+    color: var(--text-primary);
+  }
+
+  .row[aria-current='true'] .row-n {
+    text-shadow: var(--neon-text);
+  }
+
+  /* The rail: a hairline the lineup sits on, filling as you scroll through it. */
+  .rail {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--line-strong);
+  }
+
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--text-primary);
+    box-shadow: var(--glow-sm);
+    transform: scaleX(var(--rail, 0));
+    transform-origin: left;
+  }
+
+  .steps {
+    display: flex;
+    gap: var(--space-xs);
   }
 
   .step {
@@ -353,73 +514,130 @@ const pad = (n: number) => String(n).padStart(2, '0');
     box-shadow: none;
   }
 
-  .bars {
-    display: flex;
-    flex: 1;
-    gap: var(--space-xs);
-    max-width: 22rem;
-  }
-
-  .bar {
-    position: relative;
-    flex: 1;
-    height: var(--touch-target);
-    padding: 0;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .bar::before {
-    content: '';
-    position: absolute;
-    inset: 50% 0 auto;
-    height: 2px;
-    margin-top: -1px;
-    background: var(--line-strong);
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
-  }
-
-  .bar[aria-current='true']::before {
-    background: var(--text-primary);
-    box-shadow: var(--glow-sm);
-    transform: scaleY(2);
+  :global(html.pins) .fill {
+    opacity: var(--fill, 0.15);
   }
 
   @media (min-width: 640px) {
     .pin--events {
       --head-room: calc(var(--touch-target) + 2 * var(--space-md));
     }
-
-    .track {
-      padding-inline: var(--margin-tablet);
-    }
-
-    :global(html.pins) .track {
-      padding-inline: var(--margin-tablet);
-    }
-
-    :global(html.pins) .card {
-      flex-basis: max(200px, min(60vw, calc((76vh - 300px) * 1.333)));
-    }
   }
 
+  /* Wide: the stage on the left, the full index (number, title, type and date) on the right. */
   @media (min-width: 1024px) {
-    .track,
-    :global(html.pins) .track {
-      padding-inline: var(--margin);
-    }
-
-    :global(html.pins) .card {
-      flex-basis: max(200px, min(34vw, calc((76vh - 300px) * 1.333)));
-    }
-
     .title {
       font: var(--headline-md);
       letter-spacing: var(--headline-md-tracking);
+    }
+
+    :global(html.pins) .body {
+      grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      /* The index stops clear of the section dots and their label at the right edge. */
+      padding-right: calc(var(--margin) + var(--space-2xl));
+    }
+
+    :global(html.pins) .photo {
+      height: clamp(12rem, 100vh - 31rem, 36rem);
+    }
+
+    :global(html.pins) .summary {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+    }
+
+    :global(html.pins) .side {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--space-md);
+    }
+
+    .index {
+      padding-left: var(--space-md);
+    }
+
+    .index ol {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .row {
+      justify-content: flex-start;
+      align-items: baseline;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .index li:first-child .row {
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .row-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .row-title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      font: var(--ui-md);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .row-meta {
+      font: var(--label-sm);
+      letter-spacing: var(--label-sm-tracking);
+      text-transform: uppercase;
+    }
+
+    /* The rail stands on the index's left edge and fills downward. */
+    .rail {
+      inset: 0 auto 0 0;
+      width: 2px;
+      height: auto;
+    }
+
+    .rail-fill {
+      transform: scaleY(var(--rail, 0));
+      transform-origin: top;
+    }
+
+    .row[aria-current='true'] {
+      transform: translateX(var(--space-xs));
+    }
+
+    .row {
+      transition:
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
+    }
+  }
+
+  /* Short wide screens: a compact index (one-line titles, no dates) and no EVENTS word. */
+  @media (min-width: 1024px) and (max-height: 700px) {
+    .row {
+      padding-block: var(--space-xs);
+    }
+
+    .row-meta,
+    :global(html.pins) .summary,
+    :global(html.pins) .word {
+      display: none;
+    }
+
+    .row-title {
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
     }
   }
 </style>
