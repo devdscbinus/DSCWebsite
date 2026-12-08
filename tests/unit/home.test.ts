@@ -12,9 +12,13 @@ import {
 } from '../../src/lib/home.ts';
 
 const at = (iso: string) => new Date(iso);
-const ev = (id: string, date: string, endDate?: string) => ({
+const ev = (id: string, date: string, endDate?: string, photo = true) => ({
   id,
-  data: { date: at(date), endDate: endDate ? at(endDate) : undefined },
+  data: {
+    date: at(date),
+    endDate: endDate ? at(endDate) : undefined,
+    cover: photo ? 'photo' : undefined,
+  },
 });
 
 describe('featured events', () => {
@@ -38,6 +42,31 @@ describe('featured events', () => {
     assert.deepEqual(
       pickFeaturedEvents(events, now).map((e) => e.id),
       ['running', 'past'],
+    );
+  });
+
+  test('past events with a photo come before newer ones without', () => {
+    const events = [
+      ev('bare-new', '2026-09-20', undefined, false),
+      ev('photo-old', '2025-03-01'),
+      ev('bare-soon', '2026-11-01', undefined, false),
+      ev('photo-new', '2026-08-01'),
+    ];
+    assert.deepEqual(
+      pickFeaturedEvents(events, now).map((e) => e.id),
+      ['bare-soon', 'photo-new', 'photo-old', 'bare-new'],
+    );
+  });
+
+  test('photo-less past events fill the slots only when photos run out', () => {
+    const events = [
+      ev('bare-1', '2026-09-01', undefined, false),
+      ev('bare-2', '2026-08-01', undefined, false),
+      ev('photo', '2024-01-01'),
+    ];
+    assert.deepEqual(
+      pickFeaturedEvents(events, now, 2).map((e) => e.id),
+      ['photo', 'bare-1'],
     );
   });
 
@@ -148,6 +177,15 @@ describe("Dabby's journey", () => {
     assert.equal(leg.from, 'statement');
     assert.equal(leg.to, 'events');
     assert.ok(leg.k > 0.9 && leg.k <= 1);
+  });
+
+  test('stays at a pinned section until its pin ends, then flies', () => {
+    const pinned = [
+      { key: 'events', top: 0, hold: 2400 },
+      { key: 'why', top: 3000 },
+    ];
+    assert.equal(dabbyLeg(2300, pinned).k, 0);
+    assert.ok(dabbyLeg(2950, pinned).k > 0.9);
   });
 
   test('before the first and after the last section he stays put', () => {

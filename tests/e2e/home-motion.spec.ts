@@ -112,3 +112,50 @@ test.describe('home split text with motion', () => {
     await expect(word.locator('.ch').last()).toHaveCSS('opacity', '1');
   });
 });
+
+// Pinned events scene (03): everything fits between the fixed header and the bottom of
+// the screen, even with a very long event title.
+for (const size of [
+  { width: 1366, height: 768 },
+  { width: 1920, height: 900 },
+  { width: 1280, height: 560 },
+]) {
+  test(`home events scene fits a ${size.width}x${size.height} screen`, async ({ page }) => {
+    await skipLoader(page);
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/pins/);
+
+    // The longest real title (Rumpun Day of Penalaran 2026) and then some.
+    await page
+      .locator('#events .title a')
+      .last()
+      .evaluate((a) => {
+        a.textContent =
+          'Rumpun Day of Penalaran 2026: EVOLVE – Empowering Growth, Vision, Opportunities, Leadership Value, and Excellence';
+      });
+    await page.evaluate(() => {
+      const s = document.getElementById('events')!;
+      const top = s.getBoundingClientRect().top + scrollY;
+      scrollTo(0, top + (s.offsetHeight - innerHeight) / 2);
+    });
+    await expect(page.locator('#events .sticky')).toHaveCSS('position', 'sticky');
+
+    const box = await page.evaluate(() => {
+      const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const titles = [...document.querySelectorAll<HTMLElement>('#events .title')].map((t) => ({
+        height: t.getBoundingClientRect().height,
+        line: parseFloat(getComputedStyle(t).lineHeight),
+      }));
+      return {
+        header: r('.site-header').bottom,
+        head: r('#events .head').top,
+        ctrl: r('#events .ctrl').bottom,
+        titles,
+      };
+    });
+    expect(box.head).toBeGreaterThanOrEqual(box.header);
+    expect(box.ctrl).toBeLessThanOrEqual(size.height);
+    for (const t of box.titles) expect(t.height).toBeLessThanOrEqual(t.line * 3 + 1);
+  });
+}
